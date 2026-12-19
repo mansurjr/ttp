@@ -1,0 +1,15 @@
+# The app on the server, port 3100. nginx serves it over HTTPS (deploy/nginx-toptierprep.conf).
+# Secrets come from /opt/toptierprep/app.env (not in git).
+services:
+  web:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+      args:
+        NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL}
+        NEXT_PUBLIC_SUPABASE_ANON_KEY: ${NEXT_PUBLIC_SUPABASE_ANON_KEY}
+    image: toptierprep-web:latest
+    restart: unless-stopped
+    env_file: /opt/toptierprep/app.env
+    ports:
+      - "0.0.0.0:3100:3000"
