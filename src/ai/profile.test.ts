@@ -27,6 +27,7 @@ describe("toAiProfile (spec 6.6: no name, email or school)", () => {
     expect(p.citizenship).toBe("Uzbekistan");
     expect(p.wanted_countries).toHaveLength(3);
     expect(p.wanted_countries[0]).toBe("United States");
+    expect(p.wanted_countries[1]).toBe("Hong Kong"); // the form's name, not Intl's "Hong Kong SAR China"
     expect(p.major).toBe("Computer science");
     expect(p.second_major).toBeNull(); // same as the first choice
     expect(Object.keys(p)).not.toContain("first_name");

@@ -2,6 +2,7 @@
 // filled in or missing (spec F8, 6.5 `based_on`). Pure: rows in, result out.
 import { MAJOR_GROUPS } from "@/config/majors";
 import { profileText } from "@/content/profile";
+import { startText } from "@/content/start";
 import type { ProfileField } from "./schemas";
 import type { AiProfile, TestView } from "./tool-context";
 
@@ -37,11 +38,17 @@ export interface ProfileRows {
 
 let regionNames: Intl.DisplayNames | null = null;
 
-/** "UZ" → "Uzbekistan". Unknown codes stay as they are. */
+/**
+ * "UZ" → "Uzbekistan". The fixed names from the plan form come first, so every page says "Hong Kong" (Intl says
+ * "Hong Kong SAR China"). Other codes use Intl; unknown codes stay as they are.
+ */
 export function countryName(code: string): string {
+  const upper = code.trim().toUpperCase();
+  const fixed = startText.countries[upper] ?? startText.citizenships[upper];
+  if (fixed) return fixed;
   try {
     regionNames ??= new Intl.DisplayNames(["en"], { type: "region" });
-    return regionNames.of(code.trim().toUpperCase()) ?? code;
+    return regionNames.of(upper) ?? code;
   } catch {
     return code;
   }
