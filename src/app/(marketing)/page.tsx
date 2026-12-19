@@ -4,7 +4,6 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Award01Icon, ListViewIcon, Shield01Icon } from "@hugeicons/core-free-icons";
 import { signInWithGoogle } from "@/app/(auth)/actions";
-import { FamilyLanguages } from "@/components/landing/family-languages";
 import { LandingFaq } from "@/components/landing/faq";
 import { Icon, icons } from "@/components/ui/icons";
 import { AFTER_SIGN_IN } from "@/config/auth";
@@ -400,7 +399,6 @@ export default async function LandingPage() {
             {m.family.title}
           </h2>
           <p className="lp-lead">{m.family.lead}</p>
-          <FamilyLanguages chips={m.family.chips} />
         </div>
       </section>
 

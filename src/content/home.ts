@@ -238,24 +238,6 @@ export const marketingLanding = {
     title: "Money talks are easier with real facts on the table.",
     lead: "Every price shows what it covers. Show it to your parents and decide together.",
     photoAlt: "Parents and their teenage daughter sitting together at a dark wood table in the evening, reviewing a color-coded university budget sheet next to a laptop and calculator.",
-    chips: [
-      {
-        id: "en",
-        label: "English now",
-        active: true,
-        detail: "Available today: every page, Cost X-Ray line, and AI advisor answer works in English.",
-        linkLabel: "Open a real Cost X-Ray",
-        linkHref: "/universities/hkust",
-      },
-      {
-        id: "next",
-        label: "More languages next",
-        active: false,
-        detail: "Uzbek and Russian are planned next so parents can review every cost line together.",
-        linkLabel: "Read the language FAQ",
-        linkHref: "#faq-q7",
-      },
-    ],
   },
   places: {
     title: "Wherever you start.",
