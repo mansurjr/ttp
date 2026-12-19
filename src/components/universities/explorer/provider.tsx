@@ -27,9 +27,9 @@ export function useExplorer(): ExplorerState {
   return state;
 }
 
+// A jump, not a smooth scroll (user rule: no moving animations).
 function scrollToResults() {
-  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  document.getElementById(RESULTS_ID)?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+  document.getElementById(RESULTS_ID)?.scrollIntoView({ behavior: "instant", block: "start" });
 }
 
 export function ExplorerProvider({ filters, children }: { filters: ExplorerFilters; children: ReactNode }) {

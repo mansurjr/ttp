@@ -22,7 +22,7 @@ function Submit() {
   const { pending } = useFormStatus();
   return (
     <button type="submit" disabled={pending} aria-busy={pending} className={AUTH_BUTTON.google}>
-      {pending ? <Icon icon={icons.working} size={18} className="animate-spin text-muted" /> : <GoogleMark />}
+      {pending ? <Icon icon={icons.working} size={18} className="text-muted" /> : <GoogleMark />}
       {pending ? authText.google.pending : authText.google.button}
     </button>
   );

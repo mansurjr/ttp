@@ -49,36 +49,22 @@
   --font-display: var(--font-bricolage);
 }
 
-/* Motion for the Radix pieces in src/components/ui (open, close, slide). 200-300 ms, ease-out. */
+/* Motion: nothing on the page moves (no float, slide, rise, lift, tilt or zoom). The only animations are short
+   opacity fades, at most 200 ms, for things that appear (menus, sheets, new advisor bubbles, page content), and
+   the button press below. Content is visible at rest. The Radix names are kept so the pieces in
+   src/components/ui and the advisor keep working: they now fade instead of sliding or growing. */
 @theme {
-  --animate-collapsible-down: collapsible-down 280ms cubic-bezier(0.16, 1, 0.3, 1);
-  --animate-collapsible-up: collapsible-up 220ms cubic-bezier(0.16, 1, 0.3, 1);
-  --animate-pop-in: pop-in 180ms cubic-bezier(0.16, 1, 0.3, 1);
-  --animate-overlay-in: overlay-in 220ms ease-out;
-  --animate-overlay-out: overlay-out 200ms ease-in;
-  --animate-sheet-in: sheet-in 300ms cubic-bezier(0.16, 1, 0.3, 1);
-  --animate-sheet-out: sheet-out 220ms ease-in;
+  --animate-fade-in: fade-in 200ms ease-out;
+  --animate-collapsible-down: fade-in 180ms ease-out;
+  --animate-collapsible-up: fade-out 150ms ease-in;
+  --animate-pop-in: fade-in 180ms ease-out;
+  --animate-overlay-in: fade-in 200ms ease-out;
+  --animate-overlay-out: fade-out 150ms ease-in;
+  --animate-sheet-in: fade-in 200ms ease-out;
+  --animate-sheet-out: fade-out 150ms ease-in;
 
-  @keyframes collapsible-down {
-    from { height: 0; opacity: 0; }
-    to { height: var(--radix-collapsible-content-height); opacity: 1; }
-  }
-  @keyframes collapsible-up {
-    from { height: var(--radix-collapsible-content-height); opacity: 1; }
-    to { height: 0; opacity: 0; }
-  }
-  @keyframes pop-in {
-    from { opacity: 0; transform: translateY(-4px) scale(0.98); }
-    to { opacity: 1; transform: none; }
-  }
-  @keyframes overlay-in { from { opacity: 0; } to { opacity: 1; } }
-  @keyframes overlay-out { from { opacity: 1; } to { opacity: 0; } }
-  @keyframes sheet-in { from { transform: translateY(100%); } to { transform: none; } }
-  @keyframes sheet-out { from { transform: none; } to { transform: translateY(100%); } }
-
-  /* The 3D art on the Home plan cards bobs gently (plan-cards.tsx, motion-safe only). */
-  --animate-plan-float: plan-float 6s ease-in-out infinite;
-  @keyframes plan-float { 0%, 100% { transform: none; } 50% { transform: translateY(-3px); } }
+  @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes fade-out { from { opacity: 1; } to { opacity: 0; } }
 }
 
 body {
@@ -87,15 +73,10 @@ body {
   font-family: var(--font-figtree), system-ui, sans-serif;
 }
 
-/* Official TopTierPrep interaction style (TopTierPrep front-end button.tsx and index.css):
-   pill buttons, 150 ms transitions, 1 px press, 3 px focus ring, gentle fade-up for content. */
-@keyframes fade-up {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: none; }
-}
-
+/* Official TopTierPrep interaction style (TopTierPrep front-end button.tsx and index.css): pill buttons,
+   150 ms color changes, a small press, a 3 px focus ring. Nothing slides or lifts. */
 a, button, summary, input, select {
-  transition: background-color 150ms, border-color 150ms, color 150ms, box-shadow 150ms, transform 150ms, opacity 150ms;
+  transition: background-color 150ms, border-color 150ms, color 150ms, box-shadow 150ms, opacity 150ms, transform 100ms;
 }
 
 :focus-visible {
@@ -103,7 +84,7 @@ a, button, summary, input, select {
   box-shadow: 0 0 0 3px color-mix(in oklch, var(--blue) 45%, transparent);
 }
 
-/* Filled buttons and button-like links: pill shape, 80% on hover, 1 px press. */
+/* Filled buttons and button-like links: pill shape, 80% on hover. */
 :is(a, button)[class*="bg-blue"],
 :is(a, button)[class*="bg-navy"] {
   border-radius: 9999px;
@@ -117,19 +98,18 @@ a, button, summary, input, select {
   border-radius: 9999px;
 }
 
+/* The one movement we keep: a tiny press on buttons. */
 button:active:not(:disabled),
 :is(a)[class*="bg-blue"]:active,
 :is(a)[class*="bg-navy"]:active {
-  transform: translateY(1px);
+  transform: scale(0.98);
 }
 
 button:disabled { opacity: 0.5; pointer-events: none; }
 
-/* Content eases in; cards lift a little on hover. */
-main > * { animation: fade-up 320ms cubic-bezier(0.22, 1, 0.36, 1) both; }
-main > *:nth-child(2) { animation-delay: 40ms; }
-main > *:nth-child(3) { animation-delay: 80ms; }
-section.rounded-xl { transition: box-shadow 150ms, transform 150ms; }
+/* Page content fades in (opacity only, 200 ms); cards get a soft shadow on hover and stay in place. */
+main > * { animation: fade-in 200ms ease-out both; }
+section.rounded-xl { transition: box-shadow 150ms; }
 section.rounded-xl:hover { box-shadow: 0 6px 20px -8px color-mix(in oklch, var(--navy) 25%, transparent); }
 
 @media (prefers-reduced-motion: reduce) {

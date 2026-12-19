@@ -111,5 +111,5 @@ export function FormMessage({ tone, children }: { tone: "ok" | "bad" | "info"; c
 }
 
 export function PendingIcon() {
-  return <Icon icon={icons.working} size={16} className="animate-spin" />;
+  return <Icon icon={icons.working} size={16} />;
 }

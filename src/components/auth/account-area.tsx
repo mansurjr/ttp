@@ -10,5 +10,5 @@ export async function AccountArea() {
 
 /** Same size as the "Sign in" button, while the session is read. */
 export function AccountAreaSkeleton() {
-  return <div aria-hidden="true" className="h-9 w-[4.75rem] animate-pulse rounded-lg bg-line" />;
+  return <div aria-hidden="true" className="h-9 w-[4.75rem] rounded-lg bg-line" />;
 }

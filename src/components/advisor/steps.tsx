@@ -12,7 +12,7 @@ export function StepList({ steps, working }: { steps: string[]; working: boolean
         return (
           <li key={`${n}-${step}`} className={`flex items-center gap-2 text-sm animate-pop-in ${current ? "text-navy" : "text-muted"}`}>
             <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${current ? "bg-info-soft text-blue" : "bg-ok-soft text-ok"}`}>
-              <Icon icon={current ? icons.working : icons.done} size={12} className={current ? "animate-spin" : ""} />
+              <Icon icon={current ? icons.working : icons.done} size={12} />
             </span>
             {step}
           </li>

@@ -75,7 +75,7 @@ export function AccountMenu({ email, firstName }: { email: string; firstName: st
               startTransition(() => signOut());
             }}
           >
-            <Icon icon={pending ? icons.working : Logout01Icon} size={16} className={pending ? "animate-spin text-muted" : "text-muted"} />
+            <Icon icon={pending ? icons.working : Logout01Icon} size={16} className="text-muted" />
             {pending ? a.signingOut : a.signOut}
           </DropdownMenu.Item>
         </DropdownMenu.Content>

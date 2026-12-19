@@ -19,12 +19,12 @@ const THEMES = {
   light: { card: "bg-linear-to-br from-info-soft to-card text-navy ring-1 ring-inset ring-blue/10", line: "text-navy/75" },
 } as const;
 
-// Decorative 3D art (public/illustrations/home, 512 px renders). Each piece leans its own way, and the
-// idle float is offset per card so the three do not bob in sync.
+// Decorative 3D art (public/illustrations/home, 512 px renders). Each piece leans its own way and stays still
+// (no float, no hover tilt). The art is above the fold, so it loads at once.
 const ART = {
-  blue: { src: "/illustrations/home/matches.png", tilt: "-rotate-4 motion-safe:group-hover:-rotate-1", float: "[animation-delay:0s]" },
-  navy: { src: "/illustrations/home/cost.png", tilt: "rotate-3 motion-safe:group-hover:rotate-6", float: "[animation-delay:-2s]" },
-  light: { src: "/illustrations/home/next-move.png", tilt: "rotate-5 motion-safe:group-hover:rotate-2", float: "[animation-delay:-4s]" },
+  blue: { src: "/illustrations/home/matches.png", tilt: "-rotate-4" },
+  navy: { src: "/illustrations/home/cost.png", tilt: "rotate-3" },
+  light: { src: "/illustrations/home/next-move.png", tilt: "rotate-5" },
 } as const;
 
 // The art sits in the bottom-right corner and bleeds off it. Its width follows the card width so the object
@@ -46,17 +46,18 @@ function PlanCard({ theme, title, value, line, href, button, className = "" }: {
   const art = ART[theme];
   return (
     <li
-      className={`@container group relative flex min-h-60 flex-col overflow-hidden rounded-3xl p-6 shadow-sm transition-transform duration-200 ease-out motion-safe:hover:-translate-y-1 ${style.card} ${className}`}
+      className={`@container relative flex min-h-60 flex-col overflow-hidden rounded-3xl p-6 shadow-sm ${style.card} ${className}`}
     >
       <span aria-hidden="true" className={ART_BOX}>
-        <span className={`block transition-transform duration-200 ease-out motion-safe:group-hover:scale-[1.03] ${art.tilt}`}>
+        <span className={`block ${art.tilt}`}>
           <Image
             src={art.src}
             alt=""
             width={512}
             height={512}
             sizes="(min-width: 640px) 168px, 136px"
-            className={`h-auto w-full motion-safe:animate-plan-float ${art.float}`}
+            loading="eager"
+            className="h-auto w-full"
           />
         </span>
       </span>
