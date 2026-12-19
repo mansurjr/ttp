@@ -1,0 +1,94 @@
+// The "Build my plan" form (spec F3, 1.5): validation and the rows it saves.
+import { describe, expect, it } from "vitest";
+import { parseProfileForm, toProfileRows } from "./profile-form";
+
+const valid = {
+  firstName: "Aziza",
+  citizenship: "UZ",
+  residenceCountry: "UZ",
+  graduationYear: "2027",
+  entryYear: "2027",
+  gpaValue: "4.8",
+  gpaScale: "5",
+  diplomaType: "national",
+  majorGroup: "computer_science",
+  secondMajorGroup: "",
+  satStatus: "taken",
+  satScore: "1480",
+  englishTest: "ielts",
+  englishStatus: "taken",
+  englishScore: "7.5",
+  budgetAmount: "36000000",
+  budgetCurrency: "UZS",
+  fundingNeed: "nearly_full",
+  wantedCountries: ["US", "HK", "AE"],
+  avoidedCountries: [],
+};
+
+describe("parseProfileForm", () => {
+  it("accepts a complete form", () => {
+    const result = parseProfileForm(valid);
+    expect(result.ok).toBe(true);
+  });
+
+  it("asks students from other countries to wait: the MVP is for Central Asia (spec 1.5)", () => {
+    const result = parseProfileForm({ ...valid, citizenship: "OTHER" });
+    expect(result).toMatchObject({ ok: false, errors: { citizenship: expect.stringContaining("Central Asia") } });
+  });
+
+  it("needs the start year and the citizenship (spec F3 required fields)", () => {
+    const result = parseProfileForm({ ...valid, citizenship: "", entryYear: "" });
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(Object.keys(result.errors).sort()).toEqual(["citizenship", "entryYear"]);
+  });
+
+  it("asks for a score only when the test is taken", () => {
+    expect(parseProfileForm({ ...valid, satStatus: "taken", satScore: "" }).ok).toBe(false);
+    expect(parseProfileForm({ ...valid, satStatus: "not_taken", satScore: "" }).ok).toBe(true);
+  });
+
+  it("checks score ranges: SAT 400-1600, IELTS 0-9, new TOEFL 1-6", () => {
+    expect(parseProfileForm({ ...valid, satScore: "1700" }).ok).toBe(false);
+    expect(parseProfileForm({ ...valid, englishScore: "9.5" }).ok).toBe(false);
+    expect(parseProfileForm({ ...valid, englishTest: "toefl", englishScore: "5" }).ok).toBe(true);
+    expect(parseProfileForm({ ...valid, englishTest: "toefl", englishScore: "90" }).ok).toBe(false);
+  });
+
+  it("does not allow a country that is both wanted and avoided", () => {
+    const result = parseProfileForm({ ...valid, avoidedCountries: ["US"] });
+    expect(result).toMatchObject({ ok: false, errors: { avoidedCountries: expect.any(String) } });
+  });
+
+  it("asks Turkmen families to enter the budget in USD while there is no TMT rate (spec 1.5)", () => {
+    const result = parseProfileForm({ ...valid, budgetCurrency: "TMT" });
+    expect(result).toMatchObject({ ok: false, errors: { budgetCurrency: expect.stringContaining("USD") } });
+  });
+});
+
+describe("toProfileRows", () => {
+  it("never saves 'not taken yet' as 0 (spec F3)", () => {
+    const result = parseProfileForm({ ...valid, satStatus: "not_taken", satScore: "" });
+    if (!result.ok) throw new Error("expected a valid form");
+    const { tests } = toProfileRows(result.data);
+    expect(tests.find((t) => t.test_type === "sat")).toEqual({ test_type: "sat", status: "not_taken", overall: null, score_scale: "400-1600" });
+  });
+
+  it("saves the GPA exactly as entered, with its scale, and TOEFL with its scale (spec F3)", () => {
+    const result = parseProfileForm({ ...valid, gpaValue: "8.7", gpaScale: "10", englishTest: "toefl", englishScore: "5" });
+    if (!result.ok) throw new Error("expected a valid form");
+    const { profile, tests } = toProfileRows(result.data);
+    expect([profile.gpa_value, profile.gpa_scale]).toEqual([8.7, "10"]);
+    expect(tests.find((t) => t.test_type === "toefl")).toEqual({ test_type: "toefl", status: "taken", overall: 5, score_scale: "1-6" });
+  });
+
+  it("maps the form to profile columns", () => {
+    const result = parseProfileForm(valid);
+    if (!result.ok) throw new Error("expected a valid form");
+    const { profile } = toProfileRows(result.data);
+    expect(profile).toMatchObject({
+      first_name: "Aziza", citizenship: "UZ", residence_country: "UZ", entry_year: 2027, graduation_year: 2027,
+      major: "computer_science", second_major: null, budget_amount: 36000000, budget_currency: "UZS",
+      funding_need: "nearly_full", wanted_countries: ["US", "HK", "AE"], avoided_countries: [], is_demo_copy: false, onboarding_step: 4,
+    });
+  });
+});
