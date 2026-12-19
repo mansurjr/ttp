@@ -94,6 +94,8 @@ async function main(): Promise<void> {
   };
   await expect("Student cannot write their own AI usage counter", await refused(`insert into public.ai_usage (profile_id, date, questions) values (public.my_profile_id(), current_date, 0)`), true);
   await expect("Student cannot set the parent's confirmation", await refused(`insert into public.consents (profile_id, share_for_training, guardian_confirmed) values (public.my_profile_id(), true, true)`), true);
+  await expect("Student cannot read usage events", await refused(`select count(*) from public.usage_events`), true);
+  await expect("Student cannot write usage events", await refused(`insert into public.usage_events (event) values ('demo_started')`), true);
   await db.exec(`reset role`);
 
   // A scholarship removed from the checked data must not break a student's funding plan.
@@ -103,6 +105,11 @@ async function main(): Promise<void> {
   const removed = !(await refused(`delete from public.scholarships where id = '${scholarship.id}'`));
   const kept = await one(`select count(*)::int as n from public.funding_items where plan_id = '${plan.id}' and scholarship_id is null`);
   await expect("Removing a scholarship keeps the student's funding item", [removed, kept.n], [true, 1]);
+
+  // Usage events for the Insights dashboard (spec 1.7): the server records what people use, without personal data.
+  const recorded = !(await refused(`insert into public.usage_events (event, visitor, detail) values ('university_viewed', 'v-hash', '{"slug":"hkust"}')`));
+  await expect("Server records a university view with a hashed visitor", recorded, true);
+  await expect("Unknown event names are refused", await refused(`insert into public.usage_events (event) values ('anything_else')`), true);
 
   await db.close();
 }
