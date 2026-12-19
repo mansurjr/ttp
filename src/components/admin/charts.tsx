@@ -5,7 +5,7 @@
 // in aria-hidden and gives screen readers a table, so the Recharts keyboard layer is off.
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, XAxis, YAxis, type YAxisTickContentProps } from "recharts";
 import { ChartContainer, ChartLegend, ChartLegendContent, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/components/shadcn/chart";
-import { shortLabel } from "@/components/insights/label";
+import { middleLabel } from "@/components/insights/label";
 
 const BLUE = "var(--blue)";
 /** Second series (guests). Checked with the dataviz palette check against the light and the night card colors. */
@@ -22,11 +22,14 @@ export interface BarItem {
   count: number;
 }
 
-/** One-line axis label, cut short when too long. The tooltip and the table keep the full name. */
+/**
+ * One-line axis label, cut in the middle when too long, so names that start the same stay apart ("Abilene Christian
+ * University" and its online program). The tooltip and the table keep the full name.
+ */
 function AxisLabel({ x, y, payload, fill }: YAxisTickContentProps) {
   return (
     <text x={x} y={y} dy={5} textAnchor="end" fontSize={TEXT} fill={fill} className="recharts-cartesian-axis-tick-value">
-      {shortLabel(String(payload.value), LABEL_CHARS)}
+      {middleLabel(String(payload.value), LABEL_CHARS)}
     </text>
   );
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { LABEL_MAX_CHARS, shortLabel } from "./label";
+import { LABEL_MAX_CHARS, middleLabel, shortLabel } from "./label";
 
 describe("shortLabel", () => {
   it("keeps a label that fits", () => {
@@ -30,5 +30,38 @@ describe("shortLabel", () => {
 
   it("trims spaces around the label", () => {
     expect(shortLabel("  Koc University  ")).toBe("Koc University");
+  });
+});
+
+describe("middleLabel", () => {
+  it("keeps a label that fits", () => {
+    expect(middleLabel("Amherst College", 20)).toBe("Amherst College");
+    expect(middleLabel("  Koc University  ", 20)).toBe("Koc University");
+  });
+
+  it("keeps the last words, so two names that start the same stay apart", () => {
+    const short = middleLabel("Abilene Christian University", 20);
+    const long = middleLabel("Abilene Christian University-Undergraduate Online", 20);
+    expect(short).toBe("Abilene C…University");
+    expect(long).toBe("Abilene Chris…Online");
+    expect(short.length).toBeLessThanOrEqual(20);
+    expect(long.length).toBeLessThanOrEqual(20);
+    expect(middleLabel("Massachusetts Institute of Technology", 20)).toBe("Massachus…Technology");
+  });
+
+  it("keeps the last characters when the last word is too long", () => {
+    expect(middleLabel("Supercalifragilistic Interdisciplinarity", 20)).toBe("Supercali…iplinarity");
+  });
+
+  it("uses the short name in brackets for a long name", () => {
+    expect(middleLabel("The Hong Kong University of Science and Technology (HKUST)", 20)).toBe("HKUST");
+  });
+
+  it("does not leave a space next to the ellipsis", () => {
+    expect(middleLabel("Art and Design of the Modern Town", 20)).toBe("Art and Design…Town");
+  });
+
+  it("keeps about half for the start on a short axis", () => {
+    expect(middleLabel("Korea Advanced Institute of Science and Technology", 9)).toBe("Kore…logy");
   });
 });
