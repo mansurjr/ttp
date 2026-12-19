@@ -87,7 +87,7 @@ export default async function UniversityPage({ params }: { params: Promise<{ slu
           {source ? <SourceLabel source={source} prominent /> : null}
         </div>
         <div className="flex items-start gap-4">
-          <UniversityLogo logo={u.logo_url?.startsWith("https://") ? u.logo_url : null} name={u.name} size={64} />
+          <UniversityLogo logo={u.logo_url?.startsWith("https://") ? u.logo_url : null} website={u.website} name={u.name} size={64} />
           <div className="min-w-0">
           <h1 className="font-display text-3xl font-semibold tracking-tight text-navy sm:text-4xl">{u.name}</h1>
           <p className="mt-2 flex items-center gap-1.5 text-muted">

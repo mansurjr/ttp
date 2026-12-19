@@ -111,7 +111,7 @@ export function ResultRow({ item, sources, rates, rateDates }: {
   const header = (
     <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:gap-6">
       <div className="flex min-w-0 flex-1 items-center gap-3.5">
-        <UniversityLogo logo={item.logo} name={item.name} />
+        <UniversityLogo logo={item.logo} website={item.website} name={item.name} />
         <div className="min-w-0">
           <h3 className="truncate font-medium text-navy" title={item.name}>
             <Link href={`/universities/${item.slug}`} className="hover:text-blue hover:underline">{item.name}</Link>
