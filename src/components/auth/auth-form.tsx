@@ -3,7 +3,7 @@
 // this form keeps what was typed and shows the errors under each field.
 import Link from "next/link";
 import { useActionState, useState, useTransition, type FormEvent } from "react";
-import { signIn, signUp, type AuthFormState } from "@/app/(auth)/actions";
+import { signIn, signUp, type AuthFormState } from "@/app/(app)/(auth)/actions";
 import { Icon, icons } from "@/components/ui/icons";
 import { AFTER_SIGN_IN, PASSWORD_LENGTH } from "@/config/auth";
 import { authText as a } from "@/content/auth";

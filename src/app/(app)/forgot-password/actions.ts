@@ -2,7 +2,7 @@
 // "Forgot your password?" (spec F2, P1). The answer is the same whether or not an account exists, and it takes the
 // same time, so this page cannot be used to find out who has an account (spec 7.5).
 import { after } from "next/server";
-import { allowTry, siteOrigin } from "@/app/account/guards";
+import { allowTry, siteOrigin } from "@/app/(app)/account/guards";
 import { FORGOT_ANSWER_MS } from "@/config/account";
 import { accountText } from "@/content/account";
 import { createClient } from "@/lib/supabase/server";

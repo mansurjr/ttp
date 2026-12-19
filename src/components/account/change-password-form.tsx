@@ -3,7 +3,7 @@
 // The server checks all of it again (parseChangePassword) and checks the current password with the sign-in server.
 import Link from "next/link";
 import { useActionState, useState, useTransition, type FormEvent } from "react";
-import { changePassword, type PasswordState } from "@/app/account/actions";
+import { changePassword, type PasswordState } from "@/app/(app)/account/actions";
 import { PASSWORD_LENGTH } from "@/config/auth";
 import { accountText as a } from "@/content/account";
 import { FormMessage, PasswordField, PendingIcon } from "./fields";

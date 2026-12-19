@@ -2,7 +2,7 @@
 // "Forgot your password?" form. After sending, it shows the same message for every email (spec 7.5).
 import Link from "next/link";
 import { useActionState, useState, useTransition, type FormEvent } from "react";
-import { requestPasswordReset, type ForgotState } from "@/app/forgot-password/actions";
+import { requestPasswordReset, type ForgotState } from "@/app/(app)/forgot-password/actions";
 import { accountText as a } from "@/content/account";
 import { FormMessage, PendingIcon, TextField } from "./fields";
 import { ACCOUNT_BUTTON } from "./styles";

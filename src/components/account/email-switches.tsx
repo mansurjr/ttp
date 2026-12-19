@@ -2,7 +2,7 @@
 // The two email switches on the Account page: deadline reminders and the weekly plan email (opt-in, off by default).
 // Each switch saves on its own; if saving fails, it goes back and says so.
 import { useState, useTransition } from "react";
-import { saveEmailSetting } from "@/app/account/actions";
+import { saveEmailSetting } from "@/app/(app)/account/actions";
 import { Toggle } from "@/components/ui/toggle";
 import { accountText } from "@/content/account";
 import type { EmailSetting } from "@/logic/password-form";

@@ -14,6 +14,13 @@ export const t = {
     insights: "Insights",
     label: "Main menu",
   },
+  marketing: {
+    menu: "Site menu",
+    universities: "Universities",
+    buildPlan: "Build my plan",
+    footer: "An AI admissions copilot for students from Uzbekistan, Kazakhstan, Kyrgyzstan, Tajikistan and Turkmenistan.",
+    noPromise: "We never promise admission or funding. Every fact has an official source, a year and a check date.",
+  },
   demoName: "Demo student (fictional)",
   zoneTime: (city: string) => `${city} time`,
   sourceWord: "Source",

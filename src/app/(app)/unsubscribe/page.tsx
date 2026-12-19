@@ -7,7 +7,7 @@ import { SmallCard } from "@/components/account/small-card";
 import { ACCOUNT_BUTTON } from "@/components/account/styles";
 import { UnsubscribeForm } from "@/components/account/unsubscribe-form";
 import { accountText as a } from "@/content/account";
-import { findStopLink } from "@/app/account/email-settings";
+import { findStopLink } from "@/app/(app)/account/email-settings";
 import { maskEmail, parseUnsubscribeToken } from "@/logic/password-form";
 
 const u = a.unsubscribe;

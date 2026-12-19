@@ -2,7 +2,7 @@
 // "Build my plan" (spec F3): citizenship first, then studies, tests, budget and countries, on one page.
 // The server checks every answer again (parseProfileForm); this form only keeps the answers and shows errors.
 import { useActionState, useState, useTransition, type FormEvent, type ReactNode } from "react";
-import { saveProfile, type SaveProfileState } from "@/app/start/actions";
+import { saveProfile, type SaveProfileState } from "@/app/(app)/start/actions";
 import { Disclosure } from "@/components/ui/disclosure";
 import { Icon, icons } from "@/components/ui/icons";
 import { Select } from "@/components/ui/select";

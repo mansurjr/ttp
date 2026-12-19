@@ -3,7 +3,7 @@
 // A plain form post, so it works before the page's JavaScript has loaded too.
 import Link from "next/link";
 import { useActionState } from "react";
-import { stopReminderEmails, type StopState } from "@/app/unsubscribe/actions";
+import { stopReminderEmails, type StopState } from "@/app/(app)/unsubscribe/actions";
 import { accountText } from "@/content/account";
 import { FormMessage, PendingIcon } from "./fields";
 import { ACCOUNT_BUTTON } from "./styles";

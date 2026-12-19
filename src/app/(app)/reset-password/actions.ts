@@ -1,7 +1,7 @@
 "use server";
 // Set a new password after opening a reset link (spec F2, P1). The student's ID comes from the session (spec 6.3).
 import { redirect } from "next/navigation";
-import { allowTry } from "@/app/account/guards";
+import { allowTry } from "@/app/(app)/account/guards";
 import { AFTER_SIGN_IN } from "@/config/auth";
 import { accountText } from "@/content/account";
 import { createClient } from "@/lib/supabase/server";

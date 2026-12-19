@@ -2,7 +2,7 @@
 // A task the advisor suggested (spec F9 "Ask before changing"). Nothing is saved until the student presses Add;
 // "No thanks" only hides it. The date was counted back from the real deadline by code (spec F10).
 import { useState, useTransition } from "react";
-import { addSuggestedTask } from "@/app/advisor/actions";
+import { addSuggestedTask } from "@/app/(app)/advisor/actions";
 import { Icon, icons } from "@/components/ui/icons";
 import { BUTTON } from "@/components/ui/surface";
 import { Badge } from "@/components/ui/ui";

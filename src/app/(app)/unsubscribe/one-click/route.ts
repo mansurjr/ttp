@@ -3,7 +3,7 @@
 // Use in reminder emails:  List-Unsubscribe: <https://ttprep.si/unsubscribe/one-click?token=...>
 //                          List-Unsubscribe-Post: List-Unsubscribe=One-Click
 import { type NextRequest } from "next/server";
-import { stopEmails } from "@/app/account/email-settings";
+import { stopEmails } from "@/app/(app)/account/email-settings";
 import { accountText } from "@/content/account";
 import { parseUnsubscribeToken } from "@/logic/password-form";
 

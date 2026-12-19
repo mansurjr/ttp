@@ -2,7 +2,7 @@
 // "Delete my account" (spec 7.5): a button that opens a confirmation step on the page (no browser pop-up).
 // The student types the word, then confirms. Escape or Cancel closes the step and returns focus to the button.
 import { useActionState, useEffect, useRef, useState, useTransition, type FormEvent, type KeyboardEvent } from "react";
-import { deleteAccount, type DeleteState } from "@/app/account/actions";
+import { deleteAccount, type DeleteState } from "@/app/(app)/account/actions";
 import { accountText } from "@/content/account";
 import { isDeleteConfirmed } from "@/logic/password-form";
 import { FormMessage, PendingIcon, TextField } from "./fields";

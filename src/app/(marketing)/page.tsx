@@ -1,11 +1,16 @@
 // Landing page (spec F1). Public: a new visitor reaches real results in under 30 seconds without typing.
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { CostXrayExample, CostXraySkeleton } from "@/components/home/cost-xray-example";
 import { HeroActions, HeroActionsSkeleton } from "@/components/home/hero-actions";
 import { Card } from "@/components/ui/ui";
+import { AFTER_SIGN_IN } from "@/config/auth";
 import { landingText as text } from "@/content/home";
+import { getStudent } from "@/services/student";
 
-export default function LandingPage() {
+export default async function LandingPage() {
+  // Home is the student's start page; the landing page is for visitors.
+  if (await getStudent()) redirect(AFTER_SIGN_IN);
   return (
     <div className="space-y-12">
       <section className="grid gap-8 lg:grid-cols-[1.1fr_1fr] lg:items-center">

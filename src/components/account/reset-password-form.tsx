@@ -2,7 +2,7 @@
 // New password after a reset link: typed twice. The server checks it again (parseNewPassword) and then opens Home.
 import Link from "next/link";
 import { useActionState, useState, useTransition, type FormEvent } from "react";
-import { setNewPassword, type ResetState } from "@/app/reset-password/actions";
+import { setNewPassword, type ResetState } from "@/app/(app)/reset-password/actions";
 import { PASSWORD_LENGTH } from "@/config/auth";
 import { accountText as a } from "@/content/account";
 import { FormMessage, PasswordField, PendingIcon } from "./fields";

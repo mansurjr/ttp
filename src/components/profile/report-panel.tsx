@@ -4,7 +4,7 @@
 // AI text is shown as plain text, never as HTML (spec 7.5).
 import Link from "next/link";
 import { useState, useTransition, type ReactNode } from "react";
-import { refreshReport } from "@/app/profile/actions";
+import { refreshReport } from "@/app/(app)/profile/actions";
 import { Icon, icons } from "@/components/ui/icons";
 import { BUTTON, InfoTip, Panel, SectionTitle, TILE } from "@/components/ui/surface";
 import { Badge } from "@/components/ui/ui";
