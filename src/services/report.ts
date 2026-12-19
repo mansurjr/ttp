@@ -126,7 +126,7 @@ export async function loadProfileReport(known?: { student: Student; rows: Profil
   if (!result.ok) {
     rememberFailure(failureKey);
     // No answer came back at all (for example the provider is down): this try does not count (spec 6.6).
-    if (result.tokens === 0) void releaseAiUse(student.profileId);
+    if (result.tokens === 0) await releaseAiUse(student.profileId);
     return fallback(student, profile, "busy");
   }
   recentFailures.delete(failureKey);
