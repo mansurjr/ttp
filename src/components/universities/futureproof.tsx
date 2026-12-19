@@ -1,4 +1,5 @@
 "use client";
+import { Toggle } from "@/components/ui/toggle";
 // FutureProof Stress Test and Year by year (spec 2.5, F30). Runs src/logic/funding.ts in the browser,
 // so every number changes at once with no page reload.
 import { useMemo, useState } from "react";
@@ -32,20 +33,7 @@ function amountText(block: FundingBlock): string {
 }
 
 function Switch({ on, disabled, label, onChange }: { on: boolean; disabled?: boolean; label: string; onChange: (on: boolean) => void }) {
-  return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={on}
-      aria-label={label}
-      disabled={disabled}
-      onClick={() => onChange(!on)}
-      className={`inline-flex items-center gap-2 rounded-full border px-1 py-1 text-xs font-medium disabled:cursor-not-allowed disabled:opacity-50 ${on ? "border-blue bg-blue/10 text-blue" : "border-line bg-page text-muted"}`}
-    >
-      <span className={`h-4 w-4 rounded-full transition ${on ? "bg-blue" : "bg-line"}`} aria-hidden="true" />
-      <span className="pr-2">{on ? ut.fp.on : ut.fp.off}</span>
-    </button>
-  );
+  return <Toggle on={on} disabled={disabled} label={label} text={on ? ut.fp.on : ut.fp.off} onChange={onChange} />;
 }
 
 export function FutureProof({ costLines, fundingBlocks, years, costsComplete }: Props) {
@@ -142,16 +130,13 @@ export function FutureProof({ costLines, fundingBlocks, years, costsComplete }: 
                 </div>
                 <div className="flex flex-wrap items-center gap-3">
                   {isAward ? (
-                    <label className="flex items-center gap-2 text-xs text-ink">
-                      <input
-                        type="checkbox"
-                        checked={block.lastYear === (block.firstYear ?? 1)}
-                        disabled={!block.switchedOn}
-                        onChange={(e) => onEndsAfterYear1(block.id, e.target.checked)}
-                        className="h-4 w-4 accent-blue"
-                      />
-                      {fp.endsAfterYear1}
-                    </label>
+                    <Toggle
+                      on={block.lastYear === (block.firstYear ?? 1)}
+                      disabled={!block.switchedOn}
+                      label={`${block.name}: ${fp.endsAfterYear1}`}
+                      text={fp.endsAfterYear1}
+                      onChange={(on) => onEndsAfterYear1(block.id, on)}
+                    />
                   ) : null}
                   <Switch on={block.switchedOn && !unavailable} disabled={unavailable} label={block.name} onChange={(on) => onToggle(block.id, on)} />
                 </div>

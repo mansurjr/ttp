@@ -1,6 +1,7 @@
 // "Not a Fit" (spec F5): closed by default, but the student can open it and read every reason.
 // Nothing disappears silently.
 import Link from "next/link";
+import { Disclosure } from "@/components/ui/disclosure";
 import { matchesText as m } from "@/content/matches";
 import { t } from "@/content/en";
 import { date } from "@/lib/format";
@@ -17,11 +18,7 @@ function extra(blocker: Blocker): string | null {
 export function NotFitList({ items }: { items: { record: UniversityRecord; card: UniversityCard }[] }) {
   if (!items.length) return <p className="text-sm text-muted">{m.notFit.empty}</p>;
   return (
-    <details className="group rounded-xl border border-line bg-card shadow-sm">
-      <summary className="flex cursor-pointer list-none items-center [&::-webkit-details-marker]:hidden justify-between gap-3 rounded-xl px-5 py-4 text-sm font-medium text-navy hover:bg-page focus-visible:outline-2 focus-visible:outline-blue">
-        <span>{m.notFit.show(items.length)}</span>
-        <span className="text-muted transition-transform group-open:rotate-180" aria-hidden="true">▾</span>
-      </summary>
+    <Disclosure summary={m.notFit.show(items.length)}>
       <ul className="divide-y divide-line border-t border-line">
         {items.map(({ record, card }) => (
           <li key={record.university.id} className="flex flex-col gap-2 px-5 py-4 sm:flex-row sm:items-start sm:justify-between">
@@ -43,6 +40,6 @@ export function NotFitList({ items }: { items: { record: UniversityRecord; card:
           </li>
         ))}
       </ul>
-    </details>
+    </Disclosure>
   );
 }
