@@ -164,13 +164,37 @@ const authSettings = z.object({
 });
 
 /**
- * Google may be offered only when the sign-in server has it on AND new emails must be confirmed. While emails are
- * confirmed without a check, someone could first make a password account with another person's Gmail; the server
- * would then join that person's later Google sign-in to the account the first one controls.
+ * Google may be offered when the sign-in server has it on. While new emails are confirmed without a check, someone
+ * could first make a password account with another person's Gmail and the server would join that person's later
+ * Google sign-in to it; googleJoinedUnprovenAccount stops that case at the moment of sign-in instead (user decision,
+ * 20 Dec 2026: Google must work before email sending is set up).
  */
 export function googleSignInAllowed(settings: unknown): boolean {
   const parsed = authSettings.safeParse(settings);
-  return parsed.success && parsed.data.external.google && !parsed.data.mailer_autoconfirm;
+  return parsed.success && parsed.data.external.google;
+}
+
+// The parts of a signed-in user that tell whether a Google sign-in was joined to an older password account.
+const signedInUser = z.object({
+  confirmation_sent_at: z.string().nullish(),
+  identities: z.array(z.object({ provider: z.string(), created_at: z.string().nullish() })).nullish(),
+});
+
+/**
+ * True when this Google sign-in landed in an account that someone made earlier with a password, and whose email
+ * was never proven by a link we sent. The person who made it may not own the address, so the Google user must not
+ * be let in: they could be stepping into a stranger's account that the stranger can still open with the password.
+ * Anything that cannot be read is treated as unsafe.
+ */
+export function googleJoinedUnprovenAccount(user: unknown): boolean {
+  const parsed = signedInUser.safeParse(user);
+  if (!parsed.success) return true;
+  const identities = parsed.data.identities ?? [];
+  const google = identities.find((i) => i.provider === "google");
+  const password = identities.find((i) => i.provider === "email");
+  if (!google || !password) return false;
+  const passwordFirst = !google.created_at || !password.created_at || password.created_at < google.created_at;
+  return passwordFirst && !parsed.data.confirmation_sent_at;
 }
 
 const AUTH_PAGE = z.enum(["signin", "signup"]);
@@ -182,7 +206,12 @@ export function authPageFrom(value: unknown): AuthPage {
   return result.success ? result.data : "signin";
 }
 
-const ADDRESS_ERRORS: Record<string, string> = { oauth: e.oauth, google_off: e.googleOff, confirm: e.confirm };
+const ADDRESS_ERRORS: Record<string, string> = {
+  oauth: e.oauth,
+  google_off: e.googleOff,
+  google_taken: e.googleTaken,
+  confirm: e.confirm,
+};
 
 /** The message for ?error= on the sign-in pages. Unknown codes show nothing. */
 export function addressError(value: unknown): string | undefined {

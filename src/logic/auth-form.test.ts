@@ -5,6 +5,7 @@ import {
   addressError,
   authErrorKey,
   authPageFrom,
+  googleJoinedUnprovenAccount,
   googleSignInAllowed,
   originFromHeaders,
   parseSignIn,
@@ -291,12 +292,12 @@ describe("visitorAddress", () => {
 });
 
 describe("googleSignInAllowed", () => {
-  it("allows Google only when it is on and new emails must be confirmed", () => {
+  it("allows Google when the sign-in server has it on", () => {
     expect(googleSignInAllowed({ external: { google: true }, mailer_autoconfirm: false })).toBe(true);
   });
 
-  it("refuses Google while emails are confirmed without a check (someone could sign up first with another person's email)", () => {
-    expect(googleSignInAllowed({ external: { google: true }, mailer_autoconfirm: true })).toBe(false);
+  it("allows Google while emails are confirmed without a check (the callback checks each sign-in instead)", () => {
+    expect(googleSignInAllowed({ external: { google: true }, mailer_autoconfirm: true })).toBe(true);
   });
 
   it("refuses Google when the sign-in server has it off", () => {
@@ -325,5 +326,34 @@ describe("authPageFrom and addressError", () => {
     expect(addressError("oauth")).toBe(authText.errors.oauth);
     expect(addressError("constructor")).toBeUndefined();
     expect(addressError(["oauth"])).toBeUndefined();
+  });
+});
+
+describe("googleJoinedUnprovenAccount", () => {
+  const google = { provider: "google", created_at: "2026-12-20T10:00:00Z" };
+  const passwordEarlier = { provider: "email", created_at: "2026-12-19T10:00:00Z" };
+  const passwordLater = { provider: "email", created_at: "2026-12-21T10:00:00Z" };
+
+  it("stops a Google sign-in joined to an older password account whose email was never proven", () => {
+    expect(googleJoinedUnprovenAccount({ confirmation_sent_at: null, identities: [passwordEarlier, google] })).toBe(true);
+  });
+
+  it("lets it in when the email was proven by a link we sent", () => {
+    expect(googleJoinedUnprovenAccount({ confirmation_sent_at: "2026-12-19T10:01:00Z", identities: [passwordEarlier, google] })).toBe(false);
+  });
+
+  it("lets in a plain Google account and one that added a password later", () => {
+    expect(googleJoinedUnprovenAccount({ identities: [google] })).toBe(false);
+    expect(googleJoinedUnprovenAccount({ confirmation_sent_at: null, identities: [google, passwordLater] })).toBe(false);
+  });
+
+  it("treats missing dates or an unreadable user as unsafe", () => {
+    expect(googleJoinedUnprovenAccount({ identities: [{ provider: "email" }, google] })).toBe(true);
+    expect(googleJoinedUnprovenAccount(null)).toBe(true);
+    expect(googleJoinedUnprovenAccount({ identities: "x" })).toBe(true);
+  });
+
+  it("shows a plain message for the stopped case", () => {
+    expect(addressError("google_taken")).toBe(e.googleTaken);
   });
 });
