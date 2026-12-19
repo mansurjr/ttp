@@ -12,9 +12,9 @@ export function UniversityLogo({ logo, name, size = 48 }: { logo: string | null;
     );
   }
   return (
-    <span aria-hidden="true" style={{ width: size, height: size }} className={`${TILE} p-1`}>
+    <span aria-hidden="true" style={{ width: size, height: size }} className={TILE}>
       {/* eslint-disable-next-line @next/next/no-img-element -- logos come from many hosts; a plain lazy image is enough */}
-      <img src={logo} alt="" loading="lazy" decoding="async" width={size} height={size} className="h-full w-full object-contain" />
+      <img src={logo} alt="" loading="lazy" decoding="async" width={size} height={size} className="h-full w-full object-cover" />
     </span>
   );
 }
