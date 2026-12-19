@@ -39,6 +39,14 @@ export const EMAIL_SEND = {
   logLookbackDays: 120,
 } as const;
 
+export const WELCOME = {
+  /**
+   * The welcome email goes only to an account whose email was confirmed this recently, so an older account that
+   * signs in again (for example with Google) never gets one.
+   */
+  newAccountHours: 24,
+} as const;
+
 /** The cron route refuses to run with a shorter secret (generate one with `openssl rand -hex 32`). */
 export const CRON_SECRET_MIN_LENGTH = 32;
 

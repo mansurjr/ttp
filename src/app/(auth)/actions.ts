@@ -3,11 +3,13 @@
 // Errors from the sign-in server are mapped to plain messages; its own text never reaches the page (spec 7.5).
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { siteOrigin } from "@/app/(app)/account/guards";
 import { AFTER_SIGN_IN, AUTH_RATE_LIMIT, AUTH_RATE_LIMIT_PER_EMAIL, AUTH_RATE_LIMIT_PER_VISITOR } from "@/config/auth";
 import { authText } from "@/content/auth";
 import { googleSignInReady } from "@/lib/supabase/auth-settings";
 import { createClient } from "@/lib/supabase/server";
 import { authErrorKey, authPageFrom, originFromHeaders, parseSignIn, parseSignUp, safeNextPath, takeAttempts, visitorAddress } from "@/logic/auth-form";
+import { welcomeAfterResponse } from "@/services/welcome";
 
 export interface AuthFormState {
   errors: Record<string, string>;
@@ -103,10 +105,12 @@ export async function signUp(_prev: AuthFormState, formData: FormData): Promise<
     if (firstName) {
       await db.from("profiles").update({ first_name: firstName }).eq("user_id", user.id).eq("is_demo_copy", false).is("first_name", null);
     }
+    welcomeAfterResponse(user.id, await siteOrigin());
   } else {
     const { data, error } = await db.auth.signUp({ email, password, ...(metadata ? { options: { data: metadata } } : {}) });
     if (error) return failure(error);
     if (!data.session) return { errors: { form: e.confirmEmail } };
+    welcomeAfterResponse(data.user?.id, await siteOrigin());
   }
   redirect(next);
 }

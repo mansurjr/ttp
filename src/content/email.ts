@@ -17,6 +17,7 @@ export const emailText = {
   footer: {
     reminders: "You get this email because you turned on deadline reminders in TopTierPrep AI.",
     digest: "You get this email because you turned on the weekly plan email in TopTierPrep AI.",
+    welcome: "You get this email once, because you created an account on TopTierPrep AI.",
     unsubscribe: "Stop reminder emails",
     manage: "Choose which emails you get",
     replies: "Questions? Reply to this email.",
@@ -52,6 +53,20 @@ export const emailText = {
     lists: (match: number, notYet: number, alsoWorth: number) =>
       `Your lists: ${match} Matches, ${notYet} Not Yet, ${alsoWorth} Also worth a look.`,
     cta: "Open my plan",
+  },
+  // Sent once, right after sign-up (src/services/welcome.ts). No promises (spec 1.6 rule 3).
+  welcome: {
+    subject: "Welcome to TopTierPrep AI",
+    preheader: "Your account is ready. Here is what to do first.",
+    heading: "Welcome to TopTierPrep AI",
+    intro: "Your account is ready. Here is what to do next:",
+    steps: [
+      { title: "Build your plan", line: "Add your scores, your budget and the countries you want." },
+      { title: "See your matches and the real cost", line: "Find out what a year costs at each match, with official sources." },
+      { title: "Ask the advisor", line: "Ask about universities, costs, funding and deadlines." },
+    ],
+    cta: "Open my plan",
+    note: "We help you plan. Each university makes its own admission and funding decisions.",
   },
   api: {
     unauthorized: "Not allowed.",
