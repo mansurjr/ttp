@@ -79,7 +79,7 @@ function button(label: string, url: string): string {
     `<tr><td align="center" bgcolor="${C.blue}" style="border-radius:999px;background-color:${C.blue};mso-padding-alt:14px 28px;">`,
     `<a href="${esc(url)}" target="_blank" style="display:inline-block;padding:14px 28px;${FONT}font-size:16px;line-height:20px;font-weight:600;color:#ffffff;text-decoration:none;border-radius:999px;">${esc(label)}</a>`,
     `</td></tr></table>`,
-    `<p style="margin:0 0 16px 0;${FONT}font-size:13px;line-height:20px;color:${C.muted};">${esc(emailText.buttonFallback)}<br>`,
+    `<p style="margin:0 0 16px 0;${FONT}font-size:14px;line-height:22px;color:${C.muted};">${esc(emailText.buttonFallback)}<br>`,
     `<a href="${esc(url)}" target="_blank" style="color:${C.blue};word-break:break-all;">${esc(url)}</a></p>`,
   ].join("\n");
 }
@@ -90,7 +90,7 @@ function itemsHtml(items: Item[]): string {
       ? link(item.url, item.title, `font-weight:600;color:${C.navy};text-decoration:none;`)
       : `<span style="font-weight:600;color:${C.navy};">${esc(item.title)}</span>`;
     const badge = item.badge
-      ? `<br><span style="display:inline-block;margin-top:6px;padding:2px 10px;border-radius:999px;background-color:${TONES[item.badge.tone].bg};color:${TONES[item.badge.tone].fg};font-size:13px;line-height:20px;font-weight:600;">${esc(item.badge.text)}</span>`
+      ? `<br><span style="display:inline-block;margin-top:6px;padding:2px 10px;border-radius:999px;background-color:${TONES[item.badge.tone].bg};color:${TONES[item.badge.tone].fg};font-size:14px;line-height:20px;font-weight:600;">${esc(item.badge.text)}</span>`
       : "";
     const lines = item.lines.map((l) => `<br><span style="font-size:14px;line-height:22px;color:${C.muted};">${esc(l)}</span>`).join("");
     return `<tr><td style="padding:14px 0;border-top:1px solid ${C.line};${FONT}font-size:16px;line-height:24px;color:${C.ink};">${title}${badge}${lines}</td></tr>`;
@@ -181,7 +181,7 @@ ${outlookOpen}<table role="presentation" width="600" cellpadding="0" cellspacing
 <h1 style="margin:0 0 16px 0;${FONT}font-size:24px;line-height:32px;font-weight:700;color:${C.navy};">${esc(layout.heading)}</h1>
 ${layout.blocks.map(blockHtml).join("\n")}
 </td></tr>
-<tr><td style="padding:20px 8px 0 8px;${FONT}font-size:12px;line-height:18px;color:${C.muted};">
+<tr><td style="padding:20px 8px 0 8px;${FONT}font-size:14px;line-height:22px;color:${C.muted};">
 ${footerHtml(layout.footer)}
 </td></tr>
 </table>${outlookClose}
