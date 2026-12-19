@@ -19,9 +19,15 @@
   --info-soft: #dbeafe;
   --off: #64748b;      /* unavailable */
   --off-soft: #f1f5f9;
+  --skeleton: #eef2f7;         /* loading placeholders; the shine uses --page */
 }
 
 @theme inline {
+  /* shadcn names (src/components/shadcn), mapped to the TopTierPrep colors. */
+  --color-background: var(--card);
+  --color-foreground: var(--ink);
+  --color-muted-foreground: var(--muted);
+  --color-border: var(--line);
   --color-navy: var(--navy);
   --color-blue: var(--blue);
   --color-page: var(--page);
@@ -41,6 +47,34 @@
   --color-off-soft: var(--off-soft);
   --font-sans: var(--font-figtree);
   --font-display: var(--font-bricolage);
+}
+
+/* Motion for the Radix pieces in src/components/ui (open, close, slide). 200-300 ms, ease-out. */
+@theme {
+  --animate-collapsible-down: collapsible-down 280ms cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-collapsible-up: collapsible-up 220ms cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-pop-in: pop-in 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-overlay-in: overlay-in 220ms ease-out;
+  --animate-overlay-out: overlay-out 200ms ease-in;
+  --animate-sheet-in: sheet-in 300ms cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-sheet-out: sheet-out 220ms ease-in;
+
+  @keyframes collapsible-down {
+    from { height: 0; opacity: 0; }
+    to { height: var(--radix-collapsible-content-height); opacity: 1; }
+  }
+  @keyframes collapsible-up {
+    from { height: var(--radix-collapsible-content-height); opacity: 1; }
+    to { height: 0; opacity: 0; }
+  }
+  @keyframes pop-in {
+    from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes overlay-in { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes overlay-out { from { opacity: 1; } to { opacity: 0; } }
+  @keyframes sheet-in { from { transform: translateY(100%); } to { transform: none; } }
+  @keyframes sheet-out { from { transform: none; } to { transform: translateY(100%); } }
 }
 
 body {
@@ -96,4 +130,11 @@ section.rounded-xl:hover { box-shadow: 0 6px 20px -8px color-mix(in oklch, var(-
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* A row that scrolls sideways on phones (menus, section tabs) instead of wrapping into many lines. */
+@utility scroll-row {
+  overflow-x: auto;
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
 }

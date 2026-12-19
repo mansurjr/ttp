@@ -9,8 +9,13 @@ export const t = {
     matches: "Matches",
     nextMove: "Next Best Move",
     universities: "Universities",
+    advisor: "Advisor",
+    profile: "My Profile",
+    insights: "Insights",
+    label: "Main menu",
   },
   demoName: "Demo student (fictional)",
+  zoneTime: (city: string) => `${city} time`,
   sourceWord: "Source",
   fitNotChance: "This shows how well the university fits you. It is not your chance of admission.",
   lists: {
@@ -54,6 +59,9 @@ export const t = {
     gapIfFundedHelp: "With the best funding you may be eligible for",
     notAwarded: "Not awarded yet",
     atLeast: "at least",
+    // "at least $0" says nothing (spec F6): say what we know and what we do not.
+    zeroKnown: "Could be $0 for the published costs. Other costs not confirmed.",
+    zeroKnownShort: "$0 for published costs",
     notConfirmed: "Not confirmed",
     decidesPolicy: "Could be close to $0. The university decides your family's share.",
     decidesOffer: "Depends on the aid offer. Full coverage is not confirmed.",

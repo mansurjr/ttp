@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { Bricolage_Grotesque, Figtree } from "next/font/google";
 import Link from "next/link";
-import { Icon, icons } from "@/components/ui/icons";
+import { icons } from "@/components/ui/icons";
+import { NavLinks, type NavItem } from "@/components/ui/nav-links";
 import { t } from "@/content/en";
 import "./globals.css";
 
@@ -15,11 +16,14 @@ export const metadata: Metadata = {
 };
 
 // Only screens that work are in the menu (spec 3.1).
-const NAV = [
+const NAV: NavItem[] = [
   { href: "/dashboard", label: t.nav.home, icon: icons.home },
   { href: "/matches", label: t.nav.matches, icon: icons.matches },
   { href: "/next-move", label: t.nav.nextMove, icon: icons.nextMove },
   { href: "/universities", label: t.nav.universities, icon: icons.universities },
+  { href: "/advisor", label: t.nav.advisor, icon: icons.advisor },
+  { href: "/profile", label: t.nav.profile, icon: icons.profile },
+  { href: "/insights", label: t.nav.insights, icon: icons.insights },
 ];
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -35,14 +39,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 TopTierPrep <span className="text-blue">AI</span>
               </span>
             </Link>
-            <nav className="flex flex-wrap gap-1 text-sm">
-              {NAV.map((item) => (
-                <Link key={item.href} href={item.href} className="flex items-center gap-1.5 rounded-md px-3 py-1.5 text-ink hover:bg-page hover:text-blue">
-                  <Icon icon={item.icon} size={17} className="text-muted" />
-                  {item.label}
-                </Link>
-              ))}
-            </nav>
+            <NavLinks items={NAV} label={t.nav.label} />
           </div>
         </header>
         <main className="mx-auto w-full max-w-[1400px] flex-1 px-4 py-8">{children}</main>
