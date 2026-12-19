@@ -60,6 +60,12 @@ export function AccountMenu({ email, firstName }: { email: string; firstName: st
               {a.myPlan}
             </Link>
           </DropdownMenu.Item>
+          <DropdownMenu.Item asChild className={ITEM}>
+            <Link href="/account">
+              <Icon icon={icons.profile} size={16} className="text-muted" />
+              {a.account}
+            </Link>
+          </DropdownMenu.Item>
           <DropdownMenu.Item
             disabled={pending}
             className={ITEM}
