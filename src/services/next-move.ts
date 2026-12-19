@@ -2,7 +2,7 @@
 // The engine works on a copy of the saved profile; nothing is written here (spec 2.4 step 1).
 import "server-only";
 import type { SourceRow } from "@/logic/evaluate";
-import { toUsdCents } from "@/logic/funding";
+import { toUsdCentsOrNull } from "@/logic/funding";
 import { findOpportunities, type OpportunityResult } from "@/logic/opportunities";
 import { loadCheckedRecords, loadRates } from "./catalog";
 import { getStudent, todayIso, type Student } from "./student";
@@ -23,6 +23,9 @@ export async function loadNextMove(): Promise<NextMoveData | null> {
   const student = await getStudent();
   if (!student) return null;
   const [records, { rates, dates }] = await Promise.all([loadCheckedRecords(), loadRates()]);
+  const { amount, currency } = student.input.budget;
+  // null when there is no budget or no rate for its currency (spec 4.5): never a crash.
+  const budgetUsdCents = student.budgetKnown ? toUsdCentsOrNull(amount, currency, rates) : null;
   const result = findOpportunities({ student: student.input, records, rates, today: todayIso() });
 
   const sources: Record<string, SourceRow> = {};
@@ -32,14 +35,12 @@ export async function loadNextMove(): Promise<NextMoveData | null> {
     countryNames[r.university.country_code] = r.university.country;
   }
 
-  const { amount, currency } = student.input.budget;
-  const hasRate = currency === "USD" || rates[currency] != null;
   return {
     student,
     result,
     sources,
     countryNames,
-    budgetUsdCents: student.budgetKnown && hasRate ? toUsdCents(amount, currency, rates) : null,
+    budgetUsdCents,
     rateDate: currency === "USD" ? null : dates[currency] ?? null,
     universityCount: records.length,
   };

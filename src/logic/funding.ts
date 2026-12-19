@@ -63,6 +63,16 @@ function withoutConflicts(blocks: FundingBlock[]): FundingBlock[] {
   return blocks.filter((block, i) => !blocks.slice(i + 1).some((later) => conflicts(block, later)));
 }
 
+/**
+ * Like toUsdCents, but null when there is no usable saved rate. Students come from every country (user decision,
+ * 19 Dec 2026), so a currency without a rate is normal: it is never a crash and never 0 (spec 1.6 rule 2).
+ */
+export function toUsdCentsOrNull(amount: number, currency: string, unitsPerUsd: Record<string, number>): Cents | null {
+  if (currency === "USD") return Math.round(amount * 100);
+  const rate = unitsPerUsd[currency];
+  return rate != null && Number.isFinite(rate) && rate > 0 ? Math.round((amount / rate) * 100) : null;
+}
+
 export function toUsdCents(amount: number, currency: string, unitsPerUsd: Record<string, number>): Cents {
   if (currency === "USD") return Math.round(amount * 100);
   const rate = unitsPerUsd[currency];

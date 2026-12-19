@@ -102,3 +102,19 @@ describe("Cards", () => {
     expect(["high", "medium", "low"]).toContain(mit.confidence);
   });
 });
+
+describe("A budget in a currency without a saved rate", () => {
+  const noRate: StudentInput = { ...demo, citizenship: "BR", residenceCountry: "BR", budget: { amount: 20000, currency: "BRL" } };
+
+  it("never crashes: the gaps are Not confirmed and the card says why", () => {
+    const hkust = card("hkust", noRate);
+    expect(hkust.xray.gapToday).toBeNull();
+    expect(hkust.xray.gapIfFunded).toBeNull();
+    expect(hkust.xray.yearlyCost).not.toBeNull();
+    expect(hkust.warnings).toContainEqual({ code: "budget_rate_missing" });
+  });
+
+  it("keeps the university's own decision when it decides the family share", () => {
+    expect(card("massachusetts-institute-of-technology", noRate).xray.gapIfFunded).toEqual({ decidedByUniversity: true, certainty: "policy" });
+  });
+});

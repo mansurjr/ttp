@@ -90,6 +90,7 @@ export const t = {
     graduation_year_unknown: "Add your graduation year to check this rule",
     diploma_unknown: "Add your diploma type to check this rule",
     age_unknown: "Add your birth year to check this rule",
+    budget_rate_missing: "No official rate for your budget currency yet, so the gap is not confirmed",
   } as Record<string, string>,
   // No demo student (user decision, 19 Dec 2026): pages without a plan ask the visitor to build one or sign in.
   startPlan: {

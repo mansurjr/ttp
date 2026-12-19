@@ -3,7 +3,7 @@
 import { DEFAULT_DEGREE_YEARS } from "@/config/settings";
 import { checkAward, type AwardCheck } from "./eligibility";
 import {
-  LIVING_COSTS, applyPreset, costXray, toUsdCents, yearlyGap,
+  LIVING_COSTS, applyPreset, costXray, toUsdCentsOrNull, yearlyGap,
   type CostKind, type CostLine, type FundingBlock, type Range,
 } from "./funding";
 import { classifyProgram, type Blocker, type ProgramFacts, type StudentProfile, type Warning } from "./matching";
@@ -148,7 +148,10 @@ const COVERS_TO_KINDS: Record<string, CostKind[]> = {
 };
 const DAY_MS = 86_400_000;
 
-/** Yearly cost lines in US cents. One-time and arrival costs are not part of the yearly total. */
+/**
+ * Yearly cost lines in US cents. One-time and arrival costs are not part of the yearly total.
+ * A cost in a currency without a saved rate is left out, so the totals say "at least" (spec F6), never a crash.
+ */
 export function toCostLines(costs: CostRow[], rates: Record<string, number>): CostLine[] {
   const lines: CostLine[] = [];
   for (const c of costs) {
@@ -157,12 +160,10 @@ export function toCostLines(costs: CostRow[], rates: Record<string, number>): Co
     const kind = (COST_KINDS as string[]).includes(c.category) ? (c.category as CostKind) : "other";
     const low = c.amount_min ?? c.amount_max ?? 0;
     const high = c.amount_max ?? c.amount_min ?? 0;
-    lines.push({
-      kind,
-      low: toUsdCents(low * perYear, c.currency, rates),
-      high: toUsdCents(high * perYear, c.currency, rates),
-      ...(c.applies_to_years ? { years: c.applies_to_years } : {}),
-    });
+    const lowCents = toUsdCentsOrNull(low * perYear, c.currency, rates);
+    const highCents = toUsdCentsOrNull(high * perYear, c.currency, rates);
+    if (lowCents == null || highCents == null) continue;
+    lines.push({ kind, low: lowCents, high: highCents, ...(c.applies_to_years ? { years: c.applies_to_years } : {}) });
   }
   return lines;
 }
@@ -172,13 +173,17 @@ function coversToKinds(covers: string[]): CostKind[] | "any" {
   return [...new Set(covers.flatMap((c) => COVERS_TO_KINDS[c] ?? []))];
 }
 
-/** Scholarships of this university as funding blocks, plus the family budget (spec 2.5). */
-export function toFundingBlocks(student: StudentInput, scholarships: ScholarshipRow[], rates: Record<string, number>, today: string): { blocks: FundingBlock[]; awards: AwardView[] } {
+/**
+ * Scholarships of this university as funding blocks, plus the family budget (spec 2.5).
+ * budgetKnown is false when the budget's currency has no saved rate: the gaps are then "Not confirmed".
+ */
+export function toFundingBlocks(student: StudentInput, scholarships: ScholarshipRow[], rates: Record<string, number>, today: string): { blocks: FundingBlock[]; awards: AwardView[]; budgetKnown: boolean } {
   const awards: AwardView[] = [];
+  const budgetCents = toUsdCentsOrNull(student.budget.amount, student.budget.currency, rates);
   const blocks: FundingBlock[] = [
     {
       id: "family", name: "Family contribution", status: "assumed", certainty: "policy", covers: "any",
-      amount: { kind: "fixed", cents: toUsdCents(student.budget.amount, student.budget.currency, rates) },
+      amount: { kind: "fixed", cents: budgetCents ?? 0 },
       renewal: "renewable", switchedOn: true,
     },
   ];
@@ -188,7 +193,7 @@ export function toFundingBlocks(student: StudentInput, scholarships: Scholarship
     const amount: FundingBlock["amount"] =
       s.amount_kind === "full_need" || (s.type === "need_based" && s.amount_kind == null) ? { kind: "full_need" }
         : s.amount_kind === "full_tuition" || s.type === "tuition_waiver" ? { kind: "full_tuition" }
-          : { kind: "fixed", cents: s.amount_max != null && s.currency ? toUsdCents(s.amount_max, s.currency, rates) : 0 };
+          : { kind: "fixed", cents: s.amount_max != null && s.currency ? (toUsdCentsOrNull(s.amount_max, s.currency, rates) ?? 0) : 0 };
     blocks.push({
       id: s.id,
       name: s.name,
@@ -201,7 +206,7 @@ export function toFundingBlocks(student: StudentInput, scholarships: Scholarship
       cannotCombineWith: s.cannot_combine_with ?? undefined,
     });
   }
-  return { blocks, awards };
+  return { blocks, awards, budgetKnown: budgetCents != null };
 }
 
 function chosenProgram(student: StudentInput, programs: ProgramRow[]): { program: ProgramRow | null; fit: number } {
@@ -229,7 +234,7 @@ export function evaluateUniversity(student: StudentInput, record: UniversityReco
 
   // Money (spec F6, 4.3).
   const costLines = toCostLines(record.costs, rates);
-  const { blocks, awards } = toFundingBlocks(student, record.scholarships, rates, today);
+  const { blocks, awards, budgetKnown } = toFundingBlocks(student, record.scholarships, rates, today);
   const budgetCents = blocks[0].amount.kind === "fixed" ? blocks[0].amount.cents : 0;
   const hasTuition = costLines.some((l) => l.kind === "tuition");
   const tuitionWaived = record.scholarships.some((s) => s.type === "tuition_waiver" && blocks.find((b) => b.id === s.id)?.status === "potential");
@@ -250,6 +255,11 @@ export function evaluateUniversity(student: StudentInput, record: UniversityReco
     gapToday = xray.gapToday;
     gapIfFunded = "decidedByUniversity" in xray.gapIfFunded ? { decidedByUniversity: true, certainty: fullNeed?.certainty ?? "unclear" } : xray.gapIfFunded;
     possibleFunding = fullNeed ? yearlyCost.high : Math.max(0, yearlyCost.high - ("low" in xray.gapIfFunded ? xray.gapIfFunded.high : 0) - budgetCents);
+  }
+  // Without a rate for the budget's currency, a gap that needs the budget is not known (spec 1.6 rule 2).
+  if (!budgetKnown) {
+    gapToday = null;
+    if (gapIfFunded && "low" in gapIfFunded) gapIfFunded = null;
   }
 
   const certainties = (fullNeed ? [fullNeed] : best).map((b) => b.certainty);
@@ -313,7 +323,7 @@ export function evaluateUniversity(student: StudentInput, record: UniversityReco
   return {
     list: classification.list,
     blockers: classification.blockers,
-    warnings: classification.warnings,
+    warnings: budgetKnown ? classification.warnings : [...classification.warnings, { code: "budget_rate_missing" }],
     level: lvl,
     match,
     confidence: dataConfidence({ verified, total: keyFactSources.length }),

@@ -1,6 +1,6 @@
 // Expected numbers come from the spec (F6, 4.6, 8.4), worked out by hand.
 import { describe, expect, it } from "vitest";
-import { costXray, degreeView, toUsdCents, yearlyGap, type CostLine, type FundingBlock } from "./funding";
+import { costXray, degreeView, toUsdCents, toUsdCentsOrNull, yearlyGap, type CostLine, type FundingBlock } from "./funding";
 
 const usd = (dollars: number) => dollars * 100; // cents
 
@@ -105,5 +105,18 @@ describe("4-year view (spec F6)", () => {
       years: 4,
     });
     expect(view.totalGap).toEqual({ low: usd(96000), high: usd(96000) });
+  });
+});
+
+describe("toUsdCentsOrNull", () => {
+  it("converts like toUsdCents when there is a rate", () => {
+    expect(toUsdCentsOrNull(260000, "HKD", { HKD: 7.8 })).toBe(3333333);
+    expect(toUsdCentsOrNull(3000, "USD", {})).toBe(300000);
+  });
+
+  it("is null, not a crash and not 0, when the currency has no usable rate", () => {
+    expect(toUsdCentsOrNull(5000, "BRL", {})).toBeNull();
+    expect(toUsdCentsOrNull(5000, "TMT", { TMT: 0 })).toBeNull();
+    expect(toUsdCentsOrNull(5000, "XYZ", { XYZ: Number.NaN })).toBeNull();
   });
 });

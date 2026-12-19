@@ -36,6 +36,7 @@ const NOT_CONFIRMED: Record<string, string> = {
   graduation_year_unknown: "graduation year rule (add your graduation year)",
   diploma_unknown: "diploma rule (add your diploma type)",
   age_unknown: "age rule (add your birth year)",
+  budget_rate_missing: "your budget in US dollars (no official rate for its currency yet)",
 };
 
 const plain = (code: string) => code.replaceAll("_", " ");
