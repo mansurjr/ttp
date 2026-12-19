@@ -11,6 +11,23 @@ const majorValues = MAJOR_GROUPS.map((m) => m.value) as [string, ...string[]];
 const country = z.string().regex(/^[A-Z]{2}$/);
 const blankToUndefined = (v: unknown) => (typeof v === "string" && v.trim() === "" ? undefined : v);
 const optional = <T extends z.ZodType>(schema: T) => z.preprocess(blankToUndefined, schema.optional());
+// Accepts iPhone/EU decimal commas ("3,8" -> "3.8") while rejecting multiple separators.
+const decimalInput = (v: unknown) => {
+  if (typeof v !== "string") return v;
+  const trimmed = v.trim();
+  if (!trimmed) return undefined;
+  return trimmed.includes(",") && !trimmed.includes(".") && trimmed.indexOf(",") === trimmed.lastIndexOf(",")
+    ? trimmed.replace(",", ".")
+    : trimmed;
+};
+// Normalizes spaces ("36 000 000"), thousands commas ("3,000"), or a decimal comma ("3000,50") in budgets.
+const budgetInput = (v: unknown) => {
+  if (typeof v !== "string") return v;
+  const compact = v.replace(/[\s\u00A0]+/g, "");
+  if (!compact) return undefined;
+  if (/^\d{1,3}(?:,\d{3})+$/.test(compact)) return compact.replaceAll(",", "");
+  return decimalInput(compact);
+};
 const year = (min: number, max: number, message: string) => z.coerce.number({ message }).int(e.yearRange).min(min, e.yearRange).max(max, e.yearRange);
 
 const schema = z
@@ -22,7 +39,7 @@ const schema = z
     residenceCountry: optional(z.string().refine(isCountryCode, e.countryInvalid)),
     graduationYear: optional(year(2020, 2032, e.yearRange)),
     entryYear: z.preprocess(blankToUndefined, year(2026, 2030, e.entryYearRequired)),
-    gpaValue: optional(z.coerce.number().positive(e.gpaRange)),
+    gpaValue: z.preprocess(decimalInput, z.coerce.number({ message: e.gpaRange }).positive(e.gpaRange).optional()),
     gpaScale: optional(z.enum(["4", "5", "10", "100", "other"])),
     diplomaType: optional(z.enum(["national", "a_level", "ib", "ap", "other"])),
     majorGroup: z.preprocess(blankToUndefined, z.enum(majorValues, { message: e.majorRequired })),
@@ -31,8 +48,8 @@ const schema = z
     satScore: optional(z.coerce.number()),
     englishTest: z.enum(["ielts", "toefl", "none"]),
     englishStatus: z.enum(["taken", "planned", "not_taken"]),
-    englishScore: optional(z.coerce.number()),
-    budgetAmount: z.preprocess(blankToUndefined, z.coerce.number({ message: e.budgetRequired }).min(0, e.budgetRequired)),
+    englishScore: z.preprocess(decimalInput, z.coerce.number().optional()),
+    budgetAmount: z.preprocess(budgetInput, z.coerce.number({ message: e.budgetRequired }).min(0, e.budgetRequired)),
     budgetCurrency: z.preprocess(blankToUndefined, z.string({ message: e.currencyRequired }).regex(/^[A-Z]{3}$/, e.currencyRequired)),
     fundingNeed: z.preprocess(blankToUndefined, z.enum(["none", "partial", "nearly_full"], { message: e.fundingNeedRequired })),
     wantedCountries: z.array(country).default([]),

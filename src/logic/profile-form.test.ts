@@ -65,6 +65,23 @@ describe("parseProfileForm", () => {
     expect(parseProfileForm({ ...valid, satStatus: "not_taken", satScore: "" }).ok).toBe(true);
   });
 
+  it("accepts iPhone/locale decimal commas in GPA, IELTS, TOEFL, and grouped budgets", () => {
+    const comma = parseProfileForm({ ...valid, gpaValue: "3,8", gpaScale: "4", englishScore: "6,5", budgetAmount: "3 000" });
+    expect(comma.ok).toBe(true);
+    if (comma.ok) {
+      expect(comma.data.gpaValue).toBe(3.8);
+      expect(comma.data.englishScore).toBe(6.5);
+      expect(comma.data.budgetAmount).toBe(3000);
+    }
+    const grouped = parseProfileForm({ ...valid, englishTest: "toefl", englishScore: "4,5", budgetAmount: "3,000" });
+    expect(grouped.ok).toBe(true);
+    if (grouped.ok) {
+      expect(grouped.data.englishScore).toBe(4.5);
+      expect(grouped.data.budgetAmount).toBe(3000);
+    }
+    expect(parseProfileForm({ ...valid, gpaValue: "3,8,5" }).ok).toBe(false);
+  });
+
   it("checks score ranges: SAT 400-1600, IELTS 0-9, new TOEFL 1-6", () => {
     expect(parseProfileForm({ ...valid, satScore: "1700" }).ok).toBe(false);
     expect(parseProfileForm({ ...valid, englishScore: "9.5" }).ok).toBe(false);
