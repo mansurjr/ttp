@@ -121,8 +121,8 @@ export interface ChecklistItem {
 }
 
 /**
- * The six items of spec F22, ticked from real data. Items 4 to 6 need the Cost X-Ray visit log,
- * the advisor and the roadmap, which are not built yet, so they stay open.
+ * The six items of spec F22, ticked from real data. The Cost X-Ray visit log and the roadmap are not
+ * built yet, so those two stay open.
  */
 export function checklistItems(facts: ChecklistFacts, xrayHref: string): ChecklistItem[] {
   return [
@@ -130,7 +130,7 @@ export function checklistItems(facts: ChecklistFacts, xrayHref: string): Checkli
     { key: "tests", done: facts.tests, href: "/start" },
     { key: "budget", done: facts.budget, href: "/start" },
     { key: "xray", done: false, href: xrayHref },
-    { key: "advisor", done: false, href: null },
+    { key: "advisor", done: facts.advisorAnswers > 0, href: "/advisor" },
     { key: "roadmap", done: false, href: null },
   ];
 }

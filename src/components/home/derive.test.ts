@@ -97,10 +97,22 @@ describe("bestPath", () => {
 });
 
 describe("checklistItems", () => {
+  const demo = { basics: true, tests: true, budget: true, advisorAnswers: 0 };
+
   it("starts the demo student at 3/6 (spec F22)", () => {
-    const items = checklistItems({ basics: true, tests: true, budget: true }, "/universities/hkust");
+    const items = checklistItems(demo, "/universities/hkust");
     expect(items).toHaveLength(6);
     expect(items.filter((i) => i.done)).toHaveLength(3);
     expect(items.find((i) => i.key === "xray")?.href).toBe("/universities/hkust");
   });
+
+  it("links the advisor item to the advisor and ticks it after the first question", () => {
+    expect(checklistItems(demo, "/x").find((i) => i.key === "advisor")).toEqual({ key: "advisor", done: false, href: "/advisor" });
+    expect(checklistItems({ ...demo, advisorAnswers: 1 }, "/x").find((i) => i.key === "advisor")?.done).toBe(true);
+  });
+
+  it("keeps the roadmap as Soon", () => {
+    expect(checklistItems({ ...demo, advisorAnswers: 3 }, "/x").find((i) => i.key === "roadmap")).toEqual({ key: "roadmap", done: false, href: null });
+  });
 });
+

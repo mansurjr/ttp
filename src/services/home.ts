@@ -62,28 +62,40 @@ export interface ChecklistFacts {
   basics: boolean;
   tests: boolean;
   budget: boolean;
+  /**
+   * Advisor answers this student got (one conversations row each, written by /api/advisor). Counted directly, so a
+   * profile report, which uses the same daily AI count, never ticks "Ask the advisor one question".
+   */
+  advisorAnswers: number;
+}
+
+/** The student's own conversations rows (RLS: own rows only). Zero when they cannot be read. */
+async function countAdvisorAnswers(db: Awaited<ReturnType<typeof createClient>>, profileId: string): Promise<number> {
+  const { count, error } = await db.from("conversations").select("id", { count: "exact", head: true }).eq("profile_id", profileId);
+  return error ? 0 : (count ?? 0);
 }
 
 /**
- * The first three Getting started items, ticked from real profile data (spec F22).
- * The budget and "Not taken yet" answers are read from the rows, because the matching input
- * turns a missing budget into 0 and drops tests that were not taken.
+ * The Getting started items that come from data (spec F22). The budget and "Not taken yet" answers are read from
+ * the rows, because the matching input turns a missing budget into 0 and drops tests that were not taken.
  */
 export async function loadChecklistFacts(student: Student): Promise<ChecklistFacts> {
   const input = student.input;
   const basics = !!input.citizenship && input.graduationYear != null && input.diplomaType != null && !!input.majorGroup;
-  const fromInput = { tests: Object.keys(input.tests).length > 0, budget: input.budget.amount > 0 };
+  const fromInput = { tests: Object.keys(input.tests).length > 0, budget: input.budget.amount > 0, advisorAnswers: 0 };
   try {
     const db = await createClient();
-    const [profile, tests] = await Promise.all([
+    const [profile, tests, advisorAnswers] = await Promise.all([
       db.from("profiles").select("budget_amount").eq("id", student.profileId).maybeSingle<{ budget_amount: number | null }>(),
       db.from("test_scores").select("id", { count: "exact", head: true }).eq("profile_id", student.profileId),
+      countAdvisorAnswers(db, student.profileId),
     ]);
-    if (profile.error || tests.error) return { basics, ...fromInput };
+    if (profile.error || tests.error) return { basics, ...fromInput, advisorAnswers };
     return {
       basics,
       tests: fromInput.tests || (tests.count ?? 0) > 0,
       budget: profile.data?.budget_amount != null,
+      advisorAnswers,
     };
   } catch {
     return { basics, ...fromInput };
