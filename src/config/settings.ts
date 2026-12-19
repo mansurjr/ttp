@@ -1,0 +1,45 @@
+// Product settings, not statistics (spec 4.2, 4.3, 2.4, 6.6). One place, so they are easy to change.
+
+export const MATCH_WEIGHTS = { money: 0.35, studies: 0.3, program: 0.15, preferences: 0.1, readiness: 0.1 } as const;
+
+export const FUNDING_CERTAINTY = { policy: 0.9, competitive: 0.5, unclear: 0.2, none: 0 } as const;
+
+// Money score is capped and labelled "Provisional" when the full cost is not confirmed.
+export const PROVISIONAL_MONEY_SCORE = 80;
+
+export const DATA_CONFIDENCE = { high: 0.8, medium: 0.5 } as const;
+
+// Studies part of the match score (spec 4.2). "Inside the range" goes in a straight line from 70 to 100.
+export const STUDIES_SCORE = {
+  aboveRange: 100, insideLow: 70, insideHigh: 100, belowRange: 40,
+  minimumMargin: 100, wellAboveMinimum: 100, meetsMinimum: 85,
+  englishMargin: 0.5, noChecks: 60,
+} as const;
+
+// Readiness part (spec 4.2): days to the deadline → points, then minus points for each missing required item.
+export const READINESS_SCORE = {
+  steps: [{ minDays: 90, points: 100 }, { minDays: 30, points: 80 }, { minDays: 14, points: 60 }, { minDays: 0, points: 30 }],
+  unknown: 50,
+  perMissingItem: 10,
+} as const;
+
+export const LEVEL_ADMIT_RATE = { ambitiousBelow: 0.2, moreAccessibleAbove: 0.5 } as const;
+
+export const OPPORTUNITY_ENGINE = {
+  minDaysForScorePath: 45,
+  effortPoints: { addCountry: 1, sat25: 1, sat50: 2, ielts05: 2, relatedMajor: 2, sat100: 3, nextYear: 3 },
+} as const;
+
+export const ROADMAP_DAYS_BEFORE_DEADLINE = { recommendationLetters: 45, essayFirstDraft: 30, essayFeedback: 21, essayFinal: 7 } as const;
+
+export const AI_LIMITS = {
+  toolCallsPerQuestion: 6,
+  questionsPerDay: 20,
+  timeoutMs: 25_000,
+  essayChecksPerDay: 10,
+  activityChecksPerDay: 40,
+  applicationChecksPerDay: 5,
+} as const;
+
+// A university's data counts as "checked" only in this tier (see supabase/migrations/0001).
+export const MATCHING_DATA_TIER = "checked";
