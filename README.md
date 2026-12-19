@@ -12,9 +12,10 @@ for**, with a source for every fact and a plan for what to do next.
 - **Next Best Move**: the one change (a score, a country, a start year) that opens the most real options.
 - **University Explorer**: 2,400+ universities with filters. Five are checked by hand; the rest come from
   official US government data (College Scorecard).
-- **AI advisor**: answers questions using only our checked data.
+- **AI advisor (in progress)**: will answer questions using only our checked data.
 
-Code calculates every number. The AI only explains. The app never shows an admission chance.
+Code calculates every number. The planned AI advisor will only explain those numbers, never calculate them. The
+app never shows an admission chance.
 
 ## Tech stack
 
