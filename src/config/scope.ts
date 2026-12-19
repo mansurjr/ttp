@@ -14,3 +14,13 @@ export const INTERFACE_LANGUAGES = ["en"] as const; // "uz" and "ru" come next (
 export function isSupportedCitizenship(code: string): code is SupportedCitizenship {
   return (SUPPORTED_CITIZENSHIPS as readonly string[]).includes(code);
 }
+
+// The budget currency a student from each country most likely thinks in (form default only).
+// Turkmen students start in USD, because TMT has no official rate yet.
+export const HOME_CURRENCY: Record<SupportedCitizenship, BudgetCurrency> = { UZ: "UZS", KZ: "KZT", KG: "KGS", TJ: "TJS", TM: "USD" };
+
+// Countries offered in "Where do you want to study?" (spec F3). Names are in src/content/start.ts.
+export const DESTINATION_COUNTRIES = ["US", "GB", "CA", "DE", "NL", "IT", "TR", "KR", "JP", "CN", "HK", "SG", "MY", "AE", "SA", "AU"] as const;
+
+// Years a new student can choose to start (the form's schema allows 2026 to 2030).
+export const ENTRY_YEARS = [2027, 2028, 2029, 2030] as const;
