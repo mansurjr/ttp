@@ -119,6 +119,12 @@ describe("Awards that cannot be combined (spec 4.6 step 6)", () => {
     expect(yearlyGap({ costs: exampleCosts, blocks: bothOn, year: 1 }).gap).toEqual(flat(17000));
   });
 
+  it("Best case never switches off every award on a tie: it keeps the first by name (spec 4.6 step 6)", () => {
+    const rich = award("family", 40000, "any", { status: "assumed" }); // the gap is $0 with or without awards
+    const best = applyPreset({ blocks: [rich, a, b], costs: exampleCosts, years: 4 }, "best");
+    expect(best.filter((x) => x.switchedOn && x.status !== "assumed").map((x) => x.id)).toEqual(["award-a"]);
+  });
+
   it("Best case chooses the allowed combination with the smallest gap", () => {
     const best = applyPreset({ blocks: [a, b], costs: exampleCosts, years: 4 }, "best");
     expect(best.filter((x) => x.switchedOn).map((x) => x.id)).toEqual(["award-a"]);

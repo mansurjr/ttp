@@ -232,6 +232,8 @@ export function applyPreset(
   for (let mask = 0; mask < 1 << inConflict.length; mask++) {
     const chosen = inConflict.filter((_, i) => mask & (1 << i));
     if (chosen.some((a, i) => chosen.slice(i + 1).some((b) => conflicts(a, b)))) continue;
+    // Only full combinations: if another award could be added without a conflict, this one is not "best".
+    if (inConflict.some((x) => !chosen.includes(x) && !chosen.some((c) => conflicts(c, x)))) continue;
     const chosenIds = new Set(chosen.map((b) => b.id));
     const candidate = all.map((b) => (inConflict.includes(b) ? { ...b, switchedOn: chosenIds.has(b.id) } : b));
     const gap = degreeView({ costs: input.costs, blocks: candidate, years: input.years }).totalGap.high;
