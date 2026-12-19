@@ -14,7 +14,7 @@ disagree, the spec wins. Cite the spec section in comments, like the existing co
 
 ```sh
 npm run dev         # http://localhost:3000 (uses .env.local, see README.md)
-npm run typecheck   # tsc --noEmit
+npm run typecheck   # next typegen && tsc --noEmit
 npm run lint
 npm test            # vitest, src/**/*.test.ts
 npm run build
