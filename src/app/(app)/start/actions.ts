@@ -1,10 +1,10 @@
 "use server";
-// Saves the "Build my plan" form (spec F3). The student's ID always comes from the session (spec 6.3).
+// Saves the "Build my plan" form (spec F3). Requires a real signed-in account; the student's ID always comes from the session (spec 6.3).
 import { redirect } from "next/navigation";
+import { startText } from "@/content/start";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { parseProfileForm, toProfileRows } from "@/logic/profile-form";
-import { startText } from "@/content/start";
 import { loadBudgetCurrencies } from "@/services/profile-form";
 
 export interface SaveProfileState {
@@ -26,18 +26,17 @@ function readForm(formData: FormData): Record<string, string | string[]> {
 
 export async function saveProfile(_prev: SaveProfileState, formData: FormData): Promise<SaveProfileState> {
   const values = readForm(formData);
-  const parsed = parseProfileForm(values, await loadBudgetCurrencies());
-  if (!parsed.ok) return { errors: parsed.errors, values };
 
   const db = await createClient();
   const { data: auth } = await db.auth.getUser();
-  let userId = auth.user?.id;
-  if (!userId) {
-    // A private, anonymous account: the student can use the app without an email (spec F2).
-    const { data, error } = await db.auth.signInAnonymously();
-    if (error || !data.user) return { errors: { form: startText.errors.generic }, values };
-    userId = data.user.id;
+  const user = auth.user;
+  if (!user || user.is_anonymous || !user.email) {
+    return { errors: { form: startText.errors.signInRequired }, values };
   }
+  const userId = user.id;
+
+  const parsed = parseProfileForm(values, await loadBudgetCurrencies());
+  if (!parsed.ok) return { errors: parsed.errors, values };
 
   const { profile, tests } = toProfileRows(parsed.data);
   const { data: existing } = await db.from("profiles").select("id").eq("user_id", userId).maybeSingle();

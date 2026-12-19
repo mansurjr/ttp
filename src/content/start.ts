@@ -65,6 +65,7 @@ export const startText = {
     currencyNoRate: "We do not have an official rate for this currency yet. Please enter the budget in USD.",
     fundingNeedRequired: "Choose how much funding you need.",
     countryOverlap: "A country cannot be both wanted and avoided.",
+    signInRequired: "Please sign in or create an account to save your plan.",
     generic: "Check the fields marked in red.",
   },
 };

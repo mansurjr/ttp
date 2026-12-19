@@ -1,5 +1,5 @@
 // Shown on student pages when there is no plan yet, instead of a silent redirect.
-// No demo student any more (user decision, 19 Dec 2026): the visitor builds a plan (no account needed) or signs in.
+// Building a plan requires a signed-in account so we always know who is filling the form.
 import Link from "next/link";
 import { Art } from "@/components/ui/art";
 import { BUTTON } from "@/components/ui/surface";
