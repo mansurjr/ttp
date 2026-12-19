@@ -3,7 +3,6 @@
 // Colors come only from the theme tokens in globals.css (spec 3.2).
 import type { ReactNode } from "react";
 import { Art } from "@/components/ui/art";
-import { Icon, icons } from "@/components/ui/icons";
 import type { ArtName } from "@/config/art";
 
 /** Soft navy shadow, no hard border. */
@@ -41,35 +40,8 @@ export function Panel({ children, className = "", id, labelledBy, ring = "quiet"
   );
 }
 
-// Where the bubble opens on a laptop. On a phone it is a bar fixed above the bottom edge, so it never
-// leaves the screen or causes sideways scrolling (spec 3.2: 390 px wide).
-const ALIGN = { start: "sm:left-0", end: "sm:right-0" } as const;
-const PHONE = "max-sm:fixed max-sm:inset-x-4 max-sm:bottom-6 max-sm:w-auto";
-
-/**
- * A quiet "i" icon that keeps an explanation available without a line of text. Screen readers read the
- * text through aria-label; hover or focus (also a tap on a phone) shows it.
- */
-export function InfoTip({ text, align = "start" }: { text: string; align?: keyof typeof ALIGN }) {
-  return (
-    <span className="group/tip relative inline-flex align-middle">
-      <span
-        role="img"
-        aria-label={text}
-        tabIndex={0}
-        className="inline-flex h-4 w-4 cursor-help items-center justify-center rounded-full text-muted hover:text-blue focus-visible:text-blue"
-      >
-        <Icon icon={icons.info} size={15} />
-      </span>
-      <span
-        aria-hidden="true"
-        className={`pointer-events-none invisible z-30 rounded-xl bg-navy-solid px-3 py-2 text-left font-sans text-xs font-normal normal-case leading-5 tracking-normal text-white opacity-0 shadow-lg ring-1 ring-white/10 transition-[opacity,visibility] duration-200 ease-out group-focus-within/tip:visible group-focus-within/tip:opacity-100 group-hover/tip:visible group-hover/tip:opacity-100 sm:absolute sm:top-full sm:mt-2 sm:w-64 ${ALIGN[align]} ${PHONE}`}
-      >
-        {text}
-      </span>
-    </span>
-  );
-}
+// The "i" icon with an explanation bubble lives in its own client file (it measures the screen edge).
+export { InfoTip } from "@/components/ui/info-tip";
 
 /** The soft band behind a page title (also used by PageHeaderSkeleton, so the loading state has the same box). */
 export const HEADER_BAND =
