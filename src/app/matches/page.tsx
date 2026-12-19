@@ -1,7 +1,6 @@
 // Matches (spec F5, 3.1): three lists, Where You Stand bars and the list health check.
 // Every number comes from src/logic through evaluateAll; this page only sorts cards into sections.
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { AlsoWorthCard } from "@/components/matches/also-worth";
 import { groupByList, listHealth } from "@/components/matches/derive";
@@ -11,6 +10,7 @@ import { NotFitList } from "@/components/matches/not-fit-list";
 import { NotYetCard } from "@/components/matches/not-yet-card";
 import { Badge, Card, PageTitle } from "@/components/ui/ui";
 import { matchesText as m } from "@/content/matches";
+import { StartDemoPrompt } from "@/components/ui/start-demo-prompt";
 import { evaluateAll, getStudent } from "@/services/student";
 
 export const metadata: Metadata = { title: m.metaTitle };
@@ -34,7 +34,7 @@ const EmptyLine = ({ text }: { text: string }) => <p className="rounded-xl borde
 
 export default async function MatchesPage() {
   const student = await getStudent();
-  if (!student) redirect("/");
+  if (!student) return <StartDemoPrompt page="your Matches" />;
 
   const { items, rateDates } = await evaluateAll(student.input);
   const lists = groupByList(items);

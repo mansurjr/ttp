@@ -1,7 +1,6 @@
 // Home (spec F22). It answers one question: "What should I do now?"
 import { Icon, icons } from "@/components/ui/icons";
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { signOut } from "@/app/actions";
 import { Checklist } from "@/components/home/checklist";
 import { Countdown, nearestDeadline } from "@/components/home/countdown";
@@ -10,6 +9,7 @@ import { Summary } from "@/components/home/summary";
 import { TopMatches } from "@/components/home/top-matches";
 import { homeText as text } from "@/content/home";
 import { loadChecklistFacts } from "@/services/home";
+import { StartDemoPrompt } from "@/components/ui/start-demo-prompt";
 import { evaluateAll, getStudent } from "@/services/student";
 
 /** Number of small match cards on Home (spec F22: "Top 3 matches"). */
@@ -17,7 +17,7 @@ const TOP_MATCHES = 3;
 
 export default async function DashboardPage() {
   const student = await getStudent();
-  if (!student) redirect("/");
+  if (!student) return <StartDemoPrompt page="your Home" />;
 
   const [{ items }, facts] = await Promise.all([evaluateAll(student.input), loadChecklistFacts(student)]);
   // Only the Matches list feeds Home (spec F22). Items come best match first.

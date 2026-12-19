@@ -1,12 +1,12 @@
 // Next Best Move (spec 2.4, F29): which single change opens the most real options.
 // All numbers come from the Opportunity Engine (src/logic/opportunities.ts); this page only lays out cards.
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
 import { PathCard } from "@/components/next-move/path-card";
 import { SituationToday } from "@/components/next-move/situation-today";
 import { Badge, Card, PageTitle } from "@/components/ui/ui";
 import { nm } from "@/content/next-move";
 import type { PathKind } from "@/logic/opportunities";
+import { StartDemoPrompt } from "@/components/ui/start-demo-prompt";
 import { loadNextMove } from "@/services/next-move";
 
 export const metadata: Metadata = { title: `${nm.title} | TopTierPrep AI` };
@@ -16,7 +16,7 @@ const SECTIONS: PathKind[] = ["scores", "countries", "timing", "program"];
 
 export default async function NextMovePage() {
   const data = await loadNextMove();
-  if (!data) redirect("/");
+  if (!data) return <StartDemoPrompt page="your Next Best Move" />;
 
   const { student, result, sources, countryNames } = data;
   const ctx = { wanted: student.input.wantedCountries.map((code) => countryNames[code] ?? code) };

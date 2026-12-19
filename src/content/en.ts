@@ -81,6 +81,12 @@ export const t = {
     diploma_unknown: "Add your diploma type to check this rule",
     age_unknown: "Add your birth year to check this rule",
   } as Record<string, string>,
+  startDemo: {
+    title: (page: string) => `Start with the demo student to see ${page}`,
+    body: "This page is built for one student. Try it with our demo student: one click, no sign-up.",
+    button: "Try with a demo student",
+    note: "The student is fictional. The universities, prices and dates are real.",
+  },
   errors: {
     generic: "Something went wrong. Your data is safe. Try again.",
     noProfile: "Start with the demo student or build your plan first.",
