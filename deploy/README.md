@@ -208,5 +208,13 @@ Both empty or missing = nobody is admin. An email in `ADMIN_GOOGLE_EMAILS` opens
 Google sign-in for that same address and was not first made with a password (someone could have signed up with that
 address before the owner). For such an account use its ID: `select id from auth.users where email = '...';`.
 
-Local review without signing in: `ADMIN_DEV_PREVIEW=on` in `.env.local` opens `/admin` on `npm run dev` only. A
-production build ignores it.
+Local review without signing in: never put `ADMIN_DEV_PREVIEW` in `.env.local`. That file points at the production
+database, and `npm run dev` listens on the whole network, so anyone on the same Wi-Fi could open the panel. Set it
+for one dev server that listens on this computer only, then open `http://127.0.0.1:3300/admin`:
+
+```sh
+ADMIN_DEV_PREVIEW=on npx next dev -H 127.0.0.1 -p 3300
+```
+
+The panel also checks that the request is addressed to `localhost`, `127.0.0.1` or `[::1]`, and gives a 404 to
+anything else. A production build ignores the flag.

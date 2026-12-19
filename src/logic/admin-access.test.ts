@@ -1,6 +1,6 @@
 // Who may open the admin panel (user decision, 20 Dec 2026). An email alone never makes an admin.
 import { describe, expect, it } from "vitest";
-import { devPreviewOn, isAdminUser, parseAdminList, type AdminUserLike } from "./admin-access";
+import { devPreviewOn, isAdminUser, isLoopbackHost, parseAdminList, type AdminUserLike } from "./admin-access";
 
 const OWNER_ID = "8f3c2a1e-4b5d-4c6e-9f70-1a2b3c4d5e6f";
 const OTHER_ID = "0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d";
@@ -108,6 +108,20 @@ describe("devPreviewOn", () => {
     expect(devPreviewOn({ nodeEnv: undefined, flag: "on" })).toBe(false);
     for (const flag of [undefined, "", "ON", "true", "1", "yes"]) {
       expect(devPreviewOn({ nodeEnv: "development", flag })).toBe(false);
+    }
+  });
+});
+
+describe("isLoopbackHost", () => {
+  it("accepts this computer by name or loopback address, with or without a port", () => {
+    for (const host of ["localhost", "localhost:3300", "127.0.0.1", "127.0.0.1:3300", "[::1]", "[::1]:3000", "LOCALHOST:3300"]) {
+      expect(isLoopbackHost(host)).toBe(true);
+    }
+  });
+
+  it("refuses a network address, another name, a lookalike and a missing host", () => {
+    for (const host of ["192.168.1.20:3000", "10.0.0.5", "[fe80::1]:3000", "ttprep.si", "localhost.evil.com", "127.0.0.1.nip.io:3000", "localhost:", "localhost:3000/x", "", null, undefined]) {
+      expect(isLoopbackHost(host)).toBe(false);
     }
   });
 });

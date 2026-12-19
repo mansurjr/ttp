@@ -68,7 +68,18 @@ export function isAdminUser(user: AdminUserLike | null | undefined, list: AdminL
 /**
  * The panel without a session, for a local review only: the dev server (NODE_ENV "development") with
  * ADMIN_DEV_PREVIEW=on. A production build is always NODE_ENV "production", so this is never on there.
+ * The request must also be addressed to this computer (isLoopbackHost below).
  */
 export function devPreviewOn(env: { nodeEnv: string | undefined; flag: string | undefined }): boolean {
   return env.nodeEnv === "development" && env.flag === "on";
+}
+
+const LOOPBACK_HOST = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i;
+
+/**
+ * The request's Host is this computer itself. The dev preview needs it: `next dev` may listen on the whole network,
+ * and a browser on the same Wi-Fi sends the laptop's network address as the host, so it gets a 404.
+ */
+export function isLoopbackHost(host: string | null | undefined): boolean {
+  return typeof host === "string" && LOOPBACK_HOST.test(host.trim());
 }

@@ -10,8 +10,8 @@ import { AUTH_BUTTON } from "./styles";
 
 export async function AccountArea() {
   const account = await getAccount();
-  // Without a session only the local dev preview can be admin.
-  const admin = account ? account.admin : isAdmin(null);
+  // Without a session only the local dev preview, opened on this computer, can be admin.
+  const admin = account ? account.admin : await isAdmin(null);
   // No prefetch: the panel reads every user, so it loads only when an admin opens it.
   const adminLink = admin ? (
     <Link href="/admin" prefetch={false} className={AUTH_BUTTON.secondary}>

@@ -26,6 +26,6 @@ export async function getAccount(): Promise<Account | null> {
     email: user.email || null,
     anonymous: user.is_anonymous === true,
     firstName: typeof firstName === "string" && firstName.trim() ? firstName.trim() : null,
-    admin: isAdmin(user),
+    admin: await isAdmin(user),
   };
 }
