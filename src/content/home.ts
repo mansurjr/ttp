@@ -361,6 +361,8 @@ export const marketingLanding = {
           { label: "Questions", href: "/#faq" },
           { label: "For families", href: "/#family" },
           { label: "Where facts come from", href: "/#faq-q2" },
+          { label: "Privacy", href: "/privacy" },
+          { label: "Terms", href: "/terms" },
         ],
       },
     ],
