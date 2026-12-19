@@ -42,8 +42,6 @@ const plain = (code: string) => code.replaceAll("_", " ");
 
 export const nm = {
   title: "Next Best Move",
-  tip: "What could you change to get more real options? We test one change at a time on a copy of your profile. Your saved profile does not change.",
-  demoBadge: "Demo student (fictional)",
   today: {
     title: "Your situation today",
     sat: "SAT",
@@ -54,15 +52,14 @@ export const nm = {
     budget: "Family budget per year",
     budgetNotConfirmed: "Not confirmed",
     aboutUsd: (usd: string) => `About ${usd}`,
-    rateOf: (rateDate: string) => `Converted with the official rate of ${rateDate}.`,
     groupsTitle: "Your Matches by funding group",
   },
   groups: {
-    1: { label: "Within reach by policy", help: "Published policy funding could close the gap." },
-    2: { label: "Only if you win", help: "Within budget only if you win a competitive award." },
-    3: { label: "Gap remains", help: "A gap stays even with the best possible funding." },
-    4: { label: "Cost not confirmed", help: "Some costs are not published." },
-  } satisfies Record<FundingGroup, { label: string; help: string }>,
+    1: { label: "Within reach by policy" },
+    2: { label: "Only if you win" },
+    3: { label: "Gap remains" },
+    4: { label: "Cost not confirmed" },
+  } satisfies Record<FundingGroup, { label: string }>,
   groupName: (n: FundingGroup) => `Group ${n}`,
   decidedByUniversity: "The university decides your family's share.",
   tuitionWaivedOtherCosts: "Tuition waived. Other costs not confirmed.",
@@ -88,7 +85,6 @@ export const nm = {
   confirmed: "Confirmed",
   notConfirmed: "Not confirmed",
   nothingConfirmed: "No key rule confirmed yet",
-  checkTime: "Check the time on the official page.",
   daysLeft: (n: number) => (n === 1 ? "1 day left" : `${n} days left`),
   lastCycle: "Last cycle date. New dates are not published yet.",
   deadlineNotConfirmed: "Deadline not confirmed",
@@ -105,9 +101,6 @@ export const nm = {
     `${name} would meet this rule, but it is in a country you have not chosen yet (${country}). See the Countries paths.`,
   newNotYet: (name: string, reason: string) => `${name} moves into Not Yet: ${reason}.`,
   choose: "Choose This Path",
-  chooseHelp: "Opens the university page. Saving a path with your approval comes next.",
-  noPromise: "Reaching a target does not guarantee admission or funding.",
-  effort: { 1: "Effort: low", 2: "Effort: medium", 3: "Effort: high" } as Record<number, string>,
   funding: {
     waiver: "Tuition waived",
     full_tuition: "Full tuition award",

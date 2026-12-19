@@ -1,8 +1,8 @@
 // "Your situation today" (spec 2.4 screen): scores, list counts, budget and Matches per funding group.
-import { InfoTip, Panel, Stat, TILE } from "@/components/ui/surface";
+import { Panel, Stat, TILE } from "@/components/ui/surface";
 import { Badge } from "@/components/ui/ui";
 import { nm } from "@/content/next-move";
-import { date, money } from "@/lib/format";
+import { money } from "@/lib/format";
 import type { FundingGroup, OpportunityResult } from "@/logic/opportunities";
 import type { StudentInput } from "@/logic/evaluate";
 import { GROUP_TONE } from "./tones";
@@ -10,25 +10,23 @@ import { GROUP_TONE } from "./tones";
 const GROUPS: FundingGroup[] = [1, 2, 3, 4];
 const amount = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
 
-/** Budget label with the US$ value for another currency; the rate date stays in the info icon. */
-function BudgetLabel({ currency, usdCents, rateDate, known }: { currency: string; usdCents: number | null; rateDate: string | null; known: boolean }) {
+/** Budget label with the US$ value for another currency. */
+function BudgetLabel({ currency, usdCents, known }: { currency: string; usdCents: number | null; known: boolean }) {
   if (currency === "USD" || !known) return <>{nm.today.budget}</>;
   return (
     <>
       {nm.today.budget}
       <span className="text-ink">· {usdCents != null ? nm.today.aboutUsd(money(usdCents)) : nm.today.budgetNotConfirmed}</span>
-      {usdCents != null && rateDate ? <InfoTip text={nm.today.rateOf(date(rateDate))} /> : null}
     </>
   );
 }
 
-export function SituationToday({ input, budgetKnown, today, budgetUsdCents, rateDate }: {
+export function SituationToday({ input, budgetKnown, today, budgetUsdCents }: {
   input: StudentInput;
   /** No budget in the profile: "Not confirmed", never "0 USD" (spec 1.6 rule 2). */
   budgetKnown: boolean;
   today: OpportunityResult["today"];
   budgetUsdCents: number | null;
-  rateDate: string | null;
 }) {
   const { sat, ielts } = input.tests;
   const { currency } = input.budget;
@@ -43,7 +41,7 @@ export function SituationToday({ input, budgetKnown, today, budgetUsdCents, rate
         <Stat label={nm.today.notYet} value={String(today.notYet)} size="big" />
         <Stat
           className="col-span-2 sm:col-span-1"
-          label={<BudgetLabel currency={currency} usdCents={budgetUsdCents} rateDate={rateDate} known={budgetKnown} />}
+          label={<BudgetLabel currency={currency} usdCents={budgetUsdCents} known={budgetKnown} />}
           value={budgetKnown ? `${amount.format(input.budget.amount)} ${currency}` : nm.today.budgetNotConfirmed}
           size={budgetKnown ? "normal" : "text"}
         />
@@ -57,12 +55,7 @@ export function SituationToday({ input, budgetKnown, today, budgetUsdCents, rate
             className={TILE}
             size="big"
             value={today.groups[g]}
-            label={
-              <>
-                <Badge tone={GROUP_TONE[g]}>{nm.groupName(g)}: {nm.groups[g].label}</Badge>
-                <InfoTip text={nm.groups[g].help} align="end" />
-              </>
-            }
+            label={<Badge tone={GROUP_TONE[g]}>{nm.groupName(g)}: {nm.groups[g].label}</Badge>}
           />
         ))}
       </dl>

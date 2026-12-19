@@ -17,7 +17,7 @@ export const metadata: Metadata = { title: a.meta.unsubscribe, robots: { index: 
 
 function Invalid() {
   return (
-    <SmallCard titleId={TITLE_ID} title={u.invalidTitle}>
+    <SmallCard titleId={TITLE_ID} title={u.invalidTitle} art="envelope">
       <FormMessage tone="bad">{u.invalid}</FormMessage>
       <Link href="/" className={ACCOUNT_BUTTON.primaryWide}>{u.home}</Link>
     </SmallCard>
@@ -32,7 +32,7 @@ export default async function UnsubscribePage({ searchParams }: { searchParams: 
   if (link.status === "invalid") return <Invalid />;
   if (link.status !== "found") {
     return (
-      <SmallCard titleId={TITLE_ID} title={u.title}>
+      <SmallCard titleId={TITLE_ID} title={u.title} art="envelope">
         <FormMessage tone="bad">{u.failed}</FormMessage>
         <Link href="/" className={ACCOUNT_BUTTON.primaryWide}>{u.home}</Link>
       </SmallCard>
@@ -42,16 +42,15 @@ export default async function UnsubscribePage({ searchParams }: { searchParams: 
   const masked = maskEmail(link.email);
   if (!link.on) {
     return (
-      <SmallCard titleId={TITLE_ID} title={u.title}>
+      <SmallCard titleId={TITLE_ID} title={u.title} art="envelope">
         <FormMessage tone="info">{u.alreadyOff(masked)}</FormMessage>
-        <p className="text-sm text-muted">{u.turnOnAgain}</p>
         <Link href="/account" className={ACCOUNT_BUTTON.link}>{u.toAccount}</Link>
       </SmallCard>
     );
   }
 
   return (
-    <SmallCard titleId={TITLE_ID} title={u.title}>
+    <SmallCard titleId={TITLE_ID} title={u.title} art="envelope">
       <UnsubscribeForm token={token} maskedEmail={masked} />
     </SmallCard>
   );

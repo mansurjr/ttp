@@ -1,7 +1,6 @@
 // One advisor answer: the checked text, the cards drawn from our data, warnings, tasks to approve and
 // follow-up questions (spec F9, 6.5). AI text is shown as plain text, never as HTML (spec 7.5).
 import { Icon, icons } from "@/components/ui/icons";
-import { InfoTip } from "@/components/ui/surface";
 import { Badge } from "@/components/ui/ui";
 import { advisorText as a } from "@/content/advisor";
 import { TaskProposal } from "./task-proposal";
@@ -81,10 +80,7 @@ export function AdvisorAnswer({ answer, onAsk, disabled }: { answer: AdvisorAnsw
 
       {answer.cards.length ? (
         <section aria-label={a.answer.cards} className="space-y-3">
-          <h3 className="flex items-center gap-1.5 text-sm font-semibold text-navy">
-            {a.answer.cards}
-            <InfoTip text={a.answer.cardsTip} />
-          </h3>
+          <h3 className="text-sm font-semibold text-navy">{a.answer.cards}</h3>
           <div className="grid gap-4 md:grid-cols-2">
             {answer.cards.map((card) => <AdvisorUniversityCard key={card.id} card={card} />)}
           </div>
@@ -93,10 +89,7 @@ export function AdvisorAnswer({ answer, onAsk, disabled }: { answer: AdvisorAnsw
 
       {answer.tasks.length ? (
         <section aria-label={a.answer.tasks} className="space-y-3">
-          <h3 className="flex items-center gap-1.5 text-sm font-semibold text-navy">
-            {a.answer.tasks}
-            <InfoTip text={a.answer.tasksTip} />
-          </h3>
+          <h3 className="text-sm font-semibold text-navy">{a.answer.tasks}</h3>
           <ul className="space-y-2">
             {answer.tasks.map((task, n) => <TaskProposal key={`${n}-${task.title}`} task={task} />)}
           </ul>

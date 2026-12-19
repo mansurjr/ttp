@@ -1,8 +1,10 @@
 // Calm building blocks for the student screens: large white panels with a soft shadow, big numbers with a
-// small label under them, pill buttons and a quiet info icon instead of grey helper sentences.
+// small label under them, pill buttons, 3D art in page headers and empty states, and no grey helper sentences.
 // Colors come only from the theme tokens in globals.css (spec 3.2).
 import type { ReactNode } from "react";
+import { Art } from "@/components/ui/art";
 import { Icon, icons } from "@/components/ui/icons";
+import type { ArtName } from "@/config/art";
 
 /** Soft navy shadow, no hard border. */
 const SOFT_SHADOW =
@@ -69,31 +71,66 @@ export function InfoTip({ text, align = "start" }: { text: string; align?: keyof
   );
 }
 
-/** Page title with an optional info icon; the icon stays outside the heading so the heading name stays short. */
-export function PageHeader({ title, tip, children }: { title: string; tip?: string; children?: ReactNode }) {
+/** The soft band behind a page title (also used by PageHeaderSkeleton, so the loading state has the same box). */
+export const HEADER_BAND =
+  "rounded-3xl bg-linear-to-br from-info-soft via-card to-blue/10 px-5 py-6 ring-1 ring-line/60 sm:px-8";
+
+/**
+ * The top of a student page: the title with its 3D art on the right, and page controls (search, filters) below.
+ * No helper line and no info icon (declutter pass).
+ */
+export function PageHeader({ title, art, children }: {
+  title: string;
+  art?: ArtName;
+  children?: ReactNode;
+}) {
   return (
-    <header className="flex flex-col gap-3">
-      <div className="flex items-center gap-2">
-        <h1 className="font-display text-3xl font-semibold tracking-tight text-navy">{title}</h1>
-        {tip ? <InfoTip text={tip} /> : null}
+    <header className={HEADER_BAND}>
+      <div className="flex items-center justify-between gap-4">
+        <h1 className="min-w-0 font-display text-3xl font-semibold tracking-tight text-navy">{title}</h1>
+        {art ? <Art name={art} size="header" eager className="-my-3 -mr-1" /> : null}
       </div>
-      {children ? <div className="flex flex-wrap items-center gap-3">{children}</div> : null}
+      {children ? <div className="mt-4 flex flex-wrap items-center gap-3">{children}</div> : null}
     </header>
   );
 }
 
-/** Section heading inside or above panels, with an optional count and info icon. */
-export function SectionTitle({ id, title, tip, count, countLabel, as: Tag = "h2" }: {
+/** An empty state with a 3D object: one short line that says what is (not) there, and an optional next step. */
+export function EmptyArt({ art, title, action, bare = false, eager = false, as: Title = "p", className = "" }: {
+  art: ArtName;
+  title: string;
+  action?: ReactNode;
+  /** Inside a panel already: no panel of its own. */
+  bare?: boolean;
+  /** The empty state is the whole page (a not-found page): load the art at once, it is the largest image. */
+  eager?: boolean;
+  /** "h1" when the empty state is the whole page, so the page still has a title. */
+  as?: "p" | "h1" | "h2";
+  className?: string;
+}) {
+  return (
+    <div className={`flex flex-col items-center gap-4 text-center ${bare ? "py-8" : `${PANEL} py-10`} ${className}`}>
+      <Art name={art} size="lg" eager={eager} />
+      <Title className="max-w-sm font-display text-lg font-semibold text-navy">{title}</Title>
+      {action ? <div className="flex flex-wrap justify-center gap-3">{action}</div> : null}
+    </div>
+  );
+}
+
+/** Section heading inside or above panels, with an optional count and a small piece of art before it. */
+export function SectionTitle({ id, title, count, countLabel, art, as: Tag = "h2" }: {
   id?: string;
   title: string;
-  tip?: string;
   count?: number;
   /** Read by screen readers instead of the bare number. */
   countLabel?: string;
+  /** A 40 px 3D object before the title. */
+  art?: ArtName;
   as?: "h2" | "h3";
 }) {
   return (
     <div className="flex flex-wrap items-center gap-2">
+      {art ? <Art name={art} size="xs" className="-my-2 mr-1" /> : null}
       <Tag id={id} className={`font-display font-semibold text-navy ${Tag === "h2" ? "text-xl" : "text-lg"}`}>
         {title}
         {count != null ? (
@@ -105,7 +142,6 @@ export function SectionTitle({ id, title, tip, count, countLabel, as: Tag = "h2"
           </>
         ) : null}
       </Tag>
-      {tip ? <InfoTip text={tip} /> : null}
     </div>
   );
 }

@@ -3,9 +3,8 @@
 import Link from "next/link";
 import { Icon, icons } from "@/components/ui/icons";
 import { InfoTip, Stat, TILE } from "@/components/ui/surface";
-import { Badge, LEVEL_TONE } from "@/components/ui/ui";
+import { StatusBadge } from "@/components/ui/ui";
 import { advisorText as a } from "@/content/advisor";
-import { t } from "@/content/en";
 import { date, moneyRange } from "@/lib/format";
 import type { AdvisorCardView } from "./types";
 
@@ -39,14 +38,13 @@ export function AdvisorUniversityCard({ card }: { card: AdvisorCardView }) {
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
-        <Badge tone={LEVEL_TONE[card.level]}>{t.levels[card.level]}</Badge>
-        {card.list !== "match" ? <Badge tone="off">{t.lists[card.list]}</Badge> : null}
+      <div>
+        <StatusBadge level={card.level} list={card.list} />
       </div>
 
       <dl className={`${TILE} grid gap-4 sm:grid-cols-2`}>
         <Stat
-          label={<>{a.card.gapToday} <InfoTip text={a.card.gapTodayTip} /></>}
+          label={a.card.gapToday}
           value={gap.text}
           size={gap.sentence ? "text" : "medium"}
           tone={gapTone}
@@ -62,7 +60,6 @@ export function AdvisorUniversityCard({ card }: { card: AdvisorCardView }) {
         <p className="-mt-2 flex items-center gap-1.5 text-xs font-medium text-muted">
           <Icon icon={icons.calendar} size={13} />
           {a.card.daysLeft(card.nextDeadline.daysLeft)}
-          <InfoTip text={a.card.checkTime} />
         </p>
       ) : null}
 

@@ -2,15 +2,12 @@
 export const startText = {
   metaTitle: "Build my plan | TopTierPrep AI",
   title: "Build my plan",
-  intro: "Answer once. We find universities that fit you and show what your family would really pay.",
-  editIntro: "Change any answer. Your matches and costs update right away.",
-  privacy: "Your answers are private. Only you can see them.",
   steps: {
-    country: { title: "Where are you from?", help: "We check scholarships and rules for your citizenship." },
+    country: { title: "Where are you from?" },
     studies: { title: "Your studies" },
-    tests: { title: "Your test scores", help: "Not taken yet is fine. We never count a missing score as 0." },
-    budget: { title: "Your family budget", help: "What your family can pay each year for everything: tuition, housing and food. 0 is fine." },
-    countries: { title: "Where do you want to study?", help: "Choose none to see every country." },
+    tests: { title: "Your test scores" },
+    budget: { title: "Your family budget" },
+    countries: { title: "Where do you want to study?" },
   },
   // Fixed names, not Intl.DisplayNames: Node and browsers name some regions differently ("Hong Kong SAR China").
   countries: {
@@ -32,7 +29,8 @@ export const startText = {
     english: "English test",
     englishScore: "Score",
     englishStatus: (test: string) => `Did you take ${test}?`,
-    budgetAmount: "Amount per year",
+    // "Total": the budget is for everything (tuition, housing, food), and the plan math compares it to the full cost.
+    budgetAmount: "Total per year",
     currency: "Currency",
     fundingNeed: "How much funding do you need?",
     wanted: "Countries you want",
@@ -44,11 +42,7 @@ export const startText = {
   diplomas: { national: "National diploma", a_level: "A-levels", ib: "IB", ap: "AP", other: "Other" } as Record<string, string>,
   gpaScales: { "4": "Out of 4", "5": "Out of 5", "10": "Out of 10", "100": "Out of 100", other: "Other scale" } as Record<string, string>,
   scorePlaceholder: { sat: "1400", ielts: "6.5", toefl: "4.5" } as Record<string, string>,
-  fundingNeeds: {
-    none: { label: "No funding", help: "My family can pay the full cost." },
-    partial: { label: "Some funding", help: "We can pay part of the cost." },
-    nearly_full: { label: "Nearly full funding", help: "We can pay very little." },
-  } as Record<string, { label: string; help: string }>,
+  fundingNeeds: { none: "No funding", partial: "Some funding", nearly_full: "Nearly full funding" } as Record<string, string>,
   submit: "Build my plan",
   save: "Save my answers",
   pending: "Building your plan...",

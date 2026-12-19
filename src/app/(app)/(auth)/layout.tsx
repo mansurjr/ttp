@@ -1,5 +1,5 @@
 // Shared frame for /signin and /signup (spec F2): the blue brand panel on one side, the form card on the other.
-// Shared, so switching between the two pages keeps the panel and slides the tab marker.
+// Shared, so switching between the two pages keeps the panel and the tab switch in place.
 import { Suspense } from "react";
 import { AuthBrandPanel } from "@/components/auth/brand-panel";
 import { AuthTabs, AuthTabsFallback } from "@/components/auth/auth-tabs";

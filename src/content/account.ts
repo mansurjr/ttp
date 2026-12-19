@@ -11,7 +11,6 @@ export const accountText = {
   },
   page: {
     title: "Account",
-    tip: "Your email, the emails we send you, your password, and how to delete your account. We never send your email to the AI.",
   },
   email: {
     title: "Your email",
@@ -23,14 +22,11 @@ export const accountText = {
   },
   emails: {
     title: "Emails from us",
-    intro: "We send only the emails you turn on. Every email has a link to stop it.",
     reminders: {
       label: "Email reminders",
-      text: "Deadline reminders for the universities in your lists.",
     },
     digest: {
       label: "Weekly plan email",
-      text: "A short email each week with your next steps.",
     },
     on: "On",
     off: "Off",
@@ -75,7 +71,6 @@ export const accountText = {
   },
   forgot: {
     title: "Forgot your password?",
-    intro: "Enter your email. We will send you a link to make a new password.",
     email: "Email",
     emailPlaceholder: "name@example.com",
     submit: "Send the link",
@@ -87,7 +82,6 @@ export const accountText = {
   },
   reset: {
     title: "Make a new password",
-    intro: "Choose a new password for your account.",
     submit: "Save the new password",
     pending: "Saving...",
     expiredTitle: "This link does not work",
@@ -104,7 +98,6 @@ export const accountText = {
     pending: "Stopping...",
     done: (email: string) => `Done. We will not send reminder emails to ${email}.`,
     alreadyOff: (email: string) => `Reminder emails are already off for ${email}.`,
-    turnOnAgain: "You can turn them on again on your Account page.",
     toAccount: "Open Account",
     invalidTitle: "This link does not work",
     invalid: "The link is not complete, or the account was deleted. To change your emails, sign in and open Account.",

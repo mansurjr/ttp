@@ -1,19 +1,16 @@
-// One pathway card (spec 2.4 screen): action, Now → Target, what it opens, money effect, deadline, one source.
+// One pathway card (spec 2.4 screen): action, Now → Target, what it opens, money effect, deadline.
 import { Icon, icons } from "@/components/ui/icons";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { Art } from "@/components/ui/art";
 import { BUTTON, InfoTip, Panel, Stat, TILE } from "@/components/ui/surface";
-import { AWARD_TONE, Badge, SourceLabel } from "@/components/ui/ui";
+import { AWARD_TONE, Badge } from "@/components/ui/ui";
 import { t } from "@/content/en";
 import { nm } from "@/content/next-move";
 import { date, deadlineTime } from "@/lib/format";
-import type { SourceRow } from "@/logic/evaluate";
 import type { Change, OpenedProgram, OpportunityPath, PathDeadline } from "@/logic/opportunities";
 import { actionText, confirmedText, fundingText, nothingText, nowTarget, type PathContext } from "./describe";
 import { GROUP_TONE } from "./tones";
-
-type Sources = Record<string, SourceRow>;
-const source = (sources: Sources, id: string | null | undefined) => (id ? sources[id] ?? null : null);
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -30,53 +27,34 @@ function DeadlineText({ deadline, lastCycle }: { deadline: PathDeadline | null; 
       <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
         <span className="font-medium">{date(deadline.date)}</span>
         {/* A time only when it was officially published (spec 4.5). */}
-        {deadline.time ? <span className="text-muted">{deadlineTime(deadline.time, deadline.timezone)}</span> : <InfoTip text={nm.checkTime} />}
+        {deadline.time ? <span className="text-muted">{deadlineTime(deadline.time, deadline.timezone)}</span> : null}
         <span className="text-muted">{nm.daysLeft(deadline.daysLeft)}</span>
       </span>
     );
   }
   if (lastCycle) {
+    // One info icon on a last-cycle date: this year's date is not confirmed (spec 1.6 rule 2).
     return (
-      <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+      <span className="inline-flex items-center gap-1">
         <span className="font-medium">{date(lastCycle.date)}</span>
-        <Badge tone="info">{t.status.last_cycle}</Badge>
         <InfoTip text={nm.lastCycle} />
       </span>
     );
   }
-  return <Badge tone="off">{nm.deadlineNotConfirmed}</Badge>;
+  return <span className="text-muted">{nm.deadlineNotConfirmed}</span>;
 }
 
-/** One source per university: the rule that opened it first, then its funding, then its deadline. */
-function mainSourceId(program: OpenedProgram): string | null {
-  return (
-    program.confirmed.find((f) => f.sourceId)?.sourceId ??
-    program.funding.find((f) => f.sourceId)?.sourceId ??
-    program.deadline?.sourceId ??
-    program.lastCycle?.sourceId ??
-    null
-  );
-}
-
-function OpenedDetails({ program, change, sources }: { program: OpenedProgram; change: Change; sources: Sources }) {
-  const main = source(sources, mainSourceId(program));
-
+function OpenedDetails({ program, change }: { program: OpenedProgram; change: Change }) {
   return (
     <article className={`${TILE} space-y-4 text-sm`}>
-      <header className="flex flex-wrap items-start justify-between gap-2">
-        <div className="min-w-0">
-          <h4 className="font-semibold text-navy">{program.name}</h4>
-          <p className="text-muted">{[program.programName, program.country].filter(Boolean).join(" · ")}</p>
-        </div>
-        {main ? <SourceLabel source={main} prominent /> : null}
+      <header className="min-w-0">
+        <h4 className="font-semibold text-navy">{program.name}</h4>
+        <p className="text-muted">{[program.programName, program.country].filter(Boolean).join(" · ")}</p>
       </header>
       <dl className="space-y-3">
         <Row label={nm.moneyEffect}>
-          <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <Badge tone={GROUP_TONE[program.group]}>{nm.groupName(program.group)}: {nm.groups[program.group].label}</Badge>
-            <InfoTip text={nm.groups[program.group].help} />
-            {program.tuitionWaived && program.group === 4 ? <Badge tone="info">{nm.tuitionWaivedOtherCosts}</Badge> : null}
-          </span>
+          <Badge tone={GROUP_TONE[program.group]}>{nm.groupName(program.group)}: {nm.groups[program.group].label}</Badge>
+          {program.tuitionWaived && program.group === 4 ? <p className="mt-1 text-ink">{nm.tuitionWaivedOtherCosts}</p> : null}
           {program.decidedByUniversity ? <p className="mt-1 text-ink">{nm.decidedByUniversity}</p> : null}
         </Row>
         <Row label={nm.newFunding}>
@@ -122,13 +100,13 @@ function MoveValue({ change, ctx }: { change: Change; ctx: PathContext }) {
   );
 }
 
-export function PathCard({ path, best = false, sources, ctx }: { path: OpportunityPath; best?: boolean; sources: Sources; ctx: PathContext }) {
+export function PathCard({ path, best = false, ctx }: { path: OpportunityPath; best?: boolean; ctx: PathContext }) {
   const { change, opened, tooLate } = path;
   const longMove = change.kind === "country" || change.kind === "major";
 
   return (
     <Panel ring={best ? "strong" : "quiet"} className="flex flex-col gap-5">
-      <div className="flex flex-wrap items-start justify-between gap-3">
+      <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 space-y-2">
           {best ? (
             <span className="inline-flex items-center gap-1.5 rounded-full bg-info-soft px-3 py-1 text-xs font-semibold text-info">
@@ -138,7 +116,8 @@ export function PathCard({ path, best = false, sources, ctx }: { path: Opportuni
           ) : null}
           <h3 className="font-display text-lg font-semibold text-navy">{actionText(change)}</h3>
         </div>
-        <Badge tone="off">{nm.effort[path.effort] ?? nm.effort[3]}</Badge>
+        {/* The best card sits above the fold: load its medal at once (it can be the LCP image). */}
+        {best ? <Art name="medal" size="md" eager className="-my-2" /> : null}
       </div>
 
       <dl className="grid gap-3 sm:grid-cols-2">
@@ -146,7 +125,7 @@ export function PathCard({ path, best = false, sources, ctx }: { path: Opportuni
         <Stat className={TILE} label={nm.newPrograms} value={`+${opened.length}`} tone={opened.length ? "text-ok" : "text-navy"} />
       </dl>
 
-      {opened.length ? <div className="space-y-3">{opened.map((o) => <OpenedDetails key={o.slug} program={o} change={change} sources={sources} />)}</div> : null}
+      {opened.length ? <div className="space-y-3">{opened.map((o) => <OpenedDetails key={o.slug} program={o} change={change} />)}</div> : null}
 
       {tooLate.length ? (
         <div className="rounded-xl bg-warn-soft px-4 py-3 text-sm text-warn" role="note">
@@ -155,6 +134,7 @@ export function PathCard({ path, best = false, sources, ctx }: { path: Opportuni
         </div>
       ) : null}
 
+      {/* Spec 2.4: a path that opens nothing says so honestly. */}
       {path.opensNothing ? <p className="text-sm text-muted">{nothingText(change)}</p> : null}
 
       {path.blockedByCountry.length || path.newNotYet.length ? (
@@ -164,14 +144,11 @@ export function PathCard({ path, best = false, sources, ctx }: { path: Opportuni
         </ul>
       ) : null}
 
-      {/* Only when something opened: a row with just an info icon says nothing. */}
       {opened.length ? (
-        <div className="mt-auto flex flex-wrap items-center gap-3 pt-1">
-          <Link href={`/universities/${opened[0].slug}`} title={nm.chooseHelp} className={BUTTON.primary}>
+        <div className="mt-auto pt-1">
+          <Link href={`/universities/${opened[0].slug}`} className={BUTTON.primary}>
             {nm.choose} <Icon icon={icons.next} size={14} />
           </Link>
-          {/* No promises (spec 1.6 rule 3): the note stays one tap away. */}
-          <InfoTip text={`${nm.chooseHelp} ${nm.noPromise}`} align="end" />
         </div>
       ) : null}
     </Panel>

@@ -1,5 +1,5 @@
 // List health check (spec F5, end of 2.3): what a good human consultant would say about the list.
-import { InfoTip, Panel, Stat, TILE } from "@/components/ui/surface";
+import { Panel, Stat, TILE } from "@/components/ui/surface";
 import { Badge, LEVEL_TONE } from "@/components/ui/ui";
 import { matchesText as m } from "@/content/matches";
 import { t } from "@/content/en";
@@ -13,10 +13,7 @@ export function HealthCheck({ health, matchCount }: { health: ReturnType<typeof 
   return (
     <Panel labelledBy="health-title">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <h2 id="health-title" className="font-display text-lg font-semibold text-navy">{m.health.title}</h2>
-          <InfoTip text={m.health.tip} />
-        </div>
+        <h2 id="health-title" className="font-display text-lg font-semibold text-navy">{m.health.title}</h2>
         <Badge tone={needsWork ? "warn" : "ok"}>{needsWork ? m.health.needsAttention : m.health.looksGood}</Badge>
       </div>
       {matchCount === 0 ? (

@@ -7,7 +7,7 @@ import { EXPLORER } from "@/config/settings";
 import { listOptions, toExplorerItem, type ExplorerItem, type ExplorerOptions, type ExplorerRow } from "@/logic/explorer";
 import { todayIso } from "./student";
 
-/** What a source label needs (SourceLabel in src/components/ui/ui.tsx). */
+/** The source of a fact in the list. Kept in the index (spec F4: every fact keeps its source); the list does not show it. */
 export interface SourceLite {
   id: string;
   url: string;
@@ -22,7 +22,7 @@ export interface ExplorerIndex {
   sources: Record<string, SourceLite>;
   options: ExplorerOptions;
   rates: Record<string, number>;
-  /** The date of each saved rate, shown next to every converted amount (spec 4.5). */
+  /** The date of each saved rate, in the hover text of every converted amount (spec 4.5). */
   rateDates: Record<string, string>;
 }
 
@@ -155,10 +155,4 @@ export function getExplorerIndex(): Promise<ExplorerIndex> {
     if (cached === entry) cached = null;
   });
   return promise;
-}
-
-/** The sources of the tuition (or tuition waiver) and deadline shown for these universities. */
-export function sourcesFor(index: ExplorerIndex, items: ExplorerItem[]): Record<string, SourceLite> {
-  const ids = items.flatMap((i) => [i.tuition?.original.sourceId, i.tuitionWaived?.sourceId, i.nextDeadline?.sourceId]);
-  return Object.fromEntries(ids.filter((id): id is string => !!id && !!index.sources[id]).map((id) => [id, index.sources[id]]));
 }

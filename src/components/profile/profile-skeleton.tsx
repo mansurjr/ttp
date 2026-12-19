@@ -1,6 +1,6 @@
 "use client";
 // Loading states for My Profile (spec 3.3): react-loading-skeleton in the shape of the facts and the report.
-import { Skeleton, SkeletonTheme } from "@/components/ui/skeleton";
+import { PageHeaderSkeleton, Skeleton, SkeletonTheme } from "@/components/ui/skeleton";
 import { PANEL, TILE } from "@/components/ui/surface";
 import { profileText as p } from "@/content/profile";
 
@@ -50,7 +50,7 @@ export function ProfileSkeleton() {
     <SkeletonTheme>
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-8" aria-busy="true">
         <span className="sr-only">{p.title}</span>
-        <Skeleton height={36} width={200} />
+        <PageHeaderSkeleton />
         <div className={`${PANEL} flex flex-col gap-6`}>
           <div className="flex items-center justify-between gap-3">
             <Skeleton height={24} width={140} />

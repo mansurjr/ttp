@@ -1,16 +1,12 @@
 // One real Cost X-Ray on the landing page (spec F1, F6). The numbers come from src/logic, never from this file.
 import { landingText } from "@/content/home";
 import { t } from "@/content/en";
-import { AWARD_TONE, Badge, Card, SourceLabel } from "@/components/ui/ui";
+import { AWARD_TONE, Badge, Card } from "@/components/ui/ui";
 import { date, money, moneyRange } from "@/lib/format";
-import type { GapIfFunded, UniversityRecord } from "@/logic/evaluate";
+import type { GapIfFunded } from "@/logic/evaluate";
 import { loadLandingExample } from "@/services/home";
 
 const text = landingText.example;
-
-function source(record: UniversityRecord, id: string | null) {
-  return id ? record.sources[id] ?? null : null;
-}
 
 function FundedValue({ gap }: { gap: GapIfFunded }) {
   if (!gap) return <span className="text-muted">{t.xray.notConfirmed}</span>;
@@ -33,7 +29,6 @@ export async function CostXrayExample() {
   const xray = card.xray;
   const atLeast = xray.costsComplete ? "" : `${t.xray.atLeast} `;
 
-  const tuitionSourceId = record.costs.find((c) => c.category === "tuition")?.source_id ?? null;
   const family = card.fundingBlocks.find((b) => b.id === "family");
   const budgetCents = family?.amount.kind === "fixed" ? family.amount.cents : null;
   const awards = card.awards.filter((a) => card.fundingBlocks.some((b) => b.id === a.id && b.status === "potential"));
@@ -65,7 +60,6 @@ export async function CostXrayExample() {
               {xray.gapToday ? `${atLeast}${moneyRange(xray.gapToday)}` : <span className="text-muted">{t.xray.notConfirmed}</span>}
             </p>
             <p className="mt-1 text-xs text-muted">{t.xray.gapTodayHelp}</p>
-            <div className="mt-2"><SourceLabel source={source(record, tuitionSourceId)} /></div>
           </div>
           <div className="rounded-lg bg-warn-soft p-4">
             <div className="flex flex-wrap items-center gap-2">
@@ -77,7 +71,6 @@ export async function CostXrayExample() {
               <FundedValue gap={xray.gapIfFunded} />
             </p>
             <p className="mt-1 text-xs text-muted">{t.xray.gapIfFundedHelp}</p>
-            <div className="mt-2"><SourceLabel source={source(record, awards[0]?.sourceId ?? null)} /></div>
           </div>
         </div>
         {xray.tuitionWaived ? <p className="text-sm text-muted">{t.xray.tuitionWaived}</p> : null}
@@ -93,7 +86,6 @@ export async function CostXrayExample() {
                 </div>
                 <div className="flex flex-wrap items-center gap-2 sm:justify-end">
                   <span className="text-sm text-ink">{moneyRange(line)} {text.perYear}</span>
-                  <SourceLabel source={source(record, row.source_id)} />
                 </div>
               </li>
             ))}
@@ -115,7 +107,6 @@ export async function CostXrayExample() {
                 <span className="text-muted">{text.award}:</span>
                 <span className="font-medium text-ink">{award.name}</span>
                 <Badge tone={AWARD_TONE[award.check.result] ?? "off"}>{t.award[award.check.result]}</Badge>
-                <SourceLabel source={source(record, award.sourceId)} />
               </li>
             ))}
           </ul>

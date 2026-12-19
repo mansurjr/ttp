@@ -1,6 +1,6 @@
 "use client";
 // "Sign in | Create account" switch. It lives in the shared layout, so it stays on screen between the two
-// pages and its white marker slides across instead of jumping.
+// pages. The white marker switches sides at once: nothing slides (user rule: no moving animations).
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { AFTER_SIGN_IN } from "@/config/auth";
@@ -27,7 +27,7 @@ function Tabs({ onSignUp, next }: { onSignUp: boolean; next: string }) {
     <nav aria-label={a.tabs.label} className="relative mb-7 grid grid-cols-2 rounded-lg border border-line bg-page p-1">
       <span
         aria-hidden="true"
-        className={`absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-md border border-line bg-card shadow-[0_1px_2px_color-mix(in_oklch,var(--navy)_8%,transparent)] transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${onSignUp ? "translate-x-full" : "translate-x-0"}`}
+        className={`absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-md border border-line bg-card shadow-[0_1px_2px_color-mix(in_oklch,var(--navy)_8%,transparent)] ${onSignUp ? "translate-x-full" : "translate-x-0"}`}
       />
       <Link href={`/signin${query}`} aria-current={onSignUp ? undefined : "page"} className={`${TAB} ${onSignUp ? "text-muted hover:text-navy" : "text-navy"}`}>
         {a.tabs.signIn}

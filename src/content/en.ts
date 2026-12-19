@@ -23,7 +23,6 @@ export const t = {
   },
   demoName: "Demo student (fictional)",
   zoneTime: (city: string) => `${city} time`,
-  sourceWord: "Source",
   fitNotChance: "This shows how well the university fits you. It is not your chance of admission.",
   lists: {
     match: "Matches",
@@ -42,9 +41,6 @@ export const t = {
     low: "Data confidence: Low",
   },
   status: {
-    verified: "Verified",
-    last_cycle: "Last cycle",
-    unverified: "Unverified",
     not_confirmed: "Not confirmed",
   },
   award: {
@@ -73,7 +69,6 @@ export const t = {
     decidesPolicy: "Could be close to $0. The university decides your family's share.",
     decidesOffer: "Depends on the aid offer. Full coverage is not confirmed.",
     tuitionWaived: "Tuition waived. Other costs not confirmed.",
-    provisional: "Provisional",
   },
   blockers: {
     sat_missing: "Needs an SAT score",
@@ -99,9 +94,7 @@ export const t = {
   } as Record<string, string>,
   startDemo: {
     title: (page: string) => `Start with the demo student to see ${page}`,
-    body: "This page is built for one student. Try it with our demo student: one click, no sign-up.",
     button: "Try with a demo student",
-    note: "The student is fictional. The universities, prices and dates are real.",
   },
   errors: {
     generic: "Something went wrong. Your data is safe. Try again.",

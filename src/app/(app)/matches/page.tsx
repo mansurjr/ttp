@@ -9,18 +9,17 @@ import { MatchCard } from "@/components/matches/match-card";
 import { NotFitList } from "@/components/matches/not-fit-list";
 import { NotYetCard } from "@/components/matches/not-yet-card";
 import { StartDemoPrompt } from "@/components/ui/start-demo-prompt";
-import { PageHeader, Panel, SectionTitle } from "@/components/ui/surface";
-import { Badge } from "@/components/ui/ui";
+import { EmptyArt, PageHeader, SectionTitle } from "@/components/ui/surface";
 import { matchesText as m } from "@/content/matches";
 import { evaluateAll, getStudent } from "@/services/student";
 import { trackPageView } from "@/services/tracking";
 
 export const metadata: Metadata = { title: m.metaTitle };
 
-function Section({ id, title, help, count, children }: { id: string; title: string; help: string; count: number; children: ReactNode }) {
+function Section({ id, title, count, children }: { id: string; title: string; count: number; children: ReactNode }) {
   return (
     <section aria-labelledby={id} className="space-y-4">
-      <SectionTitle id={id} title={title} tip={help} count={count} countLabel={m.sections.count(count)} />
+      <SectionTitle id={id} title={title} count={count} countLabel={m.sections.count(count)} />
       {children}
     </section>
   );
@@ -33,49 +32,44 @@ export default async function MatchesPage() {
   if (!student) return <StartDemoPrompt page="your Matches" />;
   await trackPageView("matches_opened");
 
-  const { items, rateDates } = await evaluateAll(student.input);
+  const { items } = await evaluateAll(student.input);
   const lists = groupByList(items);
   const health = listHealth(lists.match);
   const input = student.input;
 
   return (
     <div className="space-y-10">
-      <PageHeader title={m.title} tip={m.tip}>
-        {student.isDemo ? <Badge tone="info">{m.demoBadge}</Badge> : null}
-      </PageHeader>
+      <PageHeader title={m.title} art="target" />
 
       {items.length === 0 ? (
-        <Panel>
-          <h2 className="font-display text-lg font-semibold text-navy">{m.empty.title}</h2>
-          <p className="mt-1 text-sm text-muted">{m.empty.text}</p>
-        </Panel>
+        <EmptyArt art="target" title={m.empty.title} />
       ) : (
         <>
           <HealthCheck health={health} matchCount={lists.match.length} />
 
-          <Section id="list-match" title={m.sections.match} help={m.sections.matchHelp} count={lists.match.length}>
+          <Section id="list-match" title={m.sections.match} count={lists.match.length}>
             {lists.match.length ? (
               <div className="grid gap-6 lg:grid-cols-2">
                 {lists.match.map(({ record, card }) => (
-                  <MatchCard key={record.university.id} record={record} card={card} student={input} rateDates={rateDates} />
+                  <MatchCard key={record.university.id} record={record} card={card} student={input} />
                 ))}
               </div>
             ) : (
-              <EmptyLine text={m.empty.noMatches} />
+              <EmptyArt art="target" title={m.empty.noMatches} />
             )}
           </Section>
 
           {lists.not_chosen.length ? (
-            <Section id="list-also" title={m.sections.alsoWorth} help={m.sections.alsoWorthHelp} count={lists.not_chosen.length}>
+            <Section id="list-also" title={m.sections.alsoWorth} count={lists.not_chosen.length}>
               <div className="grid gap-6 lg:grid-cols-2">
                 {lists.not_chosen.map(({ record, card }) => (
-                  <AlsoWorthCard key={record.university.id} record={record} card={card} student={input} rateDates={rateDates} />
+                  <AlsoWorthCard key={record.university.id} record={record} card={card} student={input} />
                 ))}
               </div>
             </Section>
           ) : null}
 
-          <Section id="list-not-yet" title={m.sections.notYet} help={m.sections.notYetHelp} count={lists.not_yet.length}>
+          <Section id="list-not-yet" title={m.sections.notYet} count={lists.not_yet.length}>
             {lists.not_yet.length ? (
               <div className="grid gap-6 lg:grid-cols-2">
                 {lists.not_yet.map(({ record, card }) => (
@@ -87,7 +81,7 @@ export default async function MatchesPage() {
             )}
           </Section>
 
-          <Section id="list-not-fit" title={m.sections.notFit} help={m.sections.notFitHelp} count={lists.not_fit.length}>
+          <Section id="list-not-fit" title={m.sections.notFit} count={lists.not_fit.length}>
             <NotFitList items={lists.not_fit} />
           </Section>
         </>

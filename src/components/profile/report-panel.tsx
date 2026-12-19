@@ -1,38 +1,35 @@
 "use client";
 // The AI profile report (spec F8): five blocks, each point tagged "From your profile" or "AI opinion", and
-// missing information listed on its own, never called a weakness. "Refresh" rebuilds only if the plan changed.
+// missing information listed on its own, never called a weakness. "Refresh" rebuilds only if the plan changed, and
+// it is the one retry button: the example and busy notes do not repeat it.
 // AI text is shown as plain text, never as HTML (spec 7.5).
 import Link from "next/link";
 import { useState, useTransition, type ReactNode } from "react";
 import { refreshReport } from "@/app/(app)/profile/actions";
 import { Icon, icons } from "@/components/ui/icons";
-import { BUTTON, InfoTip, Panel, SectionTitle, TILE } from "@/components/ui/surface";
+import { BUTTON, Panel, SectionTitle, TILE } from "@/components/ui/surface";
 import { Badge } from "@/components/ui/ui";
 import { profileText as p } from "@/content/profile";
 import type { ReportPoint, ReportState, ReportView } from "./types";
 
 const r = p.report;
 
-/** "From your profile" or "AI opinion", with the profile field the point is based on (spec F8, 6.5). */
-function Tag({ type, field }: { type: ReportPoint["type"] | "ai"; field?: string }) {
+/** "From your profile" or "AI opinion" on each point (spec F8). The panel title already says the report is AI. */
+function Tag({ type }: { type: ReportPoint["type"] }) {
   const fact = type === "fact";
-  const label = fact ? r.fromProfile : type === "opinion" ? r.aiOpinion : r.aiWritten;
+  const label = fact ? r.fromProfile : r.aiOpinion;
   return (
     <span className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium ${fact ? "bg-info-soft text-info" : "bg-off-soft text-off"}`}>
       <Icon icon={fact ? icons.profile : icons.aiOpinion} size={12} />
       {label}
-      {field ? <span className="font-normal opacity-80">· {field}</span> : null}
     </span>
   );
 }
 
-function Block({ title, tag, children }: { title: string; tag?: boolean; children: ReactNode }) {
+function Block({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className={`${TILE} space-y-3`}>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-sm font-semibold text-navy">{title}</h3>
-        {tag ? <Tag type="ai" /> : null}
-      </div>
+      <h3 className="text-sm font-semibold text-navy">{title}</h3>
       {children}
     </section>
   );
@@ -45,7 +42,7 @@ function Points({ points, empty }: { points: ReportPoint[]; empty: string }) {
       {points.map((point, n) => (
         <li key={n} className="space-y-1.5">
           <p className="text-[15px] leading-relaxed text-ink">{point.text}</p>
-          <Tag type={point.type} field={p.fieldLabels[point.based_on] ?? point.based_on} />
+          <Tag type={point.type} />
         </li>
       ))}
     </ul>
@@ -56,7 +53,7 @@ function Report({ report }: { report: ReportView }) {
   return (
     <div className="grid gap-4 lg:grid-cols-2">
       <div className="lg:col-span-2">
-        <Block title={r.summary} tag>
+        <Block title={r.summary}>
           <p className="text-[15px] leading-relaxed text-ink">{report.summary}</p>
         </Block>
       </div>
@@ -66,10 +63,10 @@ function Report({ report }: { report: ReportView }) {
       <Block title={r.improvements}>
         <Points points={report.improvements} empty={r.noImprovements} />
       </Block>
-      <Block title={r.money} tag>
+      <Block title={r.money}>
         <p className="text-[15px] leading-relaxed text-ink">{report.money_note}</p>
       </Block>
-      <Block title={r.nextSteps} tag>
+      <Block title={r.nextSteps}>
         <ol className="space-y-2.5">
           {report.next_steps.map((step, n) => (
             <li key={n} className="flex gap-3 text-[15px] leading-relaxed text-ink">
@@ -81,10 +78,7 @@ function Report({ report }: { report: ReportView }) {
       </Block>
       <div className="lg:col-span-2">
         <section className="space-y-3 rounded-xl bg-warn-soft/60 p-4">
-          <div className="flex items-center gap-1.5">
-            <h3 className="text-sm font-semibold text-navy">{r.missing}</h3>
-            <InfoTip text={r.missingTip} />
-          </div>
+          <h3 className="text-sm font-semibold text-navy">{r.missing}</h3>
           {report.missing_information.length ? (
             <div className="flex flex-wrap items-center gap-2">
               {report.missing_information.map((item) => (
@@ -123,7 +117,7 @@ export function ReportPanel({ initial }: { initial: ReportState }) {
     <Panel labelledBy="profile-report" className="flex flex-col gap-6" ring={ready?.origin === "example" ? "quiet" : "accent"}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
-          <SectionTitle id="profile-report" title={r.title} tip={r.tip} />
+          <SectionTitle id="profile-report" title={r.title} />
           {ready?.origin === "example" ? <Badge tone="warn">{r.savedExample}</Badge> : null}
         </div>
         <div className="flex items-center gap-3">
@@ -134,23 +128,18 @@ export function ReportPanel({ initial }: { initial: ReportState }) {
             </span>
           ) : null}
           <button type="button" onClick={refresh} disabled={pending} aria-busy={pending} className={BUTTON.secondary}>
-            <Icon icon={pending ? icons.working : icons.refresh} size={15} className={pending ? "animate-spin" : ""} />
+            <Icon icon={pending ? icons.working : icons.refresh} size={15} />
             {pending ? r.refreshing : r.refresh}
           </button>
         </div>
       </div>
 
-      {/* Spec 6.7: the saved example says plainly that it is not live, and the student can try the AI again. */}
+      {/* Spec 6.7: the saved example says plainly that it is not live; Refresh above tries the AI again. */}
       {ready?.origin === "example" ? (
-        <div role="status" className="flex flex-col gap-3 rounded-xl bg-warn-soft px-4 py-3 text-sm text-warn sm:flex-row sm:items-center sm:justify-between">
-          <p className="flex gap-2">
-            <Icon icon={icons.warning} size={16} className="mt-0.5 shrink-0" />
-            <span>{r.savedExampleTip}</span>
-          </p>
-          <button type="button" onClick={refresh} disabled={pending} className={BUTTON.primarySmall}>
-            {r.retry}
-          </button>
-        </div>
+        <p role="status" className="flex gap-2 rounded-xl bg-warn-soft px-4 py-3 text-sm text-warn">
+          <Icon icon={icons.warning} size={16} className="mt-0.5 shrink-0" />
+          <span>{r.savedExampleTip}</span>
+        </p>
       ) : null}
 
       {ready ? (
@@ -158,17 +147,10 @@ export function ReportPanel({ initial }: { initial: ReportState }) {
           <Report report={ready.report} />
         </div>
       ) : (
-        <div role="alert" className="flex flex-col gap-3 rounded-xl bg-warn-soft px-4 py-3 text-sm text-warn sm:flex-row sm:items-center sm:justify-between">
-          <p className="flex gap-2">
-            <Icon icon={icons.warning} size={16} className="mt-0.5" />
-            <span>{state.status === "limit" ? r.limit : state.status === "no_student" ? r.noStudent : r.busy}</span>
-          </p>
-          {state.status === "busy" ? (
-            <button type="button" onClick={refresh} disabled={pending} className={BUTTON.primarySmall}>
-              {r.retry}
-            </button>
-          ) : null}
-        </div>
+        <p role="alert" className="flex gap-2 rounded-xl bg-warn-soft px-4 py-3 text-sm text-warn">
+          <Icon icon={icons.warning} size={16} className="mt-0.5 shrink-0" />
+          <span>{state.status === "limit" ? r.limit : state.status === "no_student" ? r.noStudent : r.busy}</span>
+        </p>
       )}
     </Panel>
   );

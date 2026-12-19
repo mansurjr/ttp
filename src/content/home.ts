@@ -54,7 +54,6 @@ export const homeText = {
     afternoon: "Good afternoon",
     evening: "Good evening",
     line: (part: string, name: string | null) => (name ? `${part}, ${name}` : part),
-    demoName: "Demo student",
   },
   editPlan: "Edit my plan",
   buildPlan: "Build my plan",
@@ -91,7 +90,7 @@ export const homeText = {
     soon: "Soon",
     items: {
       basics: "Add your basics",
-      tests: "Add your test scores (or choose \"Not taken yet\")",
+      tests: "Add your test scores",
       budget: "Set your family budget",
       xray: "Open your first Cost X-Ray",
       advisor: "Ask the advisor one question",
@@ -102,7 +101,6 @@ export const homeText = {
     title: "Deadlines",
     empty: "No deadlines ahead",
     daysLeft: (days: number) => (days === 0 ? "Today" : days === 1 ? "1 day left" : `${days} days left`),
-    checkTime: "Check the time on the official page.",
     lastCycleHelp: "Date from the last cycle. This year's date is not confirmed.",
   },
   rounds: {

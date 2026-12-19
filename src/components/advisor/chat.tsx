@@ -1,7 +1,7 @@
 "use client";
 // The advisor chat (spec F9): suggested questions, a live step list while the tools run, then the checked answer
-// with cards drawn by the app. If the AI is down, the student is told so, and the demo student may open one
-// clearly labelled saved example (spec 6.7).
+// with cards drawn by the app. If the AI is down, the demo student sees one clearly labelled saved example at once
+// (spec 6.7); everyone else is told the advisor is busy.
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { Icon, icons } from "@/components/ui/icons";
 import { BUTTON } from "@/components/ui/surface";
@@ -21,7 +21,6 @@ interface AdvisorTurn {
   answer: AdvisorAnswerView | null;
   error: string | null;
   example: AdvisorAnswerView | null;
-  showExample: boolean;
 }
 type Turn = UserTurn | AdvisorTurn;
 
@@ -53,11 +52,11 @@ export function AdvisorChat({ limits }: { limits: ChatLimits }) {
   const working = turns.some((t) => t.role === "advisor" && t.status === "working");
 
   useEffect(() => () => controller.current?.abort(), []);
-  // Keep the newest step or answer in view.
+  // Keep the newest step or answer in view. An instant jump, not a smooth scroll (no moving animations).
   const last = turns[turns.length - 1];
-  const progress = last?.role === "advisor" ? `${last.status}-${last.steps.length}-${last.showExample}` : String(turns.length);
+  const progress = last?.role === "advisor" ? `${last.status}-${last.steps.length}` : String(turns.length);
   useEffect(() => {
-    if (turns.length) endRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    if (turns.length) endRef.current?.scrollIntoView({ behavior: "auto", block: "nearest" });
   }, [turns.length, progress]);
 
   const patch = (id: number, change: (turn: AdvisorTurn) => Partial<AdvisorTurn>) =>
@@ -99,7 +98,7 @@ export function AdvisorChat({ limits }: { limits: ChatLimits }) {
     setTurns((all) => [
       ...all,
       { id: userId, role: "user", text: question },
-      { id: advisorId, role: "advisor", question, status: "working", steps: [], answer: null, error: null, example: null, showExample: false },
+      { id: advisorId, role: "advisor", question, status: "working", steps: [], answer: null, error: null, example: null },
     ]);
     setDraft("");
     void run(advisorId, question, history);
@@ -107,7 +106,7 @@ export function AdvisorChat({ limits }: { limits: ChatLimits }) {
 
   function retry(turn: AdvisorTurn) {
     if (working) return;
-    patch(turn.id, () => ({ status: "working", steps: [], error: null, example: null, showExample: false }));
+    patch(turn.id, () => ({ status: "working", steps: [], error: null, example: null }));
     void run(turn.id, turn.question, historyBefore(turns, turn.id - 1, limits));
   }
 
@@ -143,14 +142,15 @@ export function AdvisorChat({ limits }: { limits: ChatLimits }) {
                   <span className="sr-only">{a.advisor}: </span>
                   <StepList steps={turn.steps} working={turn.status === "working"} />
                   {turn.status === "done" && turn.answer ? <AdvisorAnswer answer={turn.answer} onAsk={ask} disabled={working} /> : null}
-                  {turn.status === "error" ? <BusyBlock turn={turn} disabled={working} onRetry={() => retry(turn)} onExample={() => patch(turn.id, () => ({ showExample: true }))} onAsk={ask} /> : null}
+                  {turn.status === "error" ? <BusyBlock turn={turn} disabled={working} onRetry={() => retry(turn)} onAsk={ask} /> : null}
                 </div>
               </li>
             ),
           )}
         </ol>
       )}
-      <div ref={endRef} />
+      {/* scroll-mb: room for the sticky question box, so it never covers the last chips. */}
+      <div ref={endRef} className="scroll-mb-28" />
 
       <form onSubmit={submit} className="sticky bottom-4 z-10">
         <div className="flex items-end gap-2 rounded-3xl bg-card p-2 pl-5 ring-1 ring-line shadow-[0_12px_32px_-12px_color-mix(in_oklch,var(--navy)_28%,transparent)] focus-within:ring-2 focus-within:ring-blue/40">
@@ -174,7 +174,7 @@ export function AdvisorChat({ limits }: { limits: ChatLimits }) {
             aria-label={working ? a.input.sending : a.input.send}
             className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-blue text-white"
           >
-            <Icon icon={working ? icons.working : icons.send} size={18} className={working ? "animate-spin" : ""} />
+            <Icon icon={working ? icons.working : icons.send} size={18} />
           </button>
         </div>
       </form>
@@ -182,12 +182,10 @@ export function AdvisorChat({ limits }: { limits: ChatLimits }) {
   );
 }
 
+/** The chat art sits in the page header right above, so the empty state is only the question and the suggestions. */
 function EmptyState({ onAsk }: { onAsk: (question: string) => void }) {
   return (
     <section aria-labelledby="advisor-empty" className="flex flex-col items-center gap-6 rounded-2xl bg-card px-6 py-10 text-center ring-1 ring-line/60 shadow-[0_12px_32px_-16px_color-mix(in_oklch,var(--navy)_18%,transparent)]">
-      <span className="flex h-14 w-14 items-center justify-center rounded-full bg-info-soft text-blue">
-        <Icon icon={icons.advisor} size={26} />
-      </span>
       <h2 id="advisor-empty" className="font-display text-2xl font-semibold text-navy">{a.emptyTitle}</h2>
       <div className="grid w-full max-w-2xl gap-3 sm:grid-cols-2">
         {a.suggestions.map((question) => (
@@ -206,33 +204,34 @@ function EmptyState({ onAsk }: { onAsk: (question: string) => void }) {
   );
 }
 
-function BusyBlock({ turn, disabled, onRetry, onExample, onAsk }: {
+function BusyBlock({ turn, disabled, onRetry, onAsk }: {
   turn: AdvisorTurn;
   disabled: boolean;
   onRetry: () => void;
-  onExample: () => void;
   onAsk: (question: string) => void;
 }) {
-  return (
-    <div className="space-y-4">
-      <div role="alert" className="flex flex-col gap-3 rounded-xl bg-warn-soft px-4 py-3 text-sm text-warn sm:flex-row sm:items-center sm:justify-between">
-        <p className="flex gap-2">
-          <Icon icon={icons.warning} size={16} className="mt-0.5" />
-          <span>{turn.error ?? a.errors.busy}</span>
-        </p>
-        <div className="flex shrink-0 flex-wrap gap-2">
-          <button type="button" onClick={onRetry} disabled={disabled} className={BUTTON.primarySmall}>
-            <Icon icon={icons.refresh} size={15} />
-            {a.errors.retry}
-          </button>
-          {turn.example && !turn.showExample ? (
-            <button type="button" onClick={onExample} className={`${BUTTON.secondary} px-4 py-2`}>
-              {a.answer.showSavedExample}
-            </button>
-          ) : null}
-        </div>
+  const retryButton = (
+    <button type="button" onClick={onRetry} disabled={disabled} className={turn.example ? `${BUTTON.secondary} px-4 py-2` : BUTTON.primarySmall}>
+      <Icon icon={icons.refresh} size={15} />
+      {a.errors.retry}
+    </button>
+  );
+  // Spec 6.7: the saved example says itself that the advisor is busy and that it is not live, so no second warning.
+  if (turn.example) {
+    return (
+      <div className="space-y-4">
+        <AdvisorAnswer answer={turn.example} onAsk={onAsk} disabled={disabled} />
+        {retryButton}
       </div>
-      {turn.example && turn.showExample ? <AdvisorAnswer answer={turn.example} onAsk={onAsk} disabled={disabled} /> : null}
+    );
+  }
+  return (
+    <div role="alert" className="flex flex-col gap-3 rounded-xl bg-warn-soft px-4 py-3 text-sm text-warn sm:flex-row sm:items-center sm:justify-between">
+      <p className="flex gap-2">
+        <Icon icon={icons.warning} size={16} className="mt-0.5" />
+        <span>{turn.error ?? a.errors.busy}</span>
+      </p>
+      <div className="shrink-0">{retryButton}</div>
     </div>
   );
 }

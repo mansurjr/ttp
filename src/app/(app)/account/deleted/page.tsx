@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: a.meta.deleted, robots: { index: fals
 
 export default function AccountDeletedPage() {
   return (
-    <SmallCard titleId="deleted-title" title={a.deleted.title}>
+    <SmallCard titleId="deleted-title" title={a.deleted.title} art="shield">
       <FormMessage tone="ok">{a.deleted.text}</FormMessage>
       <Link href="/" className={ACCOUNT_BUTTON.primaryWide}>{a.deleted.home}</Link>
     </SmallCard>

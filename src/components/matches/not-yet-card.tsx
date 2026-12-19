@@ -6,7 +6,7 @@ import type { StudentInput, UniversityCard, UniversityRecord } from "@/logic/eva
 import type { Blocker } from "@/logic/matching";
 import { DeadlineLine } from "./deadline-line";
 import { scoreTarget, shortName, type ScoreTarget } from "./derive";
-import { CardHeader, DetailsLink, LevelBadges } from "./match-card";
+import { CardHeader, DetailsLink, LevelBadge } from "./match-card";
 
 const testName = (test: string) => m.tests[test] ?? m.tests.english;
 // IELTS bands are written with one decimal: "6.0", not "6".
@@ -57,8 +57,8 @@ export function NotYetCard({ record, card, student }: { record: UniversityRecord
   return (
     <Panel className="flex flex-col gap-6">
       <CardHeader record={record} student={student} />
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <LevelBadges card={card} />
+      <div>
+        <LevelBadge card={card} />
       </div>
       <div>
         <h4 className="text-sm font-semibold text-navy">{m.notYet.blockedBy}</h4>

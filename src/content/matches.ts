@@ -1,22 +1,16 @@
 // Interface text for Matches (spec F5, F6). One place, so Uzbek and Russian can follow (spec 3.4).
-// Short sentences that a student with IELTS 5.5 can understand. Explanations live in info icons (tips).
+// Short sentences that a student with IELTS 5.5 can understand. No helper lines: the numbers and labels speak.
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 export const matchesText = {
   title: "Matches",
   metaTitle: "Matches · TopTierPrep AI",
-  tip: "Universities sorted by how well they fit you. Code calculates every number from published facts. Not AI.",
-  demoBadge: "Demo student (fictional)",
   sections: {
     match: "Matches",
-    matchHelp: "Nothing blocks you. Sorted by match score.",
     notYet: "Not Yet",
-    notYetHelp: "Something blocks you, but you can fix it.",
     notFit: "Not a Fit",
-    notFitHelp: "Something blocks you and cannot be fixed this year. Open the list to read why.",
     alsoWorth: "Also worth a look",
-    alsoWorthHelp: "A good option outside the countries you chose. A Hidden Gem can be the most realistic school on your list.",
     alsoWorthLink: "See it in your Next Best Move",
     count: (n: number) => plural(n, "university", "universities"),
   },
@@ -24,21 +18,16 @@ export const matchesText = {
     title: "List health check",
     addSafer: (n: number) => `Add at least ${plural(n, "safer option", "safer options")}.`,
     balanced: "Your list has enough safer options.",
-    tip: "A good list mixes levels, so one result does not decide everything.",
     noMatches: "You have no Matches yet. Look at Not Yet: one step could open a university.",
     needsAttention: "Needs attention",
     looksGood: "Looks good",
   },
   card: {
     matchScore: "Match score",
-    lowData: "Low data",
     programNotConfirmed: "Program not confirmed",
     reasons: "Why it fits",
     warning: "Check this",
-    moneyScore: "Money score",
-    provisional: "Provisional",
-    details: "See all facts and sources",
-    notChosen: "Not in your chosen countries",
+    details: "See all facts",
   },
   reasons: {
     same_major: (program: string) => `Offers your major: ${program}`,
@@ -54,12 +43,11 @@ export const matchesText = {
     deadline_open: (days: number) => `The next deadline is open: ${plural(days, "day", "days")} left`,
   },
   derivedWarnings: {
-    costs_incomplete: "Some costs are not published. The money score is provisional.",
+    costs_incomplete: "Some costs are not published.",
     deadline_soon: (days: number) => `The deadline is close: ${plural(days, "day", "days")} left`,
   },
   stand: {
     title: "Where You Stand",
-    help: "Made from published numbers only. No percentages.",
     sat: "SAT",
     english: "English",
     funding: "Funding",
@@ -88,15 +76,10 @@ export const matchesText = {
   },
   xray: {
     title: "Cost X-Ray, year 1",
-    rate: (currency: string, rateDate: string) => `${currency} converted to US$ with the official rate of ${rateDate}.`,
-    rateNotConfirmed: (currency: string) => `${currency} rate date not confirmed.`,
-    year: (year: string) => `Prices for ${year}.`,
   },
   deadline: {
     title: "Next deadline",
     left: (days: number) => (days === 0 ? "Closes today" : `${plural(days, "day", "days")} left`),
-    checkTime: "Check the time on the official page.",
-    lastCycle: "Last cycle",
     yearNotConfirmed: "Date from the last cycle. This year's date is not confirmed.",
     none: "Not confirmed",
   },
@@ -140,7 +123,6 @@ export const matchesText = {
   },
   empty: {
     title: "No checked universities yet",
-    text: "We could not find any hand-checked university to compare. Try again later.",
     noMatches: "No university fits your profile yet. Look at Not Yet below to see what would open one.",
   },
   error: {

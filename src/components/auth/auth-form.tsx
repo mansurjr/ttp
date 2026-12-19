@@ -55,10 +55,9 @@ export function AuthForm({ mode, next, initialError, keepPlan = false, google = 
   const switchHref = `${signingUp ? "/signin" : "/signup"}${query}`;
 
   return (
-    <div className="flex flex-col gap-6 motion-safe:animate-[fade-up_320ms_cubic-bezier(0.22,1,0.36,1)_both]">
+    <div className="flex flex-col gap-6">
       <header className="flex flex-col gap-1.5">
         <h1 id="auth-title" className="font-display text-2xl font-semibold tracking-tight text-navy sm:text-3xl">{text.title}</h1>
-        <p className="text-sm text-muted">{text.intro}</p>
         {signingUp && keepPlan ? (
           <p role="note" className="mt-2 flex items-start gap-2 rounded-lg border border-ok/25 bg-ok-soft px-3 py-2.5 text-sm text-ok">
             <Icon icon={icons.verified} size={16} className="mt-0.5" />
@@ -110,7 +109,7 @@ export function AuthForm({ mode, next, initialError, keepPlan = false, google = 
         ) : null}
 
         <button type="submit" disabled={pending} aria-busy={pending} className={`${AUTH_BUTTON.primary} mt-1`}>
-          {pending ? <Icon icon={icons.working} size={16} className="animate-spin" /> : null}
+          {pending ? <Icon icon={icons.working} size={16} /> : null}
           {pending ? text.pending : text.submit}
         </button>
       </form>

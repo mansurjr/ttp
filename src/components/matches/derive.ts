@@ -171,14 +171,3 @@ export function deadlineRow(record: Pick<UniversityRecord, "deadlines">, next: C
   if (!next) return null;
   return record.deadlines.find((d) => d.kind === "application" && d.date === next.date && d.round === next.round) ?? null;
 }
-
-/** Currencies used by the yearly costs. Not USD means we show the rate date (spec F6). */
-export function costCurrencies(record: Pick<UniversityRecord, "costs">): string[] {
-  return [...new Set(record.costs.filter((c) => c.phase === "yearly" && c.currency !== "USD").map((c) => c.currency))];
-}
-
-/** The source of the main price on the card: tuition first, else the first published cost. */
-export function costSourceId(record: Pick<UniversityRecord, "costs">): string | null {
-  const tuition = record.costs.find((c) => c.category === "tuition" && c.source_id);
-  return tuition?.source_id ?? record.costs.find((c) => c.source_id)?.source_id ?? null;
-}

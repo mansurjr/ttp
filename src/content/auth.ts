@@ -8,11 +8,6 @@ export const authText = {
   brand: {
     eyebrow: "TopTierPrep AI",
     headline: "Your plan, safe on every device.",
-    points: [
-      "Your matches, real costs and next best move stay in your account.",
-      "Started with the demo or a plan? Create an account and keep it.",
-      "We never send your email to the AI.",
-    ],
   },
   tabs: {
     label: "Sign in or create an account",
@@ -21,7 +16,6 @@ export const authText = {
   },
   signIn: {
     title: "Welcome back",
-    intro: "Sign in to open your plan.",
     submit: "Sign in",
     pending: "Signing in...",
     switchPrompt: "New here?",
@@ -29,7 +23,6 @@ export const authText = {
   },
   signUp: {
     title: "Create your account",
-    intro: "Save your plan and open it on any device.",
     keepPlan: "The plan you started on this device moves into your new account.",
     submit: "Create account",
     pending: "Creating account...",

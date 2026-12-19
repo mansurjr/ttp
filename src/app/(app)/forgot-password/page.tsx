@@ -13,7 +13,7 @@ export default async function ForgotPasswordPage({ searchParams }: { searchParam
   const next = safeNextPath((await searchParams).next);
   const signInHref = next === AFTER_SIGN_IN ? "/signin" : `/signin?next=${encodeURIComponent(next)}`;
   return (
-    <SmallCard titleId="forgot-title" title={a.forgot.title} intro={a.forgot.intro}>
+    <SmallCard titleId="forgot-title" title={a.forgot.title} art="key">
       <ForgotPasswordForm signInHref={signInHref} />
     </SmallCard>
   );

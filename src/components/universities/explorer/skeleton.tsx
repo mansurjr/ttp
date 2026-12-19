@@ -1,5 +1,5 @@
 // Loading state for the Explorer (spec 3.3): the same shapes as the real page, so nothing jumps.
-import { Skeleton, SkeletonTheme } from "@/components/ui/skeleton";
+import { PageHeaderSkeleton, Skeleton, SkeletonTheme } from "@/components/ui/skeleton";
 import { ut } from "@/content/universities";
 
 const ROWS = 6;
@@ -58,20 +58,16 @@ export function ExplorerSkeleton() {
       {/* role="status" so a screen reader says the list is loading; the shapes themselves say nothing. */}
       <div className="flex flex-col gap-6" role="status" aria-busy="true">
         <span className="sr-only">{ut.states.loading}</span>
-        <div className="flex flex-col gap-4">
-          <div className="flex items-center gap-3">
-            <Skeleton width={44} height={44} borderRadius={12} containerClassName="leading-none" />
-            <div className="flex-1">
-              <Skeleton width={180} height={28} />
-              <Skeleton width={280} height={12} className="mt-1" />
+        <PageHeaderSkeleton>
+          <div className="flex flex-col gap-3">
+            <Skeleton height={48} borderRadius={9999} />
+            <div className="flex flex-wrap gap-2">
+              {[132, 132, 132].map((width, i) => <Skeleton key={i} width={width} height={34} borderRadius={9999} containerClassName="leading-none" />)}
             </div>
           </div>
-          <Skeleton height={48} borderRadius={9999} />
-          <div className="flex flex-wrap gap-2">
-            {[112, 112, 116, 140].map((width, i) => <Skeleton key={i} width={width} height={34} borderRadius={9999} containerClassName="leading-none" />)}
-          </div>
-        </div>
-        <Skeleton height={92} borderRadius={16} />
+        </PageHeaderSkeleton>
+        {/* The "Find universities that fit you" banner: a column with the button on a phone, one row from sm up. */}
+        <Skeleton height="100%" borderRadius={16} containerClassName="block h-[154px] leading-none sm:h-[90px]" />
         <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
           <div className="flex min-w-0 flex-1 flex-col gap-4">
             <Skeleton width={200} height={24} />

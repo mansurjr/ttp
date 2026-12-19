@@ -1,24 +1,26 @@
-// University page sections without money (spec F4): overview, programs, requirements, deadlines,
-// "What you must send" and sources. Facts do not each carry a source label: the page shows one main
-// source near the top and the full list in Sources at the bottom.
+// University page sections without money (spec F4): overview, programs, requirements, deadlines and
+// "What you must send". Every fact keeps its source in the data; the page does not show source labels
+// (declutter pass).
 import { Icon, icons } from "@/components/ui/icons";
 import type { ReactNode } from "react";
 import { Disclosure } from "@/components/ui/disclosure";
-import { BUTTON, InfoTip, Panel, Stat, TILE } from "@/components/ui/surface";
+import { BUTTON, InfoTip, Panel, SectionTitle, Stat, TILE } from "@/components/ui/surface";
 import { Badge } from "@/components/ui/ui";
-import { t } from "@/content/en";
+import type { ArtName } from "@/config/art";
 import { ut } from "@/content/universities";
 import { date, deadlineTime } from "@/lib/format";
 import { PROGRAMS_SHOWN } from "@/services/universities";
-import type { ProgramRow, SourceRow, UniversityRecord } from "@/logic/evaluate";
-import { label, sourceOf, usedSources } from "./format";
+import type { ProgramRow, UniversityRecord } from "@/logic/evaluate";
+import { label } from "./format";
 
 const p = ut.page;
 
-export function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+export function Section({ id, title, art, children }: { id: string; title: string; art?: ArtName; children: ReactNode }) {
   return (
     <Panel id={id} labelledBy={`${id}-title`} className="scroll-mt-6">
-      <h2 id={`${id}-title`} className="mb-5 font-display text-xl font-semibold text-navy">{title}</h2>
+      <div className="mb-5">
+        <SectionTitle id={`${id}-title`} title={title} art={art} />
+      </div>
       {children}
     </Panel>
   );
@@ -26,18 +28,6 @@ export function Section({ id, title, children }: { id: string; title: string; ch
 
 export function Empty({ children }: { children: ReactNode }) {
   return <p className="text-sm text-muted">{children}</p>;
-}
-
-/** The one source shown near the top (spec F4): the price page first, then the admission rules. */
-export function mainSource(record: UniversityRecord): SourceRow | null {
-  const id =
-    record.costs.find((c) => c.category === "tuition" && c.source_id)?.source_id ??
-    record.costs.find((c) => c.source_id)?.source_id ??
-    record.requirements.find((r) => r.type === "sat_total" && r.source_id)?.source_id ??
-    record.requirements.find((r) => r.source_id)?.source_id ??
-    record.deadlines.find((d) => d.kind === "application" && d.source_id)?.source_id ??
-    null;
-  return sourceOf(record, id) ?? usedSources(record)[0] ?? null;
 }
 
 function LinkPill({ text, href }: { text: string; href: string | null }) {
@@ -59,7 +49,7 @@ export function Overview({ record }: { record: UniversityRecord }) {
         <Stat className={TILE} label={p.city} value={u.city ?? p.notConfirmed} size="medium" tone={known(u.city)} />
         <Stat
           className={TILE}
-          label={<>{p.admitRate}<InfoTip text={p.admitRateNote} align="end" /></>}
+          label={p.admitRate}
           value={u.admit_rate != null ? `${(Number(u.admit_rate) * 100).toFixed(1)}%` : p.notConfirmed}
           size={u.admit_rate != null ? "normal" : "medium"}
           tone={known(u.admit_rate)}
@@ -141,7 +131,6 @@ export function Requirements({ record }: { record: UniversityRecord }) {
                 <p className="mt-2 flex flex-wrap items-center gap-x-1.5">
                   <span className="text-muted">{p.middleRange}</span>
                   <span className="font-semibold text-ink">{p.range(Number(r.range_low), Number(r.range_high))}</span>
-                  {r.range_is_derived ? <InfoTip text={p.derivedRange} /> : null}
                 </p>
               ) : null}
               {r.accepted_diplomas?.length ? <p className="mt-2 text-ink">{p.acceptedDiplomas}: {r.accepted_diplomas.map((d) => label({}, d)).join(", ")}</p> : null}
@@ -157,22 +146,31 @@ export function Requirements({ record }: { record: UniversityRecord }) {
 export function Deadlines({ record }: { record: UniversityRecord }) {
   const rows = [...record.deadlines].sort((a, b) => a.date.localeCompare(b.date));
   return (
-    <Section id="deadlines" title={p.sections.deadlines}>
+    <Section id="deadlines" title={p.sections.deadlines} art="calendar">
       {rows.length ? (
         <ul className="grid gap-3 md:grid-cols-2">
-          {rows.map((d) => (
-            <li key={d.id} className={`${TILE} text-sm`}>
-              <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                <span className="font-display text-lg font-semibold text-navy">{date(d.date)}</span>
-                {/* A time only when it was officially published (spec 4.5). */}
-                {d.time ? <span className="text-muted">{deadlineTime(d.time, d.timezone)}</span> : <InfoTip text={p.checkTime} />}
-                {!d.year_confirmed ? <span className="text-warn">({p.yearNotPrinted})</span> : null}
-              </p>
-              <p className="mt-1 text-muted">
-                {label(p.deadlineKind, d.kind)} · {label(ut.rounds, d.round)}{d.entry_year ? ` · ${p.entry(d.entry_year)}` : ""}
-              </p>
-            </li>
-          ))}
+          {rows.map((d) => {
+            // One info icon for what the date does not say: no published time (spec 4.5), or a year the
+            // official page does not print.
+            const note = [d.time ? null : p.checkTime, d.year_confirmed ? null : p.lastCycleDate].filter(Boolean).join(" ");
+            // An "opens" date has the round "opens" too: "Application opens · Opens" said the same word twice.
+            const caption = [
+              label(p.deadlineKind, d.kind),
+              d.round === d.kind ? null : label(ut.rounds, d.round),
+              d.entry_year ? p.entry(d.entry_year) : null,
+            ].filter(Boolean).join(" · ");
+            return (
+              <li key={d.id} className={`${TILE} text-sm`}>
+                <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <span className="font-display text-lg font-semibold text-navy">{date(d.date)}</span>
+                  {/* A time only when it was officially published (spec 4.5). */}
+                  {d.time ? <span className="text-muted">{deadlineTime(d.time, d.timezone)}</span> : null}
+                  {note ? <InfoTip text={note} /> : null}
+                </p>
+                <p className="mt-1 text-muted">{caption}</p>
+              </li>
+            );
+          })}
         </ul>
       ) : <Empty>{p.noDeadlines}</Empty>}
     </Section>
@@ -199,34 +197,6 @@ export function Parts({ record }: { record: UniversityRecord }) {
           ))}
         </ul>
       ) : <Empty>{p.noParts}</Empty>}
-    </Section>
-  );
-}
-
-const SOURCE_TONE: Record<string, "ok" | "info" | "warn" | "off"> = { verified: "ok", last_cycle: "info", unverified: "warn", not_confirmed: "off" };
-
-export function Sources({ record }: { record: UniversityRecord }) {
-  const sources = usedSources(record);
-  return (
-    <Section id="sources" title={p.sections.sources}>
-      {sources.length ? (
-        <ul className="divide-y divide-line/70">
-          {sources.map((s) => (
-            <li key={s.id} className="flex flex-col gap-1.5 py-3 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
-              <span className="flex min-w-0 items-center gap-1.5 text-sm">
-                <a href={s.url} target="_blank" rel="noopener noreferrer" className="min-w-0 break-words font-medium text-blue hover:underline">
-                  {s.page_title ?? s.url} <Icon icon={icons.external} size={13} />
-                </a>
-                {s.note ? <InfoTip text={s.note} /> : null}
-              </span>
-              <span className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
-                <Badge tone={SOURCE_TONE[s.status] ?? "off"}>{t.status[s.status as keyof typeof t.status] ?? s.status}</Badge>
-                <span>{p.checkedOn} {date(s.checked_on)}{s.academic_year ? ` · ${s.academic_year}` : ""}</span>
-              </span>
-            </li>
-          ))}
-        </ul>
-      ) : <Empty>{p.noSources}</Empty>}
     </Section>
   );
 }

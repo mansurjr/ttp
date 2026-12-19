@@ -1,9 +1,8 @@
 // "Deadlines" on Home (spec F22): the next open deadlines among the student's universities, nearest first.
 import Link from "next/link";
 import { DEADLINE_SOON_DAYS } from "@/components/matches/derive";
-import { Icon, icons } from "@/components/ui/icons";
-import { Badge } from "@/components/ui/ui";
-import { t } from "@/content/en";
+import { Art } from "@/components/ui/art";
+import { EmptyArt, InfoTip } from "@/components/ui/surface";
 import { homeText } from "@/content/home";
 import { date, deadlineTime } from "@/lib/format";
 import type { PlannerRow } from "./derive";
@@ -12,15 +11,6 @@ const text = homeText.deadlines;
 
 export function roundLabel(round: string): string {
   return homeText.rounds[round] ?? round.replace(/_/g, " ").replace(/^\w/, (c) => c.toUpperCase());
-}
-
-/** A quiet note behind an icon, instead of a line of small text. */
-function InfoTip({ label }: { label: string }) {
-  return (
-    <span role="img" aria-label={label} title={label} className="inline-flex cursor-help text-muted">
-      <Icon icon={icons.info} size={14} />
-    </span>
-  );
 }
 
 function DateTile({ iso }: { iso: string }) {
@@ -34,27 +24,26 @@ function DateTile({ iso }: { iso: string }) {
   );
 }
 
+// The whole row is the link (the name's ::after covers it), so the info icon can sit above it and stay focusable.
 function Row({ row }: { row: PlannerRow }) {
   const days = <span className={`text-sm font-semibold ${row.daysLeft < DEADLINE_SOON_DAYS ? "text-warn" : "text-navy"}`}>{text.daysLeft(row.daysLeft)}</span>;
   return (
-    <li>
-      <Link href={`/universities/${row.slug}`} className="flex items-start gap-4 px-5 py-4 hover:bg-page sm:items-center sm:px-6">
-        <DateTile iso={row.date} />
-        <span className="min-w-0 flex-1">
-          <span className="block font-medium text-ink">{row.name}</span>
-          <span className="mt-0.5 block text-sm text-muted">
-            {roundLabel(row.round)}, <time dateTime={row.date}>{date(row.date)}</time>
-            {row.time ? `, ${deadlineTime(row.time, row.timezone)}` : null}
-            {row.time ? null : <span className="ml-1.5 align-[-0.15em]"><InfoTip label={text.checkTime} /></span>}
-            {row.yearConfirmed ? null : (
-              <span className="ml-2" title={text.lastCycleHelp}><Badge tone="info">{t.status.last_cycle}</Badge></span>
-            )}
-          </span>
-          {/* On phones the days left sit under the date, so the name keeps its width. */}
-          <span className="mt-1 block sm:hidden">{days}</span>
+    <li className="relative flex items-start gap-4 px-5 py-4 first:rounded-t-3xl last:rounded-b-3xl hover:bg-page sm:items-center sm:px-6">
+      <DateTile iso={row.date} />
+      <span className="min-w-0 flex-1">
+        <Link href={`/universities/${row.slug}`} className="block font-medium text-ink after:absolute after:inset-0 after:content-['']">
+          {row.name}
+        </Link>
+        <span className="mt-0.5 block text-sm text-muted">
+          {roundLabel(row.round)}, <time dateTime={row.date}>{date(row.date)}</time>
+          {row.time ? `, ${deadlineTime(row.time, row.timezone)}` : null}
+          {/* A last-cycle date keeps one info icon: this year's date is not confirmed yet. */}
+          {row.yearConfirmed ? null : <span className="relative z-10 ml-1.5"><InfoTip text={text.lastCycleHelp} /></span>}
         </span>
-        <span className="hidden shrink-0 text-right sm:block">{days}</span>
-      </Link>
+        {/* On phones the days left sit under the date, so the name keeps its width. */}
+        <span className="mt-1 block sm:hidden">{days}</span>
+      </span>
+      <span className="hidden shrink-0 text-right sm:block">{days}</span>
     </li>
   );
 }
@@ -62,16 +51,17 @@ function Row({ row }: { row: PlannerRow }) {
 export function Deadlines({ rows, className = "" }: { rows: PlannerRow[]; className?: string }) {
   return (
     <section aria-labelledby="home-deadlines" className={className}>
-      <h2 id="home-deadlines" className="font-display text-xl font-semibold text-navy">{text.title}</h2>
+      <div className="flex items-center gap-3">
+        {/* The empty state shows the calendar large instead. Eager: Chrome can pick this small image as the LCP. */}
+        {rows.length ? <Art name="calendar" size="sm" eager className="-my-2" /> : null}
+        <h2 id="home-deadlines" className="font-display text-xl font-semibold text-navy">{text.title}</h2>
+      </div>
       {rows.length ? (
-        <ol className="mt-4 divide-y divide-line overflow-hidden rounded-3xl border border-line bg-card shadow-sm">
+        <ol className="mt-4 divide-y divide-line rounded-3xl border border-line bg-card shadow-sm">
           {rows.map((row) => <Row key={`${row.slug}-${row.date}`} row={row} />)}
         </ol>
       ) : (
-        <p className="mt-4 flex items-center gap-3 rounded-3xl border border-line bg-card px-6 py-8 text-sm text-muted shadow-sm">
-          <Icon icon={icons.calendar} size={20} className="text-blue" />
-          {text.empty}
-        </p>
+        <EmptyArt art="calendar" title={text.empty} className="mt-4" />
       )}
     </section>
   );

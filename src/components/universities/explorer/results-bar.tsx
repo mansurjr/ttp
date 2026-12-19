@@ -2,6 +2,7 @@
 // Above the list: how many universities match, which filters are on (each one removable), and on a phone
 // the button that opens the filters. Plus the empty state with a reset (spec 3.3).
 import { Icon, icons } from "@/components/ui/icons";
+import { EmptyArt } from "@/components/ui/surface";
 import { ut } from "@/content/universities";
 import { DEFAULT_FILTERS, activeFilterKeys, clearFilter, resetFilters, type ExplorerOptions } from "@/logic/explorer";
 import { MobileFilters } from "./filter-panel";
@@ -61,19 +62,16 @@ export function ResultsBar({ total, query, options }: {
 
 export function EmptyResults({ hasData }: { hasData: boolean }) {
   const { change } = useExplorer();
-  if (!hasData) {
-    return <p className="rounded-2xl border border-dashed border-line bg-card p-10 text-center text-sm text-muted">{e.empty.none}</p>;
-  }
+  if (!hasData) return <EmptyArt art="magnifier" title={e.empty.none} />;
   return (
-    <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-line bg-card px-6 py-12 text-center">
-      <span className="flex size-12 items-center justify-center rounded-full bg-off-soft text-muted">
-        <Icon icon={icons.search} size={22} />
-      </span>
-      <h3 className="font-display text-lg font-semibold text-navy">{e.empty.title}</h3>
-      <p className="text-sm text-muted">{e.empty.text}</p>
-      <button type="button" onClick={() => change(() => DEFAULT_FILTERS)} className="mt-1 bg-navy px-5 py-2.5 text-sm text-white">
-        {e.empty.reset}
-      </button>
-    </div>
+    <EmptyArt
+      art="magnifier"
+      title={e.empty.title}
+      action={
+        <button type="button" onClick={() => change(() => DEFAULT_FILTERS)} className="bg-navy px-5 py-2.5 text-sm text-white">
+          {e.empty.reset}
+        </button>
+      }
+    />
   );
 }

@@ -1,13 +1,12 @@
 // Mini Cost X-Ray on a match card (spec F6). The numbers come from src/logic; this file only formats them.
-// The one source link of the card sits here: the price is the fact that matters most.
-import { InfoTip, Stat, TILE } from "@/components/ui/surface";
-import { Badge, SourceLabel } from "@/components/ui/ui";
+// The university page keeps the full breakdown; the card shows the two gaps the student needs.
+import { Stat, TILE } from "@/components/ui/surface";
+import { Badge } from "@/components/ui/ui";
 import { matchesText as m } from "@/content/matches";
 import { t } from "@/content/en";
-import { date, partialRange } from "@/lib/format";
-import type { UniversityCard, UniversityRecord } from "@/logic/evaluate";
+import { partialRange } from "@/lib/format";
+import type { UniversityCard } from "@/logic/evaluate";
 import type { Range } from "@/logic/funding";
-import { costCurrencies, costSourceId } from "./derive";
 
 type Xray = UniversityCard["xray"];
 /** sentence: the value is words, not an amount, so it is shown smaller. */
@@ -33,28 +32,14 @@ function gapIfFundedText(x: Xray): Shown {
 
 const gapTone = (range: Range | null) => (!range ? "text-muted" : range.high > 0 ? "text-bad" : "text-ok");
 
-export function MiniXray({ xray, record, rateDates }: { xray: Xray; record: UniversityRecord; rateDates: Record<string, string> }) {
-  const sourceId = costSourceId(record);
-  const source = sourceId ? record.sources[sourceId] ?? null : null;
-  const year = record.costs.find((c) => c.category === "tuition")?.academic_year ?? record.costs.find((c) => c.academic_year)?.academic_year ?? null;
+export function MiniXray({ xray }: { xray: Xray }) {
   const funded = xray.gapIfFunded && !("decidedByUniversity" in xray.gapIfFunded) ? xray.gapIfFunded : null;
   const today = gapTodayText(xray);
   const ifFunded = gapIfFundedText(xray);
-  // Price year and exchange-rate dates stay available in the info icon (spec F6).
-  const tip = [
-    year ? m.xray.year(year) : null,
-    ...costCurrencies(record).map((c) => (rateDates[c] ? m.xray.rate(c, date(rateDates[c])) : m.xray.rateNotConfirmed(c))),
-  ].filter(Boolean).join(" ");
 
   return (
     <div className={TILE}>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5">
-          <h4 className="text-sm font-semibold text-navy">{m.xray.title}</h4>
-          {tip ? <InfoTip text={tip} /> : null}
-        </div>
-        {source ? <SourceLabel source={source} prominent /> : null}
-      </div>
+      <h4 className="text-sm font-semibold text-navy">{m.xray.title}</h4>
       <dl className="mt-4 grid gap-4 sm:grid-cols-2">
         <Stat label={t.xray.gapToday} value={today.text} size={today.sentence ? "text" : "normal"} tone={gapTone(xray.gapToday)} />
         <Stat

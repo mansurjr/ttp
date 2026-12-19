@@ -24,15 +24,12 @@ const LISTS = ["wantedCountries", "avoidedCountries"];
 const options = (labels: Record<string, string>) => Object.entries(labels).map(([value, label]) => ({ value, label }));
 const COUNTRIES = DESTINATION_COUNTRIES.map((code) => ({ code, name: s.countries[code] ?? code }));
 
-function Step({ n, title, help, children }: { n: number; title: string; help?: string; children: ReactNode }) {
+function Step({ n, title, children }: { n: number; title: string; children: ReactNode }) {
   return (
     <Panel labelledBy={`step-${n}`} className="flex flex-col gap-5">
       <header className="flex items-start gap-3">
         <span aria-hidden="true" className="flex size-8 shrink-0 items-center justify-center rounded-full bg-info-soft text-sm font-semibold text-blue">{n}</span>
-        <div>
-          <h2 id={`step-${n}`} className="font-display text-lg font-semibold text-navy">{title}</h2>
-          {help ? <p className="mt-0.5 text-sm text-muted">{help}</p> : null}
-        </div>
+        <h2 id={`step-${n}`} className="font-display text-lg font-semibold text-navy">{title}</h2>
       </header>
       {children}
     </Panel>
@@ -75,7 +72,7 @@ export function PlanForm({ initial, editing }: { initial: Values | null; editing
 
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-5">
-      <Step n={1} title={s.steps.country.title} help={s.steps.country.help}>
+      <Step n={1} title={s.steps.country.title}>
         <ChoiceGroup hideLabel label={s.steps.country.title} value={str("citizenship")} options={options(s.citizenships)} onChange={chooseCitizenship} error={other ? undefined : errors.citizenship} />
         {other ? (
           <p role="note" className="flex items-start gap-2 rounded-xl bg-info-soft px-4 py-3 text-sm text-info">
@@ -96,7 +93,7 @@ export function PlanForm({ initial, editing }: { initial: Values | null; editing
         </div>
       </Step>
 
-      <Step n={3} title={s.steps.tests.title} help={s.steps.tests.help}>
+      <Step n={3} title={s.steps.tests.title}>
         <div className="flex flex-col gap-4">
           <ChoiceGroup label={s.fields.sat} value={str("satStatus")} options={options(s.testStatus)} onChange={set("satStatus")} error={errors.satStatus} />
           {str("satStatus") === "taken" ? (
@@ -114,7 +111,7 @@ export function PlanForm({ initial, editing }: { initial: Values | null; editing
         </div>
       </Step>
 
-      <Step n={4} title={s.steps.budget.title} help={s.steps.budget.help}>
+      <Step n={4} title={s.steps.budget.title}>
         <div className="grid gap-4 sm:grid-cols-[1fr_12rem]">
           <TextField label={s.fields.budgetAmount} inputMode="numeric" placeholder="3000" value={str("budgetAmount")} onChange={set("budgetAmount")} error={errors.budgetAmount} />
           <Select
@@ -125,10 +122,10 @@ export function PlanForm({ initial, editing }: { initial: Values | null; editing
             error={errors.budgetCurrency}
           />
         </div>
-        <ChoiceGroup cards label={s.fields.fundingNeed} value={str("fundingNeed")} options={Object.entries(s.fundingNeeds).map(([value, f]) => ({ value, label: f.label, help: f.help }))} onChange={set("fundingNeed")} error={errors.fundingNeed} />
+        <ChoiceGroup label={s.fields.fundingNeed} value={str("fundingNeed")} options={options(s.fundingNeeds)} onChange={set("fundingNeed")} error={errors.fundingNeed} />
       </Step>
 
-      <Step n={5} title={s.steps.countries.title} help={s.steps.countries.help}>
+      <Step n={5} title={s.steps.countries.title}>
         <CountryChips label={s.fields.wanted} values={list("wantedCountries")} options={COUNTRIES} onChange={set("wantedCountries")} error={errors.wantedCountries} />
         <Disclosure plain defaultOpen={list("avoidedCountries").length > 0 || Boolean(errors.avoidedCountries)} summary={s.fields.showAvoided}>
           <div className="pt-3">
@@ -137,10 +134,9 @@ export function PlanForm({ initial, editing }: { initial: Values | null; editing
         </Disclosure>
       </Step>
 
-      <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-sm text-muted">{s.privacy}</p>
+      <div className="flex sm:justify-end">
         <button type="submit" disabled={pending || other} className={`${BUTTON.primary} w-full sm:w-auto`}>
-          {pending ? <Icon icon={icons.working} size={16} className="animate-spin" /> : null}
+          {pending ? <Icon icon={icons.working} size={16} /> : null}
           {pending ? s.pending : editing ? s.save : s.submit}
           {pending ? null : <Icon icon={icons.next} size={15} />}
         </button>

@@ -8,9 +8,9 @@ import { accountText } from "@/content/account";
 import type { EmailSetting } from "@/logic/password-form";
 
 const a = accountText.emails;
-const ROWS: { setting: EmailSetting; label: string; text: string }[] = [
-  { setting: "reminders", label: a.reminders.label, text: a.reminders.text },
-  { setting: "digest", label: a.digest.label, text: a.digest.text },
+const ROWS: { setting: EmailSetting; label: string }[] = [
+  { setting: "reminders", label: a.reminders.label },
+  { setting: "digest", label: a.digest.label },
 ];
 
 type Note = { setting: EmailSetting; tone: "ok" | "bad"; text: string } | null;
@@ -42,17 +42,14 @@ export function EmailSwitches({ initial, canTurnOn }: { initial: Record<EmailSet
 
   return (
     <ul className="flex flex-col divide-y divide-line">
-      {ROWS.map(({ setting, label, text }) => {
+      {ROWS.map(({ setting, label }) => {
         const on = values[setting];
         // A switch that is on can always be turned off, even before the email is confirmed.
         const locked = !canTurnOn && !on;
         const status = saving === setting ? a.saving : note?.setting === setting ? note.text : null;
         return (
           <li key={setting} className="flex flex-col gap-2 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
-            <div className="min-w-0">
-              <p className="text-sm font-semibold text-ink">{label}</p>
-              <p className="text-sm text-muted">{text}</p>
-            </div>
+            <p className="min-w-0 text-sm font-semibold text-ink">{label}</p>
             <div className="flex shrink-0 items-center gap-3">
               <span aria-live="polite" className={`text-xs font-medium ${note?.setting === setting && note.tone === "bad" ? "text-bad" : "text-muted"}`}>
                 {status}

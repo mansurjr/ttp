@@ -11,14 +11,19 @@ import { label, originalAmount, originalRange } from "./format";
 const p = ut.page;
 const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
-// The database has more award columns than the shared row type; these two are shown when present.
-type AwardRow = ScholarshipRow & { organization?: string | null; obligations?: string | null };
+// The database has more award columns than the shared row type; this one is shown when present.
+type AwardRow = ScholarshipRow & { obligations?: string | null };
 
-/** Amount first, then "Tuition · per year · 2026-27" under it. A missing amount is "Not confirmed" (spec 1.6 rule 2). */
+/**
+ * Amount first, then the category under it. The frequency is added only when it is not yearly (yearly is the
+ * normal case), and the degree years when a cost applies to some years only. A missing amount is "Not confirmed"
+ * (spec 1.6 rule 2).
+ */
 function CostLine({ cost }: { cost: CostRow }) {
-  const frequency = cost.phase === "arrival" ? p.paidOnArrival : label(p.perFrequency, cost.payment_frequency ?? "yearly");
+  const yearly = (cost.payment_frequency ?? "yearly") === "yearly";
+  const frequency = cost.phase === "arrival" ? p.paidOnArrival : yearly ? null : label(p.perFrequency, cost.payment_frequency);
   const known = cost.amount_min != null || cost.amount_max != null;
-  const meta = [frequency, cost.academic_year ?? p.yearNotStated, cost.applies_to_years?.length ? p.degreeYears(cost.applies_to_years) : null].filter(Boolean).join(" · ");
+  const meta = [frequency, cost.applies_to_years?.length ? p.degreeYears(cost.applies_to_years) : null].filter(Boolean).join(" · ");
   return (
     <Stat
       className={TILE}
@@ -28,8 +33,7 @@ function CostLine({ cost }: { cost: CostRow }) {
       label={
         <>
           <span className="text-ink">{label(ut.costCategories, cost.category)}</span>
-          <span>· {meta}</span>
-          {cost.note ? <InfoTip text={cost.note} /> : null}
+          {meta ? <span>· {meta}</span> : null}
         </>
       }
     />
@@ -63,37 +67,20 @@ function openToText(s: ScholarshipRow): string {
   return p.openTo.not_confirmed;
 }
 
-function Award({ record, award, card }: { record: UniversityRecord; award: AwardRow; card: UniversityCard | null }) {
+function Award({ award, card }: { award: AwardRow; card: UniversityCard | null }) {
   const check = card?.awards.find((a) => a.id === award.id)?.check;
-  const typeCode = award.amount_kind === "full_need" ? "full_need" : award.type;
-  const note = award.rules?.note;
-  // The university's own name says nothing new under the award name.
-  const organization = award.organization && award.organization !== record.university.name ? award.organization : null;
   return (
     <li className="flex flex-col gap-5 rounded-xl bg-page p-5">
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-        <div className="min-w-0">
-          <p className="flex items-center gap-1.5 font-semibold text-navy">
-            {award.name}
-            {typeof note === "string" ? <InfoTip text={note} /> : null}
-          </p>
-          {organization ? <p className="text-xs text-muted">{organization}</p> : null}
-        </div>
-        {typeCode ? <Badge tone="info">{label(ut.funding, typeCode)}</Badge> : null}
-      </div>
+      <p className="font-semibold text-navy">{award.name}</p>
       <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Stat size="text" tone="text-ink" label={p.amount} value={amountText(award)} />
         <Stat size="text" tone="text-ink" label={p.covers} value={award.covers.length ? capitalize(award.covers.map((c) => label(ut.covers, c)).join(", ")) : p.notConfirmed} />
+        {/* The renewal conditions say when the money can stop, so they stay one tap away, next to the label. */}
         <Stat
           size="text"
           tone="text-ink"
-          label={p.renewalLabel}
-          value={
-            <>
-              {label(p.renewal, award.renewal_type)}
-              {award.renewal_conditions ? <span className="block text-xs font-normal text-muted">{award.renewal_conditions}</span> : null}
-            </>
-          }
+          label={<>{p.renewalLabel}{award.renewal_conditions ? <InfoTip text={award.renewal_conditions} /> : null}</>}
+          value={label(p.renewal, award.renewal_type)}
         />
         <Stat size="text" tone="text-ink" label={p.selection} value={label(p.certainty, award.certainty)} />
         {award.deadline ? <Stat size="text" tone="text-ink" label={p.awardDeadline} value={date(award.deadline)} /> : null}
@@ -116,10 +103,10 @@ function Award({ record, award, card }: { record: UniversityRecord; award: Award
 
 export function Funding({ record, card }: { record: UniversityRecord; card: UniversityCard | null }) {
   return (
-    <Section id="funding" title={p.sections.funding}>
+    <Section id="funding" title={p.sections.funding} art="medal">
       {record.scholarships.length ? (
         <ul className="flex flex-col gap-3">
-          {record.scholarships.map((award) => <Award key={award.id} record={record} award={award} card={card} />)}
+          {record.scholarships.map((award) => <Award key={award.id} award={award} card={card} />)}
         </ul>
       ) : <Empty>{p.noFunding}</Empty>}
     </Section>

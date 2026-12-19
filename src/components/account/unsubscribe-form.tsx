@@ -17,7 +17,6 @@ export function UnsubscribeForm({ token, maskedEmail }: { token: string; maskedE
     return (
       <div className="flex flex-col gap-4">
         <FormMessage tone="ok">{u.done(maskedEmail)}</FormMessage>
-        <p className="text-sm text-muted">{u.turnOnAgain}</p>
         <Link href="/account" className={ACCOUNT_BUTTON.link}>{u.toAccount}</Link>
       </div>
     );

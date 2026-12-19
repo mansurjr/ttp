@@ -1,4 +1,5 @@
 // One card in the Matches list (spec F5): score, level, reasons, one warning, Where You Stand, Cost X-Ray, deadline.
+// One status badge only (the level); data confidence lives in the score's info icon and in the score's tone.
 import { Icon, icons } from "@/components/ui/icons";
 import Link from "next/link";
 import { BUTTON, InfoTip, Panel } from "@/components/ui/surface";
@@ -10,8 +11,6 @@ import { DeadlineLine } from "./deadline-line";
 import { pickProgram, reasonsFor, warningFor, whereYouStand, type CardWarning, type Reason } from "./derive";
 import { MiniXray } from "./mini-xray";
 import { WhereYouStand } from "./where-you-stand";
-
-const CONFIDENCE_TONE = { high: "ok", medium: "info", low: "warn" } as const;
 
 function reasonText(r: Reason): string {
   switch (r.code) {
@@ -47,30 +46,29 @@ export function CardHeader({ record, student }: { record: UniversityRecord; stud
   );
 }
 
-/** The match score keeps its "fit, not chance" meaning in the info icon (spec F5, 1.6 rule 3). */
+/**
+ * The match score keeps its "fit, not chance" meaning in the info icon (spec F5, 1.6 rule 3). The data confidence
+ * is added to the same icon, and a low-confidence score is shown lighter, so low and high never look the same.
+ */
 export function ScoreBlock({ card }: { card: UniversityCard }) {
+  const low = card.confidence === "low";
   return (
     <div className="flex shrink-0 flex-col gap-1.5 sm:items-end">
-      <p className="font-display text-4xl font-semibold leading-none text-navy">
+      <p className={`font-display text-4xl font-semibold leading-none ${low ? "text-navy/60" : "text-navy"}`}>
         {card.match.shown}
         <span className="ml-1 font-sans text-sm font-normal text-muted">/100</span>
       </p>
       <p className="flex items-center gap-1 text-xs font-medium text-muted">
         {m.card.matchScore}
-        <InfoTip text={t.fitNotChance} align="end" />
+        <InfoTip text={`${t.fitNotChance} ${t.confidence[card.confidence]}.`} align="end" />
       </p>
     </div>
   );
 }
 
-export function LevelBadges({ card }: { card: UniversityCard }) {
-  return (
-    <>
-      <Badge tone={LEVEL_TONE[card.level.level]}>{t.levels[card.level.level]}</Badge>
-      {card.level.lowData ? <Badge tone="off">{m.card.lowData}</Badge> : null}
-      <Badge tone={CONFIDENCE_TONE[card.confidence]}>{t.confidence[card.confidence]}</Badge>
-    </>
-  );
+/** The one status badge of a card: Ambitious, Target or More Accessible. */
+export function LevelBadge({ card }: { card: UniversityCard }) {
+  return <Badge tone={LEVEL_TONE[card.level.level]}>{t.levels[card.level.level]}</Badge>;
 }
 
 export function DetailsLink({ slug }: { slug: string }) {
@@ -81,7 +79,7 @@ export function DetailsLink({ slug }: { slug: string }) {
   );
 }
 
-export function MatchCard({ record, card, student, rateDates }: { record: UniversityRecord; card: UniversityCard; student: StudentInput; rateDates: Record<string, string> }) {
+export function MatchCard({ record, card, student }: { record: UniversityRecord; card: UniversityCard; student: StudentInput }) {
   const stand = whereYouStand(student.tests, record, card);
   const reasons = reasonsFor(card, stand, pickProgram(student, record.programs));
   const warning = warningFor(card, (code) => code in t.warnings);
@@ -93,12 +91,8 @@ export function MatchCard({ record, card, student, rateDates }: { record: Univer
         <ScoreBlock card={card} />
       </div>
 
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <LevelBadges card={card} />
-        <Badge tone="info">
-          {m.card.moneyScore}: {card.money.score}
-        </Badge>
-        {card.money.provisional ? <Badge tone="warn">{m.card.provisional}</Badge> : null}
+      <div>
+        <LevelBadge card={card} />
       </div>
 
       {reasons.length ? (
@@ -126,7 +120,7 @@ export function MatchCard({ record, card, student, rateDates }: { record: Univer
       ) : null}
 
       <WhereYouStand stand={stand} />
-      <MiniXray xray={card.xray} record={record} rateDates={rateDates} />
+      <MiniXray xray={card.xray} />
       <DeadlineLine next={card.nextDeadline} record={record} />
 
       <div className="mt-auto">

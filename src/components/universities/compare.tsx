@@ -1,7 +1,7 @@
 // "How it compares": SAT range, tuition and acceptance rate next to the median and average of every
 // university in our list. Missing values say "Not published", never 0 (spec 1.6 rule 2).
 import type { ReactNode } from "react";
-import { InfoTip, Panel, TILE } from "@/components/ui/surface";
+import { Panel, TILE } from "@/components/ui/surface";
 import { compareText as c } from "@/content/compare";
 import type { BenchmarkRow, Benchmarks, Summary } from "@/logic/benchmarks";
 import { CompareBars, type CompareItem } from "./compare-bars";
@@ -11,13 +11,10 @@ const SAT_MAX = 1600;
 const SAT_TICKS = [800, 1000, 1200, 1400, 1600];
 const pos = (score: number) => ((Math.min(SAT_MAX, Math.max(SAT_MIN, score)) - SAT_MIN) / (SAT_MAX - SAT_MIN)) * 100;
 
-function Block({ title, tip, children }: { title: string; tip: string; children: ReactNode }) {
+function Block({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className={`${TILE} flex flex-col gap-3 bg-page`}>
-      <div className="flex items-center gap-1.5">
-        <h3 className="text-sm font-semibold text-navy">{title}</h3>
-        <InfoTip text={tip} />
-      </div>
+      <h3 className="text-sm font-semibold text-navy">{title}</h3>
       {children}
     </div>
   );
@@ -85,18 +82,15 @@ export function Compare({ benchmarks, figures, studentSat }: { benchmarks: Bench
   if (!count) return null;
   return (
     <Panel id="compare" labelledBy="compare-title" className="scroll-mt-6">
-      <div className="mb-5 flex items-center gap-2">
-        <h2 id="compare-title" className="font-display text-xl font-semibold text-navy">{c.title}</h2>
-        <InfoTip text={c.tip(count)} />
-      </div>
+      <h2 id="compare-title" className="mb-5 font-display text-xl font-semibold text-navy">{c.title}</h2>
       <div className="grid gap-4 lg:grid-cols-3">
-        <Block title={c.sat.title} tip={c.sat.tip}>
+        <Block title={c.sat.title}>
           <SatStrip low={figures.satLow} high={figures.satHigh} median={benchmarks.satMid?.median ?? null} you={studentSat} />
         </Block>
-        <Block title={c.tuition.title} tip={c.tuition.tip}>
+        <Block title={c.tuition.title}>
           <Comparison value={figures.tuitionCents} summary={benchmarks.tuitionCents} kind="usd" />
         </Block>
-        <Block title={c.admit.title} tip={c.admit.tip}>
+        <Block title={c.admit.title}>
           <Comparison value={figures.admitRate} summary={benchmarks.admitRate} kind="percent" />
         </Block>
       </div>

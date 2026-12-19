@@ -1,6 +1,6 @@
 "use client";
 // Loading state for Matches (spec 3.3): react-loading-skeleton in the same shape as the page.
-import { Skeleton, SkeletonTheme } from "@/components/ui/skeleton";
+import { PageHeaderSkeleton, Skeleton, SkeletonTheme } from "@/components/ui/skeleton";
 import { PANEL, TILE } from "@/components/ui/surface";
 import { matchesText as m } from "@/content/matches";
 
@@ -18,7 +18,7 @@ function CardSkeleton() {
           <Skeleton height={12} className="mt-2" />
         </div>
       </div>
-      <Skeleton height={14} width="70%" />
+      <Skeleton height={14} width="30%" />
       <Skeleton count={3} height={14} className="mt-2" />
       <div className="space-y-3">
         <Skeleton height={14} width="35%" />
@@ -41,7 +41,7 @@ export function MatchesSkeleton() {
     <SkeletonTheme>
       <div className="space-y-10" aria-busy="true">
         <span className="sr-only">{m.title}</span>
-        <Skeleton height={36} width={180} />
+        <PageHeaderSkeleton />
         <div className={PANEL}>
           <Skeleton height={22} width={200} />
           <div className="mt-5 grid grid-cols-3 gap-3">

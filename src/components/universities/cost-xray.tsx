@@ -1,6 +1,6 @@
 "use client";
 // Cost X-Ray card (spec F6): three numbers, with a 1 year / whole degree switch. Math from src/logic.
-// Notes about rounding, rates and missing costs stay in the info icon next to the title.
+// The only info icon is on "Confirmed gap", which says why it is "Not confirmed" (spec 1.6 rule 2).
 import { useMemo, useState, type ReactNode } from "react";
 import { InfoTip, Stat, TILE } from "@/components/ui/surface";
 import { Badge } from "@/components/ui/ui";
@@ -16,22 +16,18 @@ interface Props {
   costLines: UniversityCard["costLines"];
   fundingBlocks: UniversityCard["fundingBlocks"];
   years: number;
-  rateNotes: string[];
 }
 
-function Title({ tip, children }: { tip?: string; children?: ReactNode }) {
+function Title({ children }: { children?: ReactNode }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <div className="flex items-center gap-1.5">
-        <h2 className="font-display text-xl font-semibold text-navy">{t.xray.title}</h2>
-        {tip ? <InfoTip text={tip} /> : null}
-      </div>
+      <h2 className="font-display text-xl font-semibold text-navy">{t.xray.title}</h2>
       {children}
     </div>
   );
 }
 
-export function CostXray({ xray, costLines, fundingBlocks, years, rateNotes }: Props) {
+export function CostXray({ xray, costLines, fundingBlocks, years }: Props) {
   const [degree, setDegree] = useState(false);
   const whole = useMemo(() => (costLines.length ? xrayForDegree(costLines, fundingBlocks, years) : null), [costLines, fundingBlocks, years]);
   const x = t.xray;
@@ -54,11 +50,10 @@ export function CostXray({ xray, costLines, fundingBlocks, years, rateNotes }: P
   const fundedRange = degree ? whole.gapIfFunded : funded && "low" in funded ? funded : null;
   const today = shown(gapToday);
   const ifFunded = fundedRange ? shown(fundedRange) : null;
-  const tip = [ut.xray.usdNote, ...rateNotes, xray.costsComplete ? null : ut.fp.atLeastNote, degree ? ut.xray.pricesRise : null].filter(Boolean).join(" ");
 
   return (
     <div className="flex flex-col gap-5">
-      <Title tip={tip}>
+      <Title>
         <div className="inline-flex rounded-full bg-page p-1" role="group" aria-label={ut.xray.viewLabel}>
           {[false, true].map((isDegree) => (
             <button
@@ -77,14 +72,14 @@ export function CostXray({ xray, costLines, fundingBlocks, years, rateNotes }: P
       <dl className="grid gap-3 md:grid-cols-3">
         <Stat
           className={TILE}
-          label={<>{x.gapToday}<InfoTip text={x.gapTodayHelp} /></>}
+          label={x.gapToday}
           value={today.text}
           size={today.sentence ? "text" : "normal"}
           tone={gapToday.high > 0 ? "text-bad" : "text-navy"}
         />
         <Stat
           className={TILE}
-          label={<>{x.gapIfFunded}<InfoTip text={x.gapIfFundedHelp} /><Badge tone="warn">{x.notAwarded}</Badge></>}
+          label={<>{x.gapIfFunded}<Badge tone="warn">{x.notAwarded}</Badge></>}
           value={decided ? (decided.certainty === "policy" ? x.decidesPolicy : x.decidesOffer) : ifFunded ? ifFunded.text : x.notConfirmed}
           size={ifFunded && !ifFunded.sentence && !decided ? "normal" : "text"}
           tone={decided ? "text-warn" : fundedRange ? (fundedRange.high > 0 ? "text-bad" : "text-navy") : "text-muted"}

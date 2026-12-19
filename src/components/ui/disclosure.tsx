@@ -1,5 +1,5 @@
 "use client";
-// A section that opens smoothly, instead of the browser's <details>. The content stays in the page
+// A section that opens with a short fade, instead of the browser's <details>. The content stays in the page
 // (only hidden), so nothing disappears silently and search engines still find it.
 // plain: a quiet "Show all" toggle inside a panel, with no card around it.
 import { Icon, icons } from "@/components/ui/icons";
@@ -29,7 +29,7 @@ export function Disclosure({ summary, children, defaultOpen = false, plain = fal
         <span>{summary}</span>
         <span
           aria-hidden="true"
-          className={`${plain ? "" : "text-muted"} transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${open ? "rotate-180" : ""}`}
+          className={`${plain ? "" : "text-muted"} ${open ? "rotate-180" : ""}`}
         >
           <Icon icon={icons.expand} size={16} />
         </span>
@@ -37,7 +37,7 @@ export function Disclosure({ summary, children, defaultOpen = false, plain = fal
       {/* inert, not only aria-hidden: links inside a closed section must not be reachable with Tab. */}
       <div
         id={id}
-        className={`grid transition-[grid-template-rows,opacity] duration-400 ease-[cubic-bezier(0.16,1,0.3,1)] ${open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}
+        className={`grid transition-opacity duration-200 ease-out ${open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}
         inert={!open}
       >
         <div className="overflow-hidden">{children}</div>

@@ -3,7 +3,7 @@
 // so every number changes at once with no page reload.
 import { useMemo, useState } from "react";
 import { Icon, icons } from "@/components/ui/icons";
-import { InfoTip, Stat, TILE } from "@/components/ui/surface";
+import { Stat, TILE } from "@/components/ui/surface";
 import { Toggle } from "@/components/ui/toggle";
 import { Badge } from "@/components/ui/ui";
 import { t } from "@/content/en";
@@ -108,8 +108,9 @@ export function FutureProof({ costLines, fundingBlocks, years, costsComplete }: 
 
   const first = summary.years[0];
   const fp = ut.fp;
-  // The setting stays next to the result; the what-if note lives in the info icon (spec 2.5).
-  const settingTip = [fp.presetHelp[preset], fp.whatIf, ut.xray.pricesRise, costsComplete ? null : fp.atLeastNote].filter(Boolean).join(" ");
+  // Renewal notes for the later years, said once above the table instead of under every year.
+  const conditional = unique(summary.years.flatMap((y) => y.conditional)).map(nameOf);
+  const notConfirmed = unique(summary.years.flatMap((y) => y.notConfirmed)).map(nameOf);
   const unusable = first?.unusable.filter((u) => u.amount.high > 0) ?? [];
 
   return (
@@ -147,8 +148,6 @@ export function FutureProof({ costLines, fundingBlocks, years, costsComplete }: 
                   <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
                     <Badge tone={STATUS_TONE[block.status]}>{fp.status[block.status]}</Badge>
                     <span className="font-medium text-ink">{amountText(block)}</span>
-                    {isAward ? <span>· {ut.page.renewal[block.renewal]}</span> : null}
-                    {isAward ? <span>· {ut.page.certainty[block.certainty]}</span> : null}
                   </div>
                 </div>
                 <div className="flex flex-wrap items-center gap-4">
@@ -187,11 +186,7 @@ export function FutureProof({ costLines, fundingBlocks, years, costsComplete }: 
 
       {/* Year by year (spec 2.5 part 3): a table on a laptop, cards on a phone. */}
       <div>
-        <p className="mb-3 flex flex-wrap items-center gap-1.5 text-sm">
-          <span className="text-muted">{fp.setting}:</span>
-          <strong className="font-semibold text-navy">{fp.presets[preset]}</strong>
-          <InfoTip text={settingTip} />
-        </p>
+        <YearNotes conditional={conditional} notConfirmed={notConfirmed} />
         <table className="hidden w-full text-left text-sm md:table">
           <thead className="text-xs text-muted">
             <tr className="border-b border-line">
@@ -204,10 +199,7 @@ export function FutureProof({ costLines, fundingBlocks, years, costsComplete }: 
           <tbody className="divide-y divide-line/70">
             {summary.years.map((y) => (
               <tr key={y.year} className="align-top">
-                <td className="py-3 pr-3 font-medium text-navy">
-                  {y.year}
-                  <YearNotes conditional={y.conditional.map(nameOf)} notConfirmed={y.notConfirmed.map(nameOf)} />
-                </td>
+                <td className="py-3 pr-3 font-medium text-navy">{y.year}</td>
                 <td className="py-3 pr-3 text-right text-ink">{atLeast}{moneyRange(y.cost)}</td>
                 <td className="py-3 pr-3 text-right text-ink">{y.decided ? fp.decided : moneyRange(y.moneyIn)}</td>
                 <td className={`py-3 text-right font-semibold ${gapTone(y.decided, y.gap.high)}`}>
@@ -235,7 +227,6 @@ export function FutureProof({ costLines, fundingBlocks, years, costsComplete }: 
               <p className={`font-semibold ${gapTone(y.decided, y.gap.high)}`}>
                 {fp.table.gap}: {y.decided ? fp.decided : partialRange(y.gap, costsComplete, true).text}
               </p>
-              <YearNotes conditional={y.conditional.map(nameOf)} notConfirmed={y.notConfirmed.map(nameOf)} />
             </li>
           ))}
         </ul>
@@ -258,12 +249,15 @@ export function FutureProof({ costLines, fundingBlocks, years, costsComplete }: 
   );
 }
 
+const unique = (ids: string[]) => [...new Set(ids)];
+
+/** One line per award whose renewal after year 1 is conditional or not confirmed (spec 1.6 rule 2). */
 function YearNotes({ conditional, notConfirmed }: { conditional: string[]; notConfirmed: string[] }) {
   if (!conditional.length && !notConfirmed.length) return null;
   return (
-    <span className="mt-1 flex flex-col gap-0.5 text-xs font-normal text-muted">
+    <p className="mb-3 flex flex-col gap-0.5 text-sm text-muted">
       {conditional.map((name) => <span key={`c-${name}`}>{ut.fp.conditional}: {name}</span>)}
       {notConfirmed.map((name) => <span key={`n-${name}`}>{ut.fp.renewalNotConfirmed}: {name}</span>)}
-    </span>
+    </p>
   );
 }

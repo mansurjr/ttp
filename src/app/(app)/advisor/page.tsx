@@ -5,7 +5,6 @@ import { ADVISOR } from "@/ai/config";
 import { AdvisorChat } from "@/components/advisor/chat";
 import { StartDemoPrompt } from "@/components/ui/start-demo-prompt";
 import { PageHeader } from "@/components/ui/surface";
-import { Badge } from "@/components/ui/ui";
 import { advisorText as a } from "@/content/advisor";
 import { getStudent } from "@/services/student";
 
@@ -17,9 +16,7 @@ export default async function AdvisorPage() {
 
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">
-      <PageHeader title={a.title} tip={a.tip}>
-        {student.isDemo ? <Badge tone="info">{a.demoBadge}</Badge> : null}
-      </PageHeader>
+      <PageHeader title={a.title} art="chat" />
       <AdvisorChat
         limits={{ questionMaxChars: ADVISOR.questionMaxChars, historyTurns: ADVISOR.historyTurns, historyTurnMaxChars: ADVISOR.historyTurnMaxChars }}
       />

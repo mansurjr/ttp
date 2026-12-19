@@ -16,7 +16,7 @@ export default async function ResetPasswordPage() {
 
   if (visitor.kind === "reset") {
     return (
-      <SmallCard titleId="reset-title" title={a.reset.title} intro={a.reset.intro}>
+      <SmallCard titleId="reset-title" title={a.reset.title} art="key">
         <ResetPasswordForm />
       </SmallCard>
     );
@@ -24,14 +24,14 @@ export default async function ResetPasswordPage() {
 
   if (visitor.kind === "signedIn") {
     return (
-      <SmallCard titleId="reset-title" title={a.reset.signedInTitle} intro={a.reset.signedIn}>
+      <SmallCard titleId="reset-title" title={a.reset.signedInTitle} intro={a.reset.signedIn} art="key">
         <Link href="/account" className={ACCOUNT_BUTTON.primaryWide}>{a.reset.toAccount}</Link>
       </SmallCard>
     );
   }
 
   return (
-    <SmallCard titleId="reset-title" title={a.reset.expiredTitle}>
+    <SmallCard titleId="reset-title" title={a.reset.expiredTitle} art="key">
       <FormMessage tone="info">{a.reset.expired}</FormMessage>
       <Link href="/forgot-password" className={ACCOUNT_BUTTON.primaryWide}>{a.reset.newLink}</Link>
     </SmallCard>

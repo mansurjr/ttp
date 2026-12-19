@@ -1,5 +1,4 @@
 // Where You Stand (spec F5): three small bars from published numbers only. No percentages.
-import { InfoTip } from "@/components/ui/surface";
 import { matchesText as m } from "@/content/matches";
 import type { Stand } from "./derive";
 
@@ -42,10 +41,7 @@ export function WhereYouStand({ stand }: { stand: Stand }) {
   const [fuFill, fuTone] = FUNDING[stand.funding];
   return (
     <div>
-      <div className="flex items-center gap-1.5">
-        <h4 className="text-sm font-semibold text-navy">{m.stand.title}</h4>
-        <InfoTip text={m.stand.help} />
-      </div>
+      <h4 className="text-sm font-semibold text-navy">{m.stand.title}</h4>
       <dl className="mt-3 space-y-2.5">
         <Bar label={m.stand.sat} value={m.stand.satLabels[stand.sat]} filled={satFill} tone={satTone} />
         <Bar label={m.stand.english} value={m.stand.englishLabels[stand.english]} filled={enFill} tone={enTone} />

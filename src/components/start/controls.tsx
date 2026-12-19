@@ -16,17 +16,15 @@ export function FieldError({ id, error }: { id: string; error?: string }) {
 export interface Choice {
   value: string;
   label: string;
-  help?: string;
 }
 
-/** One answer out of a few. "cards" shows a help line under each label. */
-export function ChoiceGroup({ label, value, options, onChange, error, cards = false, hideLabel = false }: {
+/** One answer out of a few, as pills. */
+export function ChoiceGroup({ label, value, options, onChange, error, hideLabel = false }: {
   label: string;
   value: string;
   options: Choice[];
   onChange: (value: string) => void;
   error?: string;
-  cards?: boolean;
   hideLabel?: boolean;
 }) {
   const id = useId();
@@ -38,7 +36,7 @@ export function ChoiceGroup({ label, value, options, onChange, error, cards = fa
         onValueChange={onChange}
         aria-labelledby={`${id}-label`}
         aria-describedby={error ? `${id}-error` : undefined}
-        className={cards ? "grid gap-2 sm:grid-cols-3" : "flex flex-wrap gap-2"}
+        className="flex flex-wrap gap-2"
       >
         {options.map((option) => {
           const on = option.value === value;
@@ -46,17 +44,10 @@ export function ChoiceGroup({ label, value, options, onChange, error, cards = fa
             <RadioGroup.Item
               key={option.value}
               value={option.value}
-              className={
-                cards
-                  ? `flex flex-col items-start gap-0.5 rounded-xl border py-3 pr-4 pl-4 text-left outline-none ${on ? CHOICE_ON : CHOICE_OFF}`
-                  : `${CHOICE} py-2 pr-4 pl-4 ${on ? CHOICE_ON : CHOICE_OFF}`
-              }
+              className={`${CHOICE} py-2 pr-4 pl-4 ${on ? CHOICE_ON : CHOICE_OFF}`}
             >
-              <span className="flex items-center gap-1.5 text-sm font-medium">
-                {on ? <Icon icon={icons.done} size={15} /> : null}
-                {option.label}
-              </span>
-              {cards && option.help ? <span className={`text-xs font-normal ${on ? "text-blue/80" : "text-muted"}`}>{option.help}</span> : null}
+              {on ? <Icon icon={icons.done} size={15} /> : null}
+              {option.label}
             </RadioGroup.Item>
           );
         })}

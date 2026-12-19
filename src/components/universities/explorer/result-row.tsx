@@ -1,15 +1,13 @@
 // One university in the Explorer list (spec F21): name, place and four facts; the chevron opens the
-// details with the source of every tuition and deadline (spec F4). Server Component.
+// details. The sources stay in the data; the list does not show them (declutter pass). Server Component.
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { ExpandableCard } from "@/components/ui/expandable";
 import { UniversityLogo } from "@/components/universities/logo";
 import { Icon, icons } from "@/components/ui/icons";
-import { SourceLabel } from "@/components/ui/ui";
 import { ut } from "@/content/universities";
 import { date, moneyRange } from "@/lib/format";
 import { isBindingRound, type ExplorerItem } from "@/logic/explorer";
-import type { SourceLite } from "@/services/explorer";
 import { label, originalRange } from "../format";
 import { admitStat, deadlineStat, satStat, tuitionStat, type Stat } from "./format";
 
@@ -50,63 +48,46 @@ function websiteLink(website: string | null) {
   }
 }
 
-function TuitionDetail({ item, source, rates, rateDates }: {
-  item: ExplorerItem;
-  /** The source of the tuition, or of the waiver when tuition is waived. */
-  source: SourceLite | null;
-  rates: Record<string, number>;
-  rateDates: Record<string, string>;
-}) {
-  if (item.tuitionWaived) {
-    return (
-      <>
-        <span>{d.waived}</span>
-        <SourceLabel source={source} prominent />
-      </>
-    );
-  }
+function TuitionDetail({ item, rates, rateDates }: { item: ExplorerItem; rates: Record<string, number>; rateDates: Record<string, string> }) {
+  if (item.tuitionWaived) return <span>{d.waived}</span>;
   if (!item.tuition) return <NotConfirmed text={d.noTuition} />;
   const { original, usdCents } = item.tuition;
-  // Another currency: the published amount first, then the converted estimate (spec F6).
+  // Another currency: the published amount first, then the converted estimate (spec F6). The rate is on hover.
   const converted = original.currency !== "USD" && usdCents ? tuitionStat(item, rates, rateDates) : null;
   const dollars = usdCents ? moneyRange(usdCents) : null;
   return (
     <>
       <span className="font-medium">{originalRange(original.amountMin, original.amountMax, original.currency)}</span>
-      {original.year ? <span className="text-xs text-muted">{d.tuitionYear(original.year)}</span> : null}
       {original.currency !== "USD" ? (
-        <span className="text-xs text-muted" title={converted?.title}>{dollars ? d.tuitionInUsd(dollars) : d.noRate}</span>
+        <span className="text-muted" title={converted?.title}>{dollars ? d.tuitionInUsd(dollars) : d.usdNotConfirmed}</span>
       ) : null}
-      <SourceLabel source={source} prominent />
     </>
   );
 }
 
-function DeadlineDetail({ item, source }: { item: ExplorerItem; source: SourceLite | null }) {
+function DeadlineDetail({ item }: { item: ExplorerItem }) {
   const next = item.nextDeadline;
   if (!next) return <NotConfirmed text={d.noDeadline} />;
   return (
     <>
       <span className="font-medium">{date(next.date)}</span>
-      <span className="text-xs text-muted">{label(ut.rounds, next.round)}. {ut.page.checkTime}</span>
+      <span className="text-muted">{label(ut.rounds, next.round)}</span>
       {/* Shown only when no other round is open (logic/explorer.ts), with the warning of spec 6.4 rule 6. */}
       {isBindingRound(next.round) ? <span className="text-xs text-warn">{d.bindingRound}</span> : null}
-      <SourceLabel source={source} prominent />
     </>
   );
 }
 
-export function ResultRow({ item, sources, rates, rateDates }: {
+export function ResultRow({ item, rates, rateDates }: {
   item: ExplorerItem;
-  sources: Record<string, SourceLite>;
   rates: Record<string, number>;
+  /** The date of each saved rate, for the hover text of a converted amount (spec 4.5). */
   rateDates: Record<string, string>;
 }) {
   const isChecked = item.tier === "checked";
   // "Hong Kong, Hong Kong" says the same thing twice.
   const place = item.city && item.city !== item.country ? `${item.city}, ${item.country}` : item.country;
   const website = websiteLink(item.website);
-  const source = (id: string | null | undefined) => (id ? sources[id] ?? null : null);
 
   const header = (
     <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:gap-6">
@@ -149,32 +130,22 @@ export function ResultRow({ item, sources, rates, rateDates }: {
                 </a>
               ) : <NotConfirmed />}
             </Detail>
-            <Detail term={d.tuition}><TuitionDetail
-              item={item}
-              source={source(item.tuitionWaived ? item.tuitionWaived.sourceId : item.tuition?.original.sourceId)}
-              rates={rates}
-              rateDates={rateDates}
-            /></Detail>
-            <Detail term={d.deadline}><DeadlineDetail item={item} source={source(item.nextDeadline?.sourceId)} /></Detail>
-            <Detail term={d.satPolicy}>
-              <span>{label(ut.sat, item.satPolicy)}</span>
-              {item.sat ? <span className="text-xs text-muted">{d.satRange(item.sat.low, item.sat.high)}</span> : null}
-              {item.satMinimum != null ? <span className="text-xs text-muted">{d.satMinimum(item.satMinimum)}</span> : null}
-            </Detail>
+            <Detail term={d.tuition}><TuitionDetail item={item} rates={rates} rateDates={rateDates} /></Detail>
+            <Detail term={d.deadline}><DeadlineDetail item={item} /></Detail>
+            <Detail term={d.satPolicy}><span>{label(ut.sat, item.satPolicy)}</span></Detail>
             {isChecked ? (
               <Detail term={d.funding}>
                 {item.funding ? (
                   <>
                     <span>{d.fundingKind[item.funding.kind]}</span>
-                    <span className="text-xs text-muted">{item.funding.coversLiving ? d.coversLiving : d.livingNotConfirmed}</span>
+                    <span className="text-muted">{item.funding.coversLiving ? d.coversLiving : d.livingNotConfirmed}</span>
                   </>
                 ) : <NotConfirmed text={d.noFunding} />}
               </Detail>
             ) : null}
           </dl>
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-xs text-muted">{d.admitNote}</p>
-            <Link href={`/universities/${item.slug}`} className="inline-flex shrink-0 items-center justify-center gap-1.5 bg-navy px-5 py-2.5 text-sm text-white">
+          <div className="flex justify-end">
+            <Link href={`/universities/${item.slug}`} className="inline-flex w-full shrink-0 items-center justify-center gap-1.5 bg-navy px-5 py-2.5 text-sm text-white sm:w-auto">
               {d.open}<Icon icon={icons.next} size={15} />
             </Link>
           </div>

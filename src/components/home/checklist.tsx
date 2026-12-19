@@ -1,5 +1,6 @@
 // "Getting started" (spec F22). Code ticks each item from real data, no AI.
 import Link from "next/link";
+import { Art } from "@/components/ui/art";
 import { Icon, icons } from "@/components/ui/icons";
 import { homeText } from "@/content/home";
 import type { ChecklistItem } from "./derive";
@@ -12,7 +13,10 @@ export function Checklist({ items, className = "" }: { items: ChecklistItem[]; c
   return (
     <section aria-labelledby="home-checklist" className={`rounded-3xl border border-line bg-card p-6 shadow-sm ${className}`}>
       <div className="flex items-center justify-between gap-3">
-        <h2 id="home-checklist" className="font-display text-lg font-semibold text-navy">{text.title}</h2>
+        <div className="flex min-w-0 items-center gap-3">
+          <Art name="clipboard" size="sm" eager className="-my-2" />
+          <h2 id="home-checklist" className="font-display text-lg font-semibold text-navy">{text.title}</h2>
+        </div>
         {/* A plain span cannot carry an aria-label, so screen readers get the long form as text. */}
         <span className="text-sm font-semibold text-blue">
           <span aria-hidden="true">{text.counter(done, items.length)}</span>
