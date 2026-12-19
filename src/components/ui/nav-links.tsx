@@ -15,7 +15,7 @@ export interface NavItem {
 export function NavLinks({ items, label }: { items: NavItem[]; label: string }) {
   const pathname = usePathname();
   return (
-    <nav aria-label={label} className="scroll-row -mx-4 flex w-[calc(100%+2rem)] gap-1 px-4 text-sm xl:mx-0 xl:w-auto xl:px-0">
+    <nav aria-label={label} className="scroll-row -mx-4 flex w-[calc(100%+2rem)] gap-1 px-4 text-sm sm:mx-0 sm:w-auto sm:px-0">
       {items.map((item) => {
         const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
         return (

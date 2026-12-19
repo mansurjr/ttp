@@ -21,9 +21,6 @@ const NAV: NavItem[] = [
   { href: "/matches", label: t.nav.matches, icon: icons.matches },
   { href: "/next-move", label: t.nav.nextMove, icon: icons.nextMove },
   { href: "/universities", label: t.nav.universities, icon: icons.universities },
-  { href: "/advisor", label: t.nav.advisor, icon: icons.advisor },
-  { href: "/profile", label: t.nav.profile, icon: icons.profile },
-  { href: "/insights", label: t.nav.insights, icon: icons.insights },
 ];
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
