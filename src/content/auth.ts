@@ -46,6 +46,8 @@ export const authText = {
     label: "Sign in or create an account",
     signIn: "Sign in",
     signUp: "Sign up",
+    back: "Back",
+    backLabel: "Back to home",
   },
   signIn: {
     title: "Welcome back",
