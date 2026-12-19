@@ -15,11 +15,10 @@ services:
     image: toptierprep-web:latest
     restart: unless-stopped
     env_file: /opt/toptierprep/app.env
-    # Open on the server's address while the demo runs on http://<server>:3100 (no domain yet). Once ttprep.si goes
-    # through nginx, change this to "127.0.0.1:3100:3000": open to the internet, a visitor could skip nginx and make
-    # up the X-Forwarded-For address the try limits count by (the per-email limit still holds).
+    # Only nginx reaches the app (https://ttprep.si). Open to the internet, a visitor could skip nginx and make up
+    # the X-Forwarded-For address the try limits count by (the per-email limit still holds).
     ports:
-      - "0.0.0.0:3100:3000"
+      - "127.0.0.1:3100:3000"
 
   # Optional: the daily reminder run (POST /api/cron/reminders, deploy/README.md "Email"). It only sleeps until
   # CRON_SECRET is set in app.env (then: up -d again). 03:00 UTC = 08:00 in Tashkent (UTC+5, no daylight saving).
