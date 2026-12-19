@@ -39,7 +39,7 @@ export const ROADMAP_DAYS_BEFORE_DEADLINE = { recommendationLetters: 45, essayFi
 export const AI_LIMITS = {
   toolCallsPerQuestion: 6,
   questionsPerDay: 20,
-  timeoutMs: 25_000,
+  timeoutMs: 45_000,
   essayChecksPerDay: 10,
   activityChecksPerDay: 40,
   applicationChecksPerDay: 5,

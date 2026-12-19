@@ -1,6 +1,7 @@
 // The AI advisor (spec F9, 6.2): chat UI adapted from dsat_front with server-side verified tools.
 // Every question goes to POST /api/advisor; this page only passes the student's first name and input limits.
 import type { Metadata } from "next";
+import "./advisor-motion.css";
 import { ADVISOR } from "@/ai/config";
 import { AdvisorChat } from "@/components/advisor/chat";
 import { StartPlanPrompt } from "@/components/ui/start-plan-prompt";

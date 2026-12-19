@@ -155,8 +155,10 @@ function chainFor(client: AiClient, job: string, configured: readonly string[], 
         const model = models[at];
         const last = at === models.length - 1;
         const left = Math.max(1000, time.endsAt - Date.now());
-        // The configured model and a job that sets its own reasoning effort (the report) keep their setting.
-        const effort = model !== configured[0] && body.reasoning_effort == null ? { reasoning_effort: FALLBACK.reasoningEffort } : {};
+        // Free models think at length by default (even when configured directly), so ask for low effort to stay fast.
+        // Paid configured models and jobs that set their own effort keep their setting.
+        const isFree = model.endsWith(":free") || model === "openrouter/free";
+        const effort = (model !== configured[0] || isFree) && body.reasoning_effort == null ? { reasoning_effort: FALLBACK.reasoningEffort } : {};
         try {
           const response = await client.create(
             { ...body, ...effort, model },

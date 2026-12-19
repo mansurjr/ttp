@@ -407,7 +407,7 @@ describe("model fallback (spec 6.6)", () => {
     const create = client.create;
     client.create = (body, options) => {
       // The second call (the rate-limited one) takes long enough to pass the time for tools.
-      if (bodies.length === 1) now += 13_000;
+      if (bodies.length === 1) now += 19_000;
       return create(body, options);
     };
     expect(await runAdvisor(ask(), client)).toMatchObject({ ok: true, model: "free/a" });

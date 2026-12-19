@@ -233,7 +233,7 @@ export function AdvisorChat({ firstName, limits }: { firstName: string | null; l
     const abort = new AbortController();
     controller.current = abort;
     activeId.current = id;
-    const timeout = setTimeout(() => abort.abort("timeout"), 35_000);
+    const timeout = setTimeout(() => abort.abort("timeout"), 55_000);
     let finished = false;
     try {
       const response = await fetch("/api/advisor", {

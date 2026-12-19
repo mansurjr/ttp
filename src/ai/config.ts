@@ -10,7 +10,7 @@ export const ADVISOR = {
   historyTurnMaxChars: 2000,
   maxCompletionTokens: 1800,
   /** After this long, the model must answer with what it has, inside the 25-second limit (AI_LIMITS.timeoutMs). */
-  finalAnswerAfterMs: 12_000,
+  finalAnswerAfterMs: 18_000,
   /**
    * A plain-text answer is sent back once for the JSON format only when at least this much time is left (about one
    * free-model answer). With less, the checked text is shown, so the student does not wait for a retry that cannot end.
@@ -36,7 +36,7 @@ export const FALLBACK = {
    * One model call may take at most this long while another model is left to try, so one slow model cannot use
    * the whole 25 seconds (AI_LIMITS.timeoutMs). The last model in the chain gets the time that is left.
    */
-  attemptTimeoutMs: 10_000,
+  attemptTimeoutMs: 16_000,
   /**
    * Free fallback models think at length by default (measured: about 20 seconds for one answer), so they are asked
    * for low effort to answer inside the 25 seconds. The configured model keeps its own setting.

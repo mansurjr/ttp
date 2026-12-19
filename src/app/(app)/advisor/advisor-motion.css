@@ -1,0 +1,101 @@
+/* Animated AI Advisor status styles ported from dsat_front TutorThinking.
+   Scoped to /advisor so the rest of the app keeps its calm motion rules. */
+
+@keyframes tutor-logo-stem {
+  0%,
+  10% {
+    clip-path: inset(100% 0 0 0);
+  }
+  45%,
+  100% {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes tutor-logo-bar {
+  0%,
+  35% {
+    clip-path: inset(0 100% 0 0);
+  }
+  78%,
+  100% {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+.tutor-logo-stem {
+  animation: tutor-logo-stem 1.2s cubic-bezier(0.65, 0, 0.35, 1) infinite alternate;
+}
+
+.tutor-logo-bar {
+  animation: tutor-logo-bar 1.2s cubic-bezier(0.65, 0, 0.35, 1) infinite alternate;
+}
+
+@keyframes shimmer-text {
+  0% {
+    background-position: 100% 50%;
+  }
+  80%,
+  100% {
+    background-position: -100% 50%;
+  }
+}
+
+.tutor-thinking-label {
+  --tutor-thinking-glint: #ffffff;
+  color: var(--muted);
+}
+
+:root[data-theme="dark"] .tutor-thinking-label {
+  --tutor-thinking-glint: var(--ink);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .tutor-thinking-label {
+    --tutor-thinking-glint: var(--ink);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tutor-thinking-label {
+    background-image: linear-gradient(
+      90deg,
+      var(--muted) 40%,
+      var(--tutor-thinking-glint) 50%,
+      var(--muted) 60%
+    );
+    background-size: 200% 100%;
+    background-position: 100% 50%;
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+    animation: shimmer-text 2s ease-in-out infinite;
+  }
+}
+
+@keyframes tutor-step-enter {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.tutor-step-enter {
+  animation: tutor-step-enter 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tutor-logo-stem,
+  .tutor-logo-bar,
+  .tutor-thinking-label,
+  .tutor-step-enter {
+    animation: none !important;
+  }
+  .tutor-thinking-label {
+    background-image: none;
+    color: var(--muted);
+  }
+}
