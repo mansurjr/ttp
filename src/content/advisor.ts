@@ -2,10 +2,15 @@
 export const advisorText = {
   metaTitle: "AI advisor | TopTierPrep AI",
   title: "AI advisor",
+  newChat: "New chat",
+  greeting: (name: string) => `Hi, ${name}. I'm your AI Advisor`,
+  greetingAnon: "Hi. I'm your AI Advisor",
   emptyTitle: "What do you want to know?",
+  emptySub: "Ask about your matches, real costs, scholarships, or next deadlines.",
+  privacy: "Don't share passwords or private documents.",
   suggestions: [
     "Which universities can I really afford?",
-    "Why is this one Ambitious?",
+    "Why is a university on my list Ambitious?",
     "What should I improve first?",
     "Create my application roadmap.",
   ],
@@ -14,10 +19,12 @@ export const advisorText = {
   advisor: "Advisor",
   input: {
     label: "Your question",
-    placeholder: "Ask about your universities, costs or next steps",
-    send: "Send",
+    placeholder: "Ask me anything about your plan",
+    send: "Send message",
+    stop: "Stop answering",
+    stopped: "Stopped",
     sending: "The advisor is working",
-    counter: (used: number, max: number) => `${used} of ${max} characters`,
+    counter: (used: number) => `${used} left`,
   },
   steps: {
     title: "What the advisor is doing",
@@ -41,6 +48,12 @@ export const advisorText = {
     messageRemoved: "The advisor's text did not pass our checks. Here are the facts from our data.",
     savedExample: "Saved example",
     savedExampleTip: "The advisor is busy. This answer to \"Which universities can I really afford?\" was saved earlier for a sample profile. It is not a live answer. The cards use today's data.",
+    offTopic: "I only help with university admissions, like your matches, real costs, scholarships, tests, and deadlines. Ask me anything about your plan.",
+    offTopicFollowUps: [
+      "Which universities can I really afford?",
+      "What should I improve first?",
+      "Create my application roadmap.",
+    ],
   },
   card: {
     matchScore: "Match score",
@@ -71,6 +84,8 @@ export const advisorText = {
     invalid: (max: number) => `Write a question with 1 to ${max} characters.`,
     noStudent: "Build your plan first.",
     retry: "Try again",
+    dismiss: "Dismiss",
+    busyTitle: "Could not answer right now",
   },
   // Suggested tasks prepared by code (spec F10). The AI may only rewrite the description.
   proposals: {
@@ -80,7 +95,7 @@ export const advisorText = {
     },
     draft: {
       title: (u: string) => `Write the first draft of your ${u} essays`,
-      description: "Write it yourself, in your own words. Then use the Essay Studio for feedback.",
+      description: "Write it yourself, in your own words. Ask a teacher or counselor for feedback.",
     },
     feedback: {
       title: (u: string) => `Get feedback on your ${u} essays`,

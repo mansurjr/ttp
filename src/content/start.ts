@@ -2,12 +2,14 @@
 export const startText = {
   metaTitle: "Build my plan | TopTierPrep AI",
   title: "Build my plan",
+  progress: (step: number, total: number) => `Step ${step} of ${total}`,
+  stepsLabel: "Plan steps",
   steps: {
-    country: { title: "Where are you from?" },
-    studies: { title: "Your studies" },
-    tests: { title: "Your test scores" },
-    budget: { title: "Your family budget" },
-    countries: { title: "Where do you want to study?" },
+    country: { shortTitle: "From", title: "Where are you from?" },
+    studies: { shortTitle: "Studies", title: "Your studies" },
+    tests: { shortTitle: "Tests", title: "Your test scores" },
+    budget: { shortTitle: "Budget", title: "Your family budget" },
+    countries: { shortTitle: "Countries", title: "Where do you want to study?" },
   },
   // Country names live in src/content/countries.ts, one list for every page.
   fields: {
@@ -41,6 +43,8 @@ export const startText = {
   gpaScales: { "4": "Out of 4", "5": "Out of 5", "10": "Out of 10", "100": "Out of 100", other: "Other scale" } as Record<string, string>,
   scorePlaceholder: { sat: "1400", ielts: "6.5", toefl: "4.5" } as Record<string, string>,
   fundingNeeds: { none: "No funding", partial: "Some funding", nearly_full: "Nearly full funding" } as Record<string, string>,
+  back: "Back",
+  next: "Continue",
   submit: "Build my plan",
   save: "Save my answers",
   pending: "Building your plan...",

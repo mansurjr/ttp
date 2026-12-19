@@ -14,6 +14,11 @@ export const t = {
     insights: "Insights",
     label: "Main menu",
   },
+  theme: {
+    label: "Toggle light or night theme",
+    toNight: "Switch to night mode",
+    toLight: "Switch to light mode",
+  },
   marketing: {
     menu: "Site menu",
     universities: "Universities",

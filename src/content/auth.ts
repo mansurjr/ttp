@@ -8,21 +8,57 @@ export const authText = {
   brand: {
     eyebrow: "TopTierPrep AI",
     headline: "Your plan, safe on every device.",
+    accent: "var(--amber)",
+    signin: {
+      lead: "Your matches and",
+      highlight: "real costs",
+      tail: "are waiting.",
+      sub: "Sign in to open your saved shortlist, Cost X-Ray, and next deadlines.",
+      cardLabel: "Cost X-Ray",
+      cardBadge: "Official data",
+      cardSchool: "HKUST · Year 1 gap",
+      cardValue: "$41,200 – $45,000",
+      cardNote: "Left to pay after $3,000 family budget",
+      rows: [
+        { label: "Tuition & fees", status: "Included", tone: "blue" },
+        { label: "Housing & food", status: "Included", tone: "blue" },
+        { label: "Scholarships", status: "Check fit", tone: "amber" },
+      ] as const,
+      chips: ["Saved matches", "Real cost lines", "AI advisor answers"],
+    },
+    signup: {
+      lead: "Know where you fit",
+      highlight: "and afford",
+      tail: "before you apply.",
+      sub: "Official university data for tuition, living costs, and scholarships — never a guess.",
+      cardLabel: "Checked universities",
+      cardBadge: "2,417 total",
+      schools: [
+        { code: "MIT", name: "MIT", place: "Cambridge, US", tag: "Aid by policy", tone: "ok" },
+        { code: "NY", name: "NYU Abu Dhabi", place: "Abu Dhabi, UAE", tag: "Official data", tone: "blue" },
+        { code: "MB", name: "MBZUAI", place: "Abu Dhabi, UAE", tag: "Scholarships", tone: "amber" },
+      ] as const,
+      footnote: "Plain reasons on every match. Never a chance %.",
+      chips: ["Tuition + living costs", "Official sources", "No admission promises"],
+    },
   },
   tabs: {
     label: "Sign in or create an account",
     signIn: "Sign in",
-    signUp: "Create account",
+    signUp: "Sign up",
   },
   signIn: {
     title: "Welcome back",
+    subtitle: "Sign in to your account",
     submit: "Sign in",
     pending: "Signing in...",
-    switchPrompt: "New here?",
+    forgotPassword: "Forgot password?",
+    switchPrompt: "New to TopTierPrep AI?",
     switchLink: "Create an account",
   },
   signUp: {
     title: "Create your account",
+    subtitle: "Start your admissions plan",
     keepPlan: "The plan you started on this device moves into your new account.",
     submit: "Create account",
     pending: "Creating account...",
@@ -41,7 +77,7 @@ export const authText = {
   google: {
     button: "Continue with Google",
     pending: "Opening Google...",
-    or: "or",
+    or: "or continue with email",
     // A Google sign-in goes to the account for that Gmail (an existing one or a new one), never to this device's
     // guest ("Build my plan") user, because manual identity linking is off on the sign-in server.
     newAccountNote: "With Google, the plan on this device does not move to your account. To keep it, use your email and a password.",

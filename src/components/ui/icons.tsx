@@ -7,7 +7,7 @@ import {
   Globe02Icon, HelpCircleIcon, Home01Icon, HourglassIcon, InformationCircleIcon, Location01Icon, Mortarboard02Icon, PencilEdit02Icon,
   Route01Icon, Search01Icon, Target02Icon, Tick02Icon, UniversityIcon,
   // AI advisor and profile report
-  AiChat02Icon, ArrowUp02Icon, RefreshIcon, SparklesIcon, TaskAdd01Icon, UserCircleIcon,
+  AiChat02Icon, ArrowUp02Icon, Moon02Icon, RefreshIcon, SparklesIcon, Sun01Icon, TaskAdd01Icon, UserCircleIcon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
 
@@ -45,6 +45,8 @@ export const icons = {
   addTask: TaskAdd01Icon,
   profile: UserCircleIcon,
   edit: PencilEdit02Icon,
+  sun: Sun01Icon,
+  moon: Moon02Icon,
 } satisfies Record<string, IconSvgElement>;
 
 export function Icon({ icon, size = 16, className = "" }: { icon: IconSvgElement; size?: number; className?: string }) {

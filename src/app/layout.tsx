@@ -11,9 +11,15 @@ export const metadata: Metadata = {
   description: "Discover universities, find scholarships, and see what your family would really pay. Every fact has an official source.",
 };
 
+// Runs before first paint so Night mode never flashes white on reload.
+const THEME_INIT = `try{var t=localStorage.getItem("ttp-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}`;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${figtree.variable} ${bricolage.variable} h-full antialiased`}>
+    <html lang="en" suppressHydrationWarning className={`${figtree.variable} ${bricolage.variable} h-full antialiased`}>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT }} />
+      </head>
       <body className="flex min-h-full flex-col">{children}</body>
     </html>
   );

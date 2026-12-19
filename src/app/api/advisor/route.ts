@@ -4,6 +4,7 @@
 // The chat turns come from the browser, so the service sends them to the model as data, never as its own turns.
 import { z } from "zod";
 import { aiConfigured, runAdvisor } from "@/ai/service";
+import { isClearlyOffTopic } from "@/ai/topic";
 import type { AdvisorEvent } from "@/components/advisor/types";
 import { ADVISOR } from "@/ai/config";
 import { AI_LIMITS } from "@/config/settings";
@@ -41,6 +42,25 @@ export async function POST(request: Request): Promise<Response> {
   }
   if (!loaded) return single({ type: "error", message: e.noStudent, example: null }, 401);
   const { student, ctx } = loaded;
+
+  // Refuse clearly off-topic prompts immediately: no tokens spent and no daily question used.
+  if (isClearlyOffTopic(parsed.data.question)) {
+    return single(
+      {
+        type: "answer",
+        answer: {
+          message: advisorText.answer.offTopic,
+          warnings: [],
+          followUps: [...advisorText.answer.offTopicFollowUps],
+          tasks: [],
+          cards: [],
+          savedExample: false,
+        },
+      },
+      200,
+    );
+  }
+
   // Spec 6.7: only the demo student gets the hand-written example, and it is always labelled.
   const example = student.isDemo ? savedExampleView(ctx) : null;
 

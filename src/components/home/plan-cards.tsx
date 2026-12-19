@@ -15,7 +15,7 @@ const text = homeText.plan;
 // Only TopTierPrep colors (globals.css). The light card uses navy text, the dark ones white.
 const THEMES = {
   blue: { card: "bg-linear-to-br from-blue to-blue/75 text-white", line: "text-white/85" },
-  navy: { card: "bg-linear-to-br from-navy to-blue text-white", line: "text-white/80" },
+  navy: { card: "bg-linear-to-br from-navy-solid to-blue text-white", line: "text-white/80" },
   light: { card: "bg-linear-to-br from-info-soft to-card text-navy ring-1 ring-inset ring-blue/10", line: "text-navy/75" },
 } as const;
 
@@ -68,7 +68,9 @@ function PlanCard({ theme, title, value, line, href, button, className = "" }: {
       </div>
       <Link
         href={href}
-        className="relative mt-auto inline-flex items-center gap-1.5 self-start rounded-full bg-card px-4 py-2 text-sm font-medium text-navy shadow-sm hover:bg-info-soft"
+        className={`relative mt-auto inline-flex items-center gap-1.5 self-start rounded-full px-4 py-2 text-sm font-medium shadow-sm ${
+          theme === "light" ? "bg-surface text-navy hover:bg-info-soft" : "bg-white text-navy-solid hover:bg-white/90"
+        }`}
       >
         {button} <Icon icon={icons.next} size={14} />
       </Link>

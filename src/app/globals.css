@@ -1,25 +1,127 @@
 @import "tailwindcss";
 
-/* Official TopTierPrep colors (TopTierPrep front-end, spec 3.2). Color is used for meaning only, always with text. */
+/* Official TopTierPrep colors (TopTierPrep front-end, spec 3.2). Supports Light and Night themes.
+   Color is used for meaning only, always with text. */
 :root {
+  color-scheme: light;
   --navy: #0b1f3a;
+  --navy-solid: #0b1f3a;   /* stays deep navy in Night mode for buttons, tooltips, overlays and dark cards */
   --blue: #0f65df;
+  --blue-ink: #0f65df;     /* lighter in Night mode for readable text on dark surfaces */
   --page: #f7f9fc;
+  --surface: #f1f5f9;
   --card: #ffffff;
   --ink: #0f172a;
   --muted: #64748b;
   --line: #e2e8f0;
+  --line-strong: #d9e2ee;
   --ok: #15803d;       /* verified, met, confirmed money */
   --ok-soft: #dcfce7;
   --warn: #b45309;     /* needs attention, potential money */
   --warn-soft: #fef3c7;
   --bad: #b91c1c;      /* blocked, money gap */
   --bad-soft: #fee2e2;
-  --info: #1d4ed8;     /* information, assumed money */
+  --info: #0f65df;     /* information, assumed money — matches official brand blue */
   --info-soft: #dbeafe;
   --off: #64748b;      /* unavailable */
   --off-soft: #f1f5f9;
   --skeleton: #eef2f7;         /* loading placeholders; the shine uses --page */
+  --amber: #f5a524;
+  --landing-bg: #ffffff;
+  --landing-frame: #f1f5f9;
+  --landing-blob: #dbeafe;
+  --landing-ring: rgb(15 23 42 / 0.08);
+  --landing-cta: #0b1f3a;
+  --landing-cta-line: transparent;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --navy: #eaf0f9;
+    --navy-solid: #0b1f3a;
+    --blue: #0f65df;
+    --blue-ink: #7db0ff;
+    --page: #0b1424;
+    --surface: #15223a;
+    --card: #111c31;
+    --ink: #eaf0f9;
+    --muted: #9aa9bf;
+    --line: #1d2b44;
+    --line-strong: #2a3a57;
+    --ok: #4ade80;
+    --ok-soft: rgb(34 197 94 / 0.16);
+    --warn: #fbbf24;
+    --warn-soft: rgb(245 158 11 / 0.16);
+    --bad: #f87171;
+    --bad-soft: rgb(239 68 68 / 0.16);
+    --info: #7db0ff;
+    --info-soft: rgb(15 101 223 / 0.22);
+    --off: #9aa9bf;
+    --off-soft: #15223a;
+    --skeleton: #15223a;
+    --landing-bg: #0b1424;
+    --landing-frame: #14213a;
+    --landing-blob: #12284a;
+    --landing-ring: rgb(234 240 249 / 0.1);
+    --landing-cta: #0e2346;
+    --landing-cta-line: #22385e;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --navy: #eaf0f9;
+  --navy-solid: #0b1f3a;
+  --blue: #0f65df;
+  --blue-ink: #7db0ff;
+  --page: #0b1424;
+  --surface: #15223a;
+  --card: #111c31;
+  --ink: #eaf0f9;
+  --muted: #9aa9bf;
+  --line: #1d2b44;
+  --line-strong: #2a3a57;
+  --ok: #4ade80;
+  --ok-soft: rgb(34 197 94 / 0.16);
+  --warn: #fbbf24;
+  --warn-soft: rgb(245 158 11 / 0.16);
+  --bad: #f87171;
+  --bad-soft: rgb(239 68 68 / 0.16);
+  --info: #7db0ff;
+  --info-soft: rgb(15 101 223 / 0.22);
+  --off: #9aa9bf;
+  --off-soft: #15223a;
+  --skeleton: #15223a;
+  --landing-bg: #0b1424;
+  --landing-frame: #14213a;
+  --landing-blob: #12284a;
+  --landing-ring: rgb(234 240 249 / 0.1);
+  --landing-cta: #0e2346;
+  --landing-cta-line: #22385e;
+}
+
+/* Keep the theme toggle icon and theme-matched screenshots in sync before React mounts (zero hydration mismatch). */
+.theme-icon-sun, .theme-only-dark { display: none; }
+.theme-icon-moon { display: inline-flex; }
+.theme-only-light { display: block; }
+:root[data-theme="dark"] .theme-icon-sun { display: inline-flex; }
+:root[data-theme="dark"] .theme-icon-moon, :root[data-theme="dark"] .theme-only-light { display: none; }
+:root[data-theme="dark"] .theme-only-dark { display: block; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .theme-icon-sun { display: inline-flex; }
+  :root:not([data-theme="light"]) .theme-icon-moon, :root:not([data-theme="light"]) .theme-only-light { display: none; }
+  :root:not([data-theme="light"]) .theme-only-dark { display: block; }
+}
+
+/* Brand blue text on dark surfaces uses --blue-ink (#7db0ff) for AAA contrast, while filled bg-blue stays #0f65df. */
+:root[data-theme="dark"] :is(.text-blue, .hover\:text-blue:hover, .focus-visible\:text-blue:focus-visible) {
+  color: var(--blue-ink);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) :is(.text-blue, .hover\:text-blue:hover, .focus-visible\:text-blue:focus-visible) {
+    color: var(--blue-ink);
+  }
 }
 
 @theme inline {
@@ -29,12 +131,16 @@
   --color-muted-foreground: var(--muted);
   --color-border: var(--line);
   --color-navy: var(--navy);
+  --color-navy-solid: var(--navy-solid);
   --color-blue: var(--blue);
+  --color-blue-ink: var(--blue-ink);
   --color-page: var(--page);
+  --color-surface: var(--surface);
   --color-card: var(--card);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
   --color-ok: var(--ok);
   --color-ok-soft: var(--ok-soft);
   --color-warn: var(--warn);
@@ -45,6 +151,7 @@
   --color-info-soft: var(--info-soft);
   --color-off: var(--off);
   --color-off-soft: var(--off-soft);
+  --color-amber: var(--amber);
   --font-sans: var(--font-figtree);
   --font-display: var(--font-bricolage);
 }
@@ -79,7 +186,7 @@ a, button, summary, input, select {
   transition: background-color 150ms, border-color 150ms, color 150ms, box-shadow 150ms, opacity 150ms, transform 100ms;
 }
 
-:focus-visible {
+:focus-visible:not([data-no-focus-ring]) {
   outline: none;
   box-shadow: 0 0 0 3px color-mix(in oklch, var(--blue) 45%, transparent);
 }
@@ -91,7 +198,7 @@ a, button, summary, input, select {
   font-weight: 500;
 }
 :is(a, button)[class*="bg-blue"]:hover { background-color: color-mix(in oklch, var(--blue) 80%, white); }
-:is(a, button)[class*="bg-navy"]:hover { background-color: color-mix(in oklch, var(--navy) 85%, white); }
+:is(a, button)[class*="bg-navy"]:hover { background-color: color-mix(in oklch, var(--navy-solid) 85%, white); }
 
 /* Outlined buttons get the same shape. */
 :is(a, button)[class*="border"][class*="px-"]:not([class*="rounded-md"]):not([class*="rounded-full"]) {

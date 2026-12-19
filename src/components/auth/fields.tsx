@@ -1,11 +1,12 @@
 "use client";
 // Email, name and password fields for sign-in and sign-up. Same feel as the plan form controls
 // (src/components/start/controls.tsx), with 8px corners. The error sits right under its field.
+import type { ReactNode } from "react";
 import { ViewIcon, ViewOffSlashIcon } from "@hugeicons/core-free-icons";
 import { useId, useState } from "react";
 import { Icon } from "@/components/ui/icons";
 import { authText } from "@/content/auth";
-import { AUTH_INPUT } from "./styles";
+import { AUTH_INPUT, AUTH_LABEL } from "./styles";
 
 function FieldError({ id, error }: { id: string; error?: string }) {
   return error ? <p id={id} role="alert" className="text-xs font-medium text-bad">{error}</p> : null;
@@ -29,7 +30,7 @@ export function AuthTextField({ name, label, value, onChange, error, hint, autoC
   const described = [error ? `${id}-error` : "", hint ? `${id}-hint` : ""].filter(Boolean).join(" ") || undefined;
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-xs font-medium text-muted">{label}</label>
+      <label htmlFor={id} className={AUTH_LABEL}>{label}</label>
       <input
         id={id}
         name={name}
@@ -50,14 +51,17 @@ export function AuthTextField({ name, label, value, onChange, error, hint, autoC
   );
 }
 
-/** A password field with a show/hide switch inside it. */
-export function PasswordField({ name, label, value, onChange, error, hint, autoComplete }: FieldProps) {
+/** A password field with a show/hide switch inside it and an optional right-aligned label action. */
+export function PasswordField({ name, label, labelAction, value, onChange, error, hint, autoComplete }: FieldProps & { labelAction?: ReactNode }) {
   const id = useId();
   const [visible, setVisible] = useState(false);
   const described = [error ? `${id}-error` : "", hint ? `${id}-hint` : ""].filter(Boolean).join(" ") || undefined;
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-xs font-medium text-muted">{label}</label>
+      <div className="flex items-center justify-between gap-2">
+        <label htmlFor={id} className={AUTH_LABEL}>{label}</label>
+        {labelAction}
+      </div>
       <div className="relative">
         <input
           id={id}

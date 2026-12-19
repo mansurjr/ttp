@@ -137,22 +137,25 @@ async function buildIndex(today: string): Promise<ExplorerIndex> {
   return { items, sources, options: listOptions(items), rates, rateDates: dates };
 }
 
-let cached: { promise: Promise<ExplorerIndex>; expires: number; day: string } | null = null;
+type CachedIndex = { promise: Promise<ExplorerIndex>; expires: number; day: string };
+const globalCache = globalThis as typeof globalThis & { __ttpExplorerIndex?: CachedIndex | null };
 
 /**
  * The whole list, read at most once every EXPLORER.indexTtlMs and again when the date changes
  * (the next open deadline depends on today). Visitors at the same moment share one read.
+ * Stored on globalThis so dev HMR and separate route chunks share the same warm cache.
  */
 export function getExplorerIndex(): Promise<ExplorerIndex> {
   const now = Date.now();
   const today = todayIso();
+  const cached = globalCache.__ttpExplorerIndex;
   if (cached && cached.expires > now && cached.day === today) return cached.promise;
   const promise = buildIndex(today);
-  const entry = { promise, expires: now + EXPLORER.indexTtlMs, day: today };
-  cached = entry;
+  const entry: CachedIndex = { promise, expires: now + EXPLORER.indexTtlMs, day: today };
+  globalCache.__ttpExplorerIndex = entry;
   // A failed read is never kept: the next visitor tries again.
   promise.catch(() => {
-    if (cached === entry) cached = null;
+    if (globalCache.__ttpExplorerIndex === entry) globalCache.__ttpExplorerIndex = null;
   });
   return promise;
 }

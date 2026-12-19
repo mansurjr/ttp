@@ -2,7 +2,7 @@
 // "Continue with Google" (spec F2, P1): a white button with the Google "G", as Google's own guidelines show it.
 // Its own small form, so it never sends the email or password fields.
 import { useFormStatus } from "react-dom";
-import { signInWithGoogle } from "@/app/(app)/(auth)/actions";
+import { signInWithGoogle } from "@/app/(auth)/actions";
 import { Icon, icons } from "@/components/ui/icons";
 import { authText } from "@/content/auth";
 import { AUTH_BUTTON } from "./styles";

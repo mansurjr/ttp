@@ -3,7 +3,7 @@
 // this form keeps what was typed and shows the errors under each field.
 import Link from "next/link";
 import { useActionState, useState, useTransition, type FormEvent } from "react";
-import { signIn, signUp, type AuthFormState } from "@/app/(app)/(auth)/actions";
+import { signIn, signUp, type AuthFormState } from "@/app/(auth)/actions";
 import { Icon, icons } from "@/components/ui/icons";
 import { AFTER_SIGN_IN, PASSWORD_LENGTH } from "@/config/auth";
 import { authText as a } from "@/content/auth";
@@ -54,11 +54,12 @@ export function AuthForm({ mode, next, initialError, keepPlan = false }: {
   const switchHref = `${signingUp ? "/signin" : "/signup"}${query}`;
 
   return (
-    <div className="flex flex-col gap-6">
-      <header className="flex flex-col gap-1.5">
-        <h1 id="auth-title" className="font-display text-2xl font-semibold tracking-tight text-navy sm:text-3xl">{text.title}</h1>
+    <div key={mode} className={`flex flex-col gap-4 ${signingUp ? "auth-enter-right" : "auth-enter-left"}`}>
+      <header className="flex flex-col gap-1">
+        <h1 id="auth-title" className="font-display text-[26px] leading-tight font-semibold tracking-[-0.02em] text-navy">{text.title}</h1>
+        <p className="text-sm text-muted">{text.subtitle}</p>
         {signingUp && keepPlan ? (
-          <p role="note" className="mt-2 flex items-start gap-2 rounded-lg border border-ok/25 bg-ok-soft px-3 py-2.5 text-sm text-ok">
+          <p role="note" className="mt-2 flex items-start gap-2 rounded-[14px] border border-ok/25 bg-ok-soft px-3.5 py-2.5 text-sm text-ok">
             <Icon icon={icons.verified} size={16} className="mt-0.5" />
             {a.signUp.keepPlan}
           </p>
@@ -66,16 +67,16 @@ export function AuthForm({ mode, next, initialError, keepPlan = false }: {
       </header>
 
       {/* Always shown (user decision, 19 Dec 2026). Without Google set up, a click shows a plain error here. */}
-      <div className="flex flex-col gap-5">
+      <div className="flex flex-col gap-4">
         <GoogleButton next={next} from={mode} note={keepPlan ? a.google.newAccountNote : undefined} />
-        <div className="flex items-center gap-3 text-xs font-medium text-muted" aria-hidden="true">
+        <div className="flex items-center gap-2.5 text-xs text-muted" aria-hidden="true">
           <span className="h-px flex-1 bg-line" />
           {a.google.or}
           <span className="h-px flex-1 bg-line" />
         </div>
       </div>
 
-      <form onSubmit={submit} noValidate aria-labelledby="auth-title" className="flex flex-col gap-4">
+      <form onSubmit={submit} noValidate aria-labelledby="auth-title" className="flex flex-col gap-3.5">
         {signingUp ? (
           <AuthTextField name="firstName" label={a.fields.firstName} autoComplete="given-name" value={values.firstName} onChange={set("firstName")} error={errorFor("firstName")} />
         ) : null}
@@ -92,6 +93,13 @@ export function AuthForm({ mode, next, initialError, keepPlan = false }: {
         <PasswordField
           name="password"
           label={a.fields.password}
+          labelAction={
+            signingUp ? undefined : (
+              <Link href="/forgot-password" className="text-xs font-semibold text-blue hover:underline">
+                {a.signIn.forgotPassword}
+              </Link>
+            )
+          }
           autoComplete={signingUp ? "new-password" : "current-password"}
           hint={signingUp ? a.fields.passwordHint(PASSWORD_LENGTH.min) : undefined}
           value={values.password}
@@ -100,7 +108,7 @@ export function AuthForm({ mode, next, initialError, keepPlan = false }: {
         />
 
         {state.errors.form ? (
-          <p role="alert" className="flex items-start gap-2 rounded-lg border border-bad/25 bg-bad-soft px-3 py-2.5 text-sm font-medium text-bad">
+          <p role="alert" className="flex items-start gap-2 rounded-[14px] border border-bad/25 bg-bad-soft px-3.5 py-2.5 text-[13px] font-semibold text-bad">
             <Icon icon={icons.warning} size={16} className="mt-0.5" />
             {state.errors.form}
           </p>
@@ -112,9 +120,9 @@ export function AuthForm({ mode, next, initialError, keepPlan = false }: {
         </button>
       </form>
 
-      <p className="text-sm text-muted">
+      <p className="text-center text-[13px] text-muted">
         {text.switchPrompt}{" "}
-        <Link href={switchHref} className="font-medium text-blue underline-offset-4 hover:underline">{text.switchLink}</Link>
+        <Link href={switchHref} className="font-semibold text-blue underline-offset-4 hover:underline">{text.switchLink}</Link>
       </p>
     </div>
   );

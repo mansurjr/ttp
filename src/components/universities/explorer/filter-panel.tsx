@@ -167,12 +167,12 @@ export function MobileFilters({ options, total }: { options: ExplorerOptions; to
           <button type="button" className="inline-flex items-center gap-2 rounded-full border border-line bg-card px-4 py-2 text-sm font-medium text-navy hover:border-blue/40">
             <Icon icon={icons.filter} size={16} className="text-muted" />
             {f.open}
-            {count ? <span className="flex size-5 items-center justify-center rounded-full bg-navy text-[11px] text-white">{count}</span> : null}
+            {count ? <span className="flex size-5 items-center justify-center rounded-full bg-blue text-[11px] text-white">{count}</span> : null}
           </button>
         }
         footer={
           <SheetClose asChild>
-            <button type="button" className="w-full bg-navy px-5 py-3 text-sm text-white">{f.show(total)}</button>
+            <button type="button" className="w-full bg-blue px-5 py-3 text-sm text-white">{f.show(total)}</button>
           </SheetClose>
         }
       >

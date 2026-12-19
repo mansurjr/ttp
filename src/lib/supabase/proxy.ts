@@ -6,6 +6,10 @@ export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });
   // Before Supabase is connected (.env.local is empty), pages still load.
   if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) return response;
+  // Visitors without a Supabase auth cookie have no session to refresh; skip the ~400 ms remote round-trip.
+  if (!request.cookies.getAll().some((cookie) => cookie.name.startsWith("sb-") && cookie.name.includes("auth-token"))) {
+    return response;
+  }
 
   const supabase = createServerClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
     cookies: {

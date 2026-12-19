@@ -346,7 +346,8 @@ export function applyFilters(items: ExplorerItem[], filters: ExplorerFilters, to
 
 type Compare = (a: ExplorerItem, b: ExplorerItem) => number;
 
-const byName: Compare = (a, b) => a.name.localeCompare(b.name, "en", { sensitivity: "base" });
+const nameCollator = new Intl.Collator("en", { sensitivity: "base" });
+const byName: Compare = (a, b) => nameCollator.compare(a.name, b.name);
 
 /** Known values first, in the given direction; unknown values always last (never sorted as 0). */
 function known<T extends number | string>(value: (item: ExplorerItem) => T | null, direction: 1 | -1 = 1): Compare {

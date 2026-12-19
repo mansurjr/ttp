@@ -1,0 +1,62 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { Icon, icons } from "@/components/ui/icons";
+
+export interface FaqItem {
+  id: string;
+  q: string;
+  a: string;
+}
+
+/** Opens in place with a short opacity fade (no height animation, matching globals.css motion rules). */
+export function LandingFaq({ items }: { items: readonly FaqItem[] }) {
+  const [openIds, setOpenIds] = useState<Record<string, boolean>>({});
+
+  useEffect(() => {
+    const syncHash = () => {
+      const id = window.location.hash.slice(1);
+      if (id && items.some((item) => item.id === id)) {
+        setOpenIds((prev) => ({ ...prev, [id]: true }));
+      }
+    };
+    syncHash();
+    window.addEventListener("hashchange", syncHash);
+    return () => window.removeEventListener("hashchange", syncHash);
+  }, [items]);
+
+  const toggle = (id: string) => {
+    setOpenIds((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
+
+  return (
+    <div className="lp-faq-list">
+      {items.map((item) => {
+        const open = Boolean(openIds[item.id]);
+        const answerId = `${item.id}-answer`;
+        return (
+          <div key={item.id} className="lp-faq-item">
+            <h3>
+              <button
+                type="button"
+                id={item.id}
+                aria-expanded={open}
+                aria-controls={answerId}
+                onClick={() => toggle(item.id)}
+                className="lp-faq-q"
+              >
+                <span>{item.q}</span>
+                <Icon icon={icons.expand} size={18} className="lp-faq-chev" />
+              </button>
+            </h3>
+            {open ? (
+              <div id={answerId} role="region" aria-labelledby={item.id} className="lp-faq-a motion-safe:animate-fade-in">
+                <p className="m-0">{item.a}</p>
+              </div>
+            ) : null}
+          </div>
+        );
+      })}
+    </div>
+  );
+}

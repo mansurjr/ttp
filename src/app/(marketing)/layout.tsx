@@ -1,45 +1,72 @@
-// The landing page's own frame: a light header for visitors (no app menu) and a short footer.
-// Students with a plan never see it: the page at / sends them to Home (/dashboard).
+// The landing page's own frame: seamless sticky header with theme toggle, section links, Sign in & Build my plan.
 import Link from "next/link";
-import { Suspense } from "react";
-import { AccountArea, AccountAreaSkeleton } from "@/components/auth/account-area";
-import { BUTTON } from "@/components/ui/surface";
-import { t } from "@/content/en";
-
-const m = t.marketing;
+import { LandingHeader } from "@/components/landing/header-chrome";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
+import { marketingLanding as m } from "@/content/home";
+import "./landing.css";
 
 export default function MarketingLayout({ children }: { children: React.ReactNode }) {
   return (
-    <>
-      <header className="border-b border-line bg-card">
-        <div className="mx-auto flex max-w-[1400px] items-center gap-3 px-4 py-3">
-          <Link href="/" className="flex shrink-0 items-center gap-2.5" aria-label="TopTierPrep AI home">
+    <div className="lp-shell">
+      <LandingHeader>
+        <div className="lp-head-in">
+          <Link href="/" className="lp-brand" aria-label="TopTierPrep AI home">
             {/* eslint-disable-next-line @next/next/no-img-element -- the official TopTierPrep mark (same as the favicon) */}
             <img src="/brand/toptier-mark.svg" alt="" width={34} height={34} className="rounded-[9px]" />
-            <span className="font-display text-lg font-semibold tracking-tight text-navy">
-              TopTierPrep <span className="text-blue">AI</span>
+            <span>
+              TopTierPrep <b>AI</b>
             </span>
           </Link>
-          <nav aria-label={m.menu} className="ml-auto flex items-center gap-2 sm:gap-3">
-            <Link href="/universities" className="hidden rounded-full px-3 py-2 text-sm font-medium text-ink hover:bg-page hover:text-blue sm:inline-flex">
-              {m.universities}
-            </Link>
-            <Suspense fallback={<AccountAreaSkeleton />}>
-              <AccountArea />
-            </Suspense>
-            <Link href="/start" className={`${BUTTON.primarySmall} hidden whitespace-nowrap sm:inline-flex`}>
-              {m.buildPlan}
-            </Link>
+          <nav className="lp-nav" aria-label="Sections">
+            <a href="#matches">{m.nav.matches}</a>
+            <a href="#cost">{m.nav.cost}</a>
+            <a href="#advisor">{m.nav.advisor}</a>
+            <a href="#faq">{m.nav.faq}</a>
           </nav>
+          <div className="lp-head-cta">
+            <ThemeToggle />
+            <Link href="/signin" className="lp-btn lp-btn-sm lp-btn-quiet lp-head-signin">
+              {m.nav.signIn}
+            </Link>
+            <Link href="/start" className="lp-btn lp-btn-sm lp-btn-primary">
+              {m.nav.buildPlan}
+            </Link>
+          </div>
         </div>
-      </header>
-      <main className="mx-auto w-full max-w-[1400px] flex-1 px-4 py-8">{children}</main>
-      <footer className="border-t border-line bg-card">
-        <div className="mx-auto flex max-w-[1400px] flex-col gap-2 px-4 py-6 text-sm text-muted sm:flex-row sm:justify-between">
-          <p>{m.footer}</p>
-          <p>{m.noPromise}</p>
+      </LandingHeader>
+
+      <main className="lp-main">{children}</main>
+
+      <footer className="lp-foot">
+        <div className="lp-foot-grid">
+          <div className="lp-foot-brand">
+            <Link href="/" className="lp-brand">
+              {/* eslint-disable-next-line @next/next/no-img-element -- the official TopTierPrep mark */}
+              <img src="/brand/toptier-mark.svg" alt="" width={34} height={34} className="rounded-[9px]" />
+              <span>
+                TopTierPrep <b>AI</b>
+              </span>
+            </Link>
+            <p>{m.footer.tagline}</p>
+          </div>
+          {m.footer.columns.map((col) => (
+            <div key={col.title}>
+              <h4>{col.title}</h4>
+              <ul>
+                {col.links.map((link) => (
+                  <li key={link.label}>
+                    <Link href={link.href}>{link.label}</Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+        <div className="lp-foot-base">
+          <span>{m.footer.copyright}</span>
+          <span className="lp-slogan">{m.footer.slogan}</span>
         </div>
       </footer>
-    </>
+    </div>
   );
 }

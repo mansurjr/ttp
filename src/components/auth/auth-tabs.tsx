@@ -1,13 +1,12 @@
 "use client";
-// "Sign in | Create account" switch. It lives in the shared layout, so it stays on screen between the two
-// pages. The white marker switches sides at once: nothing slides (user rule: no moving animations).
+// Gliding pill tab switch matching dsat_front: solid blue pill slides cleanly between Sign in and Sign up.
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { AFTER_SIGN_IN } from "@/config/auth";
 import { authText as a } from "@/content/auth";
 import { safeNextPath } from "@/logic/auth-form";
 
-const TAB = "relative z-10 flex h-9 items-center justify-center rounded-md px-2 text-sm font-medium outline-none";
+const TAB = "relative z-10 flex items-center justify-center rounded-full py-2 text-sm font-semibold outline-none transition-colors duration-300";
 
 export function AuthTabs() {
   const pathname = usePathname();
@@ -24,15 +23,24 @@ export function AuthTabsFallback() {
 function Tabs({ onSignUp, next }: { onSignUp: boolean; next: string }) {
   const query = next === AFTER_SIGN_IN ? "" : `?next=${encodeURIComponent(next)}`;
   return (
-    <nav aria-label={a.tabs.label} className="relative mb-7 grid grid-cols-2 rounded-lg border border-line bg-page p-1">
+    <nav aria-label={a.tabs.label} className="relative mb-5 grid grid-cols-2 rounded-full bg-surface p-1">
       <span
         aria-hidden="true"
-        className={`absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-md border border-line bg-card shadow-[0_1px_2px_color-mix(in_oklch,var(--navy)_8%,transparent)] ${onSignUp ? "translate-x-full" : "translate-x-0"}`}
+        className="pointer-events-none absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-full bg-blue shadow-xs transition-transform duration-[450ms] ease-[cubic-bezier(.22,1,.36,1)] motion-reduce:transition-none"
+        style={{ transform: onSignUp ? "translateX(100%)" : "translateX(0%)" }}
       />
-      <Link href={`/signin${query}`} aria-current={onSignUp ? undefined : "page"} className={`${TAB} ${onSignUp ? "text-muted hover:text-navy" : "text-navy"}`}>
+      <Link
+        href={`/signin${query}`}
+        aria-current={onSignUp ? undefined : "page"}
+        className={`${TAB} ${onSignUp ? "text-muted hover:text-navy" : "text-white"}`}
+      >
         {a.tabs.signIn}
       </Link>
-      <Link href={`/signup${query}`} aria-current={onSignUp ? "page" : undefined} className={`${TAB} ${onSignUp ? "text-navy" : "text-muted hover:text-navy"}`}>
+      <Link
+        href={`/signup${query}`}
+        aria-current={onSignUp ? "page" : undefined}
+        className={`${TAB} ${onSignUp ? "text-white" : "text-muted hover:text-navy"}`}
+      >
         {a.tabs.signUp}
       </Link>
     </nav>

@@ -29,7 +29,7 @@ function blocks(message: string): Block[] {
 
 export function MessageText({ message }: { message: string }) {
   return (
-    <div className="space-y-2.5 text-[15px] leading-relaxed text-ink">
+    <div className="space-y-3 text-[15px] leading-7 text-ink">
       {blocks(message).map((block, n) =>
         block.kind === "text" ? (
           <p key={n}>{block.text}</p>
@@ -37,7 +37,7 @@ export function MessageText({ message }: { message: string }) {
           <ul key={n} className="space-y-1.5">
             {block.items.map((item, m) => (
               <li key={m} className="flex gap-2.5">
-                <span aria-hidden="true" className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-blue" />
+                <span aria-hidden="true" className="mt-3 h-1.5 w-1.5 shrink-0 rounded-full bg-blue" />
                 <span>{item}</span>
               </li>
             ))}
@@ -69,8 +69,8 @@ export function AdvisorAnswer({ answer, onAsk, disabled }: { answer: AdvisorAnsw
 
       {answer.warnings.length ? (
         <div className="space-y-2 rounded-xl bg-warn-soft px-4 py-3 text-sm text-warn" role="note" aria-label={a.answer.warnings}>
-          {answer.warnings.map((warning) => (
-            <p key={warning} className="flex gap-2">
+          {answer.warnings.map((warning, n) => (
+            <p key={`${n}-${warning}`} className="flex gap-2">
               <Icon icon={icons.warning} size={16} className="mt-0.5" />
               <span>{warning}</span>
             </p>
@@ -100,9 +100,9 @@ export function AdvisorAnswer({ answer, onAsk, disabled }: { answer: AdvisorAnsw
         <section aria-label={a.answer.followUps} className="space-y-2">
           <h3 className="text-sm font-semibold text-navy">{a.answer.followUps}</h3>
           <div className="flex flex-wrap gap-2">
-            {answer.followUps.map((question) => (
+            {answer.followUps.map((question, n) => (
               <button
-                key={question}
+                key={`${n}-${question}`}
                 type="button"
                 disabled={disabled}
                 onClick={() => onAsk(question)}

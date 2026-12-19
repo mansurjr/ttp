@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { AccountArea, AccountAreaSkeleton } from "@/components/auth/account-area";
 import { icons } from "@/components/ui/icons";
 import { NavLinks, type NavItem } from "@/components/ui/nav-links";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { t } from "@/content/en";
 
 // Only screens that work are in the menu (spec 3.1).
@@ -31,7 +32,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             </span>
           </Link>
           <NavLinks items={NAV} label={t.nav.label} className="order-last lg:order-none lg:min-w-0 lg:flex-1 lg:justify-end-safe" />
-          <div className="ml-auto flex shrink-0 items-center lg:ml-0">
+          <div className="ml-auto flex shrink-0 items-center gap-2 lg:ml-0">
+            <ThemeToggle />
             {/* Reads the session, so it streams in without holding back the page. */}
             <Suspense fallback={<AccountAreaSkeleton />}>
               <AccountArea />

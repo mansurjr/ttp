@@ -54,7 +54,7 @@ export const EMAIL_COLORS = {
   warn: "#b45309",
   warnSoft: "#fef3c7",
   infoSoft: "#dbeafe",
-  info: "#1d4ed8",
+  info: "#0f65df",
 } as const;
 
 export const EMAIL_FONT = "Figtree, Arial, Helvetica, sans-serif";

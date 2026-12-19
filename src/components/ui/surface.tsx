@@ -63,7 +63,7 @@ export function InfoTip({ text, align = "start" }: { text: string; align?: keyof
       </span>
       <span
         aria-hidden="true"
-        className={`pointer-events-none z-30 hidden rounded-xl bg-navy px-3 py-2 text-left font-sans text-xs font-normal normal-case leading-5 tracking-normal text-white shadow-lg group-focus-within/tip:block group-hover/tip:block sm:absolute sm:top-full sm:mt-2 sm:w-64 ${ALIGN[align]} ${PHONE}`}
+        className={`pointer-events-none z-30 hidden rounded-xl bg-navy-solid px-3 py-2 text-left font-sans text-xs font-normal normal-case leading-5 tracking-normal text-white shadow-lg ring-1 ring-white/10 group-focus-within/tip:block group-hover/tip:block sm:absolute sm:top-full sm:mt-2 sm:w-64 ${ALIGN[align]} ${PHONE}`}
       >
         {text}
       </span>

@@ -145,7 +145,7 @@ export function ResultRow({ item, rates, rateDates }: {
             ) : null}
           </dl>
           <div className="flex justify-end">
-            <Link href={`/universities/${item.slug}`} className="inline-flex w-full shrink-0 items-center justify-center gap-1.5 bg-navy px-5 py-2.5 text-sm text-white sm:w-auto">
+            <Link href={`/universities/${item.slug}`} className="inline-flex w-full shrink-0 items-center justify-center gap-1.5 bg-blue px-5 py-2.5 text-sm text-white sm:w-auto">
               {d.open}<Icon icon={icons.next} size={15} />
             </Link>
           </div>

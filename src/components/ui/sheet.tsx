@@ -19,7 +19,7 @@ export function Sheet({ trigger, title, description, closeLabel, footer, childre
     <Dialog.Root>
       <Dialog.Trigger asChild>{trigger}</Dialog.Trigger>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-40 bg-navy/40 data-[state=closed]:animate-overlay-out data-[state=open]:animate-overlay-in" />
+        <Dialog.Overlay className="fixed inset-0 z-40 bg-navy-solid/55 data-[state=closed]:animate-overlay-out data-[state=open]:animate-overlay-in" />
         <Dialog.Content className="fixed inset-x-0 bottom-0 z-50 flex max-h-[88dvh] flex-col rounded-t-3xl bg-card shadow-2xl outline-none data-[state=closed]:animate-sheet-out data-[state=open]:animate-sheet-in">
           <div className="flex items-start justify-between gap-3 border-b border-line px-5 pt-5 pb-4">
             <div>

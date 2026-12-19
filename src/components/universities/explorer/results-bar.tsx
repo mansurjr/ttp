@@ -68,7 +68,7 @@ export function EmptyResults({ hasData }: { hasData: boolean }) {
       art="magnifier"
       title={e.empty.title}
       action={
-        <button type="button" onClick={() => change(() => DEFAULT_FILTERS)} className="bg-navy px-5 py-2.5 text-sm text-white">
+        <button type="button" onClick={() => change(() => DEFAULT_FILTERS)} className="bg-blue px-5 py-2.5 text-sm text-white">
           {e.empty.reset}
         </button>
       }
