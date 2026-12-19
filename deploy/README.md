@@ -1,6 +1,29 @@
 # Deploy notes
 
-The app runs from `deploy/docker-compose.app.yml` (see the comment at its top). This file covers email.
+The app runs from `deploy/docker-compose.app.yml` (see the comment at its top). This file covers automatic deploys
+and email.
+
+## Automatic deploys
+
+Every push to `main` runs CI on GitHub (`.github/workflows/ci.yml`: typecheck, lint, tests). On the server a
+systemd timer runs `deploy/autodeploy/autodeploy.sh` every minute:
+
+- no new commit on `main`: it does nothing;
+- a new commit whose CI is still running: it waits for the next minute;
+- CI failed: it skips that commit;
+- CI passed: it pulls, rebuilds the app and checks that https://ttprep.si answers. If the build or the check fails,
+  it goes back to the previous code and image.
+
+Install or update it on the server (after `git pull` in `/opt/toptierprep/app`):
+
+```sh
+install -m 755 deploy/autodeploy/autodeploy.sh /opt/toptierprep/autodeploy.sh
+install -m 644 deploy/autodeploy/toptierprep-autodeploy.{service,timer} /etc/systemd/system/
+systemctl daemon-reload && systemctl enable --now toptierprep-autodeploy.timer
+```
+
+Log: `/var/log/toptierprep-deploy.log`. Status: `systemctl list-timers toptierprep-autodeploy.timer`.
+Pause it: `systemctl stop toptierprep-autodeploy.timer`.
 
 ## Email
 
