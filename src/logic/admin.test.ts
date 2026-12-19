@@ -1,6 +1,6 @@
-// Admin panel math (user decision, 20 Dec 2026). Pure aggregation over users, profiles, events and advisor counts.
+// Admin panel math (user decision, 20 Dec 2026). Pure aggregation over users, profiles and usage events.
 import { describe, expect, it } from "vitest";
-import { buildAdminReport, filterUsers, userKind, utcDate, utcTime, type AdminEvent, type AdminProfile, type AdminUser, type AdvisorUse } from "./admin";
+import { buildAdminReport, filterUsers, userKind, utcDate, utcTime, type AdminEvent, type AdminProfile, type AdminUser } from "./admin";
 
 const TODAY = "2026-12-20";
 const SETTINGS = { days: 30, recentDays: 7, topCountries: 15, topItems: 10 };
@@ -16,8 +16,8 @@ const ev = (event: string, createdAt: string, visitor: string | null, detail: Re
   event, createdAt, visitor, detail,
 });
 
-const report = (input: { users?: AdminUser[]; profiles?: AdminProfile[]; events?: AdminEvent[]; advisor?: AdvisorUse[] }) =>
-  buildAdminReport({ users: [], profiles: [], events: [], advisor: [], today: TODAY, settings: SETTINGS, ...input });
+const report = (input: { users?: AdminUser[]; profiles?: AdminProfile[]; events?: AdminEvent[] }) =>
+  buildAdminReport({ users: [], profiles: [], events: [], today: TODAY, settings: SETTINGS, ...input });
 
 describe("userKind", () => {
   it("anonymous is a guest, a Google identity is Google, the rest is Email", () => {
@@ -38,13 +38,15 @@ describe("tiles", () => {
       user("d", { kind: "guest", email: null, createdAt: "2026-11-01T10:00:00Z" }),
     ];
     const profiles = [profile("a"), profile("b"), profile("d", { isDemo: true })];
-    const events = [ev("university_viewed", "2026-12-18T10:00:00Z", "v-d"), ev("university_viewed", "2026-12-18T10:00:00Z", null)];
-    const advisor = [
-      { profileId: "p-a", date: "2026-12-20", questions: 3 },
-      { profileId: "p-b", date: "2026-11-21", questions: 2 }, // first day of the 30-day window
-      { profileId: "p-b", date: "2026-11-20", questions: 9 }, // one day too old
+    const events = [
+      ev("university_viewed", "2026-12-18T10:00:00Z", "v-d"), ev("university_viewed", "2026-12-18T10:00:00Z", null),
+      ev("advisor_question", "2026-12-18T11:00:00Z", "v-d"), ev("advisor_question", "2026-12-18T11:05:00Z", "v-d"),
+      ev("advisor_question", "2026-12-20T09:00:00Z", null),
+      // The first day of the 30-day window counts, the day before it does not.
+      ev("advisor_question", "2026-11-21T00:00:00Z", "v-b"), ev("advisor_question", "2026-11-21T23:59:00Z", "v-b"),
+      ev("advisor_question", "2026-11-20T23:59:59Z", "v-b"),
     ];
-    expect(report({ users, profiles, events, advisor }).tiles).toEqual({
+    expect(report({ users, profiles, events }).tiles).toEqual({
       allUsers: 4, registered: 2, guests: 2,
       newToday: 1,
       newRecent: 2, // a and b; c joined the day before the 7-day window
@@ -60,6 +62,24 @@ describe("tiles", () => {
     expect(empty.users).toEqual([]);
     expect(empty.countries.table).toEqual([]);
     expect(empty.daily).toHaveLength(30);
+  });
+});
+
+describe("advisor questions", () => {
+  it("come from the advisor_question events only, so an AI report (also counted in ai_usage) is not one", () => {
+    const users = [user("a"), user("b"), user("c", { kind: "guest", email: null })];
+    const events = [
+      ev("advisor_question", "2026-12-19T10:00:00Z", "v-a"), ev("advisor_question", "2026-12-20T10:00:00Z", "v-a"),
+      ev("advisor_question", "2026-12-20T11:00:00Z", "v-c"),
+      ev("advisor_question", "2026-12-20T12:00:00Z", null), // no session: in the total, not in a row
+      ev("report_opened", "2026-12-20T10:00:00Z", "v-b"), ev("report_opened", "2026-12-20T10:01:00Z", "v-b"),
+      ev("advisor_question", "2026-11-01T10:00:00Z", "v-b"), // before the window
+    ];
+    const result = report({ users, events });
+    expect(result.tiles.advisorQuestions).toBe(4);
+    expect(Object.fromEntries(result.users.map((r) => [r.id, r.advisorQuestions]))).toEqual({ a: 2, b: 0, c: 1 });
+    // The tile and "Top pages and actions" give the same number.
+    expect(result.usage.events.find((e) => e.key === "advisor_question")?.count).toBe(4);
   });
 });
 
@@ -151,9 +171,11 @@ describe("users table rows", () => {
       profile("old", { citizenship: "KZ", residenceCountry: "KZ", major: "law", updatedAt: "2026-12-10T10:00:00Z" }),
       profile("guest", { isDemo: true, citizenship: "US" }),
     ];
-    const events = [ev("matches_opened", "2026-12-18T12:00:00.123456+00:00", "v-old"), ev("matches_opened", "2026-12-17T12:00:00Z", "v-old")];
-    const advisor = [{ profileId: "p-old", date: "2026-12-18", questions: 4 }, { profileId: "p-old", date: "2026-12-19", questions: 1 }];
-    const { users: rows } = report({ users, profiles, events, advisor });
+    const events = [
+      ev("matches_opened", "2026-12-18T12:00:00.123456+00:00", "v-old"), ev("matches_opened", "2026-12-17T12:00:00Z", "v-old"),
+      ...Array.from({ length: 5 }, (_, i) => ev("advisor_question", `2026-12-1${i}T08:00:00Z`, "v-old")),
+    ];
+    const { users: rows } = report({ users, profiles, events });
     expect(rows.map((r) => r.id)).toEqual(["new", "guest", "old"]);
     expect(rows[0]).toMatchObject({ kind: "google", email: "new@example.com", plan: "no", citizenship: null, advisorQuestions: 0, lastActiveAt: null });
     expect(rows[1]).toMatchObject({ kind: "guest", email: null, plan: "demo", citizenship: null, major: null });

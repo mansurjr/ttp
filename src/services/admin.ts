@@ -5,7 +5,7 @@ import "server-only";
 import type { User } from "@supabase/supabase-js";
 import { ADMIN } from "@/config/admin";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { buildAdminReport, userKind, type AdminEvent, type AdminProfile, type AdminReport, type AdminUser, type AdvisorUse } from "@/logic/admin";
+import { buildAdminReport, userKind, type AdminEvent, type AdminProfile, type AdminReport, type AdminUser } from "@/logic/admin";
 import { todayIso } from "./student";
 import { visitorHash } from "./tracking";
 
@@ -51,7 +51,6 @@ interface ProfileRow {
   wanted_countries: string[] | null; is_demo_copy: boolean; updated_at: string | null;
 }
 interface EventRow { event: string; created_at: string; visitor: string | null; detail: Record<string, unknown> | null }
-interface AdvisorRow { profile_id: string; date: string; questions: number }
 
 export interface AdminData {
   report: AdminReport;
@@ -65,14 +64,12 @@ export async function loadAdminData(): Promise<AdminData> {
   const firstDay = new Date(Date.parse(`${today}T00:00:00Z`) - (ADMIN.days - 1) * DAY_MS).toISOString().slice(0, 10);
 
   // Only the fields the panel shows: no names, no scores, no advisor messages.
-  const [users, profiles, events, advisor] = await Promise.all([
+  const [users, profiles, events] = await Promise.all([
     listAllUsers(db),
     readAll<ProfileRow>((from, to) =>
       db.from("profiles").select("id, user_id, citizenship, residence_country, major, wanted_countries, is_demo_copy, updated_at").order("id").range(from, to)),
     readAll<EventRow>((from, to) =>
       db.from("usage_events").select("event, created_at, visitor, detail").gte("created_at", `${firstDay}T00:00:00Z`).order("created_at").range(from, to)),
-    readAll<AdvisorRow>((from, to) =>
-      db.from("ai_usage").select("profile_id, date, questions").gte("date", firstDay).order("date").order("profile_id").range(from, to)),
   ]);
 
   const report = buildAdminReport({
@@ -95,7 +92,6 @@ export async function loadAdminData(): Promise<AdminData> {
       updatedAt: p.updated_at,
     })),
     events: events.map<AdminEvent>((e) => ({ event: e.event, createdAt: e.created_at, visitor: e.visitor, detail: e.detail })),
-    advisor: advisor.map<AdvisorUse>((a) => ({ profileId: a.profile_id, date: a.date, questions: Number(a.questions) })),
     today,
     settings: ADMIN,
   });

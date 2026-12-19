@@ -1,5 +1,5 @@
 // Admin panel math (user decision, 20 Dec 2026: users, their countries and analytics; not in spec v4.0).
-// Pure: users, profiles, events and advisor counts in, numbers and rows out. Days are UTC days, like todayIso().
+// Pure: users, profiles and events in, numbers and rows out. Days are UTC days, like todayIso().
 // Unlike Insights (src/logic/insights.ts) small groups are shown: only admins see this page.
 // Old demo copies (is_demo_copy) hold made-up answers, so they are counted on their own and left out of the
 // country and major numbers.
@@ -28,9 +28,6 @@ export interface AdminProfile {
 }
 
 export interface AdminEvent { event: string; createdAt: string; visitor: string | null; detail: Record<string, unknown> | null }
-
-/** One ai_usage row: advisor questions of one profile on one day. */
-export interface AdvisorUse { profileId: string; date: string; questions: number }
 
 export interface Count { key: string; count: number }
 export interface CountryRow { code: string; citizens: number; residents: number }
@@ -118,26 +115,30 @@ export function buildAdminReport(input: {
   profiles: AdminProfile[];
   /** usage_events of the last `days` days. */
   events: AdminEvent[];
-  advisor: AdvisorUse[];
   today: string;
   settings: AdminSettings;
 }): AdminReport {
-  const { users, profiles, events, advisor, today, settings } = input;
+  const { users, profiles, events, today, settings } = input;
   const firstDay = dayBefore(today, settings.days - 1);
   const recentFrom = dayBefore(today, settings.recentDays - 1);
 
   // One profile per user (profiles.user_id is unique).
   const profileOf = new Map(profiles.map((p) => [p.userId, p]));
-  const userOfProfile = new Map(profiles.map((p) => [p.profileId, p.userId]));
   const real = profiles.filter((p) => !p.isDemo);
 
-  // Advisor questions in the window, per user.
+  const inWindow = events.filter((e) => {
+    const day = utcDay(e.createdAt);
+    return day != null && day >= firstDay && day <= today;
+  });
+
+  // Advisor questions in the window, per user (by visitor). From the advisor_question events, not ai_usage:
+  // that counter also counts the AI reports on My Profile (src/services/report.ts).
   const questionsOf = new Map<string, number>();
   let advisorQuestions = 0;
-  for (const row of advisor) {
-    if (row.date < firstDay || row.date > today || !(row.questions > 0)) continue;
-    advisorQuestions += row.questions;
-    add(questionsOf, userOfProfile.get(row.profileId), row.questions);
+  for (const e of inWindow) {
+    if (e.event !== "advisor_question") continue;
+    advisorQuestions++;
+    add(questionsOf, e.visitor);
   }
 
   // Last event per visitor, for "last active".
@@ -162,7 +163,7 @@ export function buildAdminReport(input: {
         residenceCountry: own?.residenceCountry ?? null,
         major: own?.major ?? null,
         plan: own ? "yes" : profile ? "demo" : "no",
-        advisorQuestions: questionsOf.get(u.id) ?? 0,
+        advisorQuestions: questionsOf.get(u.visitor) ?? 0,
         lastActiveAt: latest([u.lastSignInAt, lastEventOf.get(u.visitor), profile?.updatedAt]),
       } satisfies AdminUserRow;
     })
@@ -204,10 +205,6 @@ export function buildAdminReport(input: {
   });
 
   // Usage in the window.
-  const inWindow = events.filter((e) => {
-    const day = utcDay(e.createdAt);
-    return day != null && day >= firstDay && day <= today;
-  });
   const eventCounts = new Map<string, number>();
   const universityViews = new Map<string, number>();
   for (const e of inWindow) {
