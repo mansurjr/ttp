@@ -46,13 +46,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </div>
         </header>
         <main className="mx-auto w-full max-w-[1400px] flex-1 px-4 py-8">{children}</main>
-        <footer className="border-t border-line bg-navy py-6">
-          <div className="mx-auto flex max-w-[1400px] flex-col items-center gap-3 px-4">
-            {/* eslint-disable-next-line @next/next/no-img-element -- small official SVG logo */}
-            <img src="/brand/toptier-logo-white.svg" alt="TopTierPrep" width={65} height={26} />
-            <p className="text-center text-xs tracking-wide text-white/80">{t.slogan}</p>
-          </div>
-        </footer>
       </body>
     </html>
   );
