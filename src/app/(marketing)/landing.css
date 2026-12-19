@@ -45,6 +45,32 @@
   flex: 1;
   padding-inline: var(--lp-gutter);
 }
+
+/* Drafting lines carry down the landing page and fade behind the text. */
+.lp-main:has(.lp-hero) {
+  position: relative;
+  isolation: isolate;
+  background: radial-gradient(ellipse 58% 660px at 92% 300px, var(--landing-blob), transparent);
+}
+.lp-main:has(.lp-hero)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(to right, var(--blue-ink) 1px, transparent 1px) center top / 37px 37px,
+    linear-gradient(var(--blue-ink) 1px, transparent 1px) center top / 37px 37px;
+  mask-image: linear-gradient(to right, black, #0002 24%, #0002 68%, black);
+  opacity: 0.1;
+}
+.lp-main > .campus-skyline {
+  width: calc(100% + 2 * var(--lp-gutter));
+  margin-inline: calc(-1 * var(--lp-gutter));
+}
+.lp-main:has(.lp-hero) + .lp-foot {
+  background: linear-gradient(to bottom, var(--landing-frame), var(--landing-bg));
+}
 html:has(.lp-shell) {
   scroll-behavior: smooth;
 }
@@ -214,6 +240,10 @@ html:has(.lp-shell) {
 .lp-u svg { position: absolute; left: -1%; width: 102%; bottom: -0.14em; height: 0.2em; overflow: visible; }
 .lp-u path { fill: none; stroke: var(--blue); stroke-width: 3.6; stroke-linecap: round; }
 .lp-hero .lp-lead { max-width: 29em; font-size: clamp(18px, 1.55vw, 21px); }
+@media (min-width: 981px) and (max-width: 1280px) {
+  /* Reserve space for the tilted card where it reaches beyond the plan panel. */
+  .lp-hero .lp-lead { max-width: min(29em, calc(100vw - 656px)); }
+}
 .lp-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .lp-mobile-signin { display: none; }
 .lp-trust { display: flex; align-items: center; gap: 10px; margin: 0; color: var(--muted); font-size: 15px; line-height: 1.45; }
@@ -221,11 +251,16 @@ html:has(.lp-shell) {
 
 /* Hero stage: example plan card + unobstructed tilted card + 3D objects */
 .lp-stage { position: relative; width: 100%; max-width: 540px; margin-left: auto; }
-.lp-blob {
+.lp-campus {
   position: absolute;
-  inset: 2% -2% 4% 12%;
-  background: var(--landing-blob);
-  border-radius: 58% 42% 47% 53% / 44% 52% 48% 56%;
+  bottom: -24px;
+  left: 0;
+  transform: translateX(-50%);
+  width: min(70vw, 960px);
+  color: var(--blue-ink);
+  opacity: 0.62;
+  mask-image: linear-gradient(to right, transparent 24%, black 39%, black 90%, transparent);
+  pointer-events: none;
 }
 .lp-pc-wrap { position: relative; width: 356px; max-width: 100%; margin: 56px 24px 64px auto; }
 .lp-pcard {
@@ -689,7 +724,7 @@ html:has(.lp-shell) {
 .lp-faq-panel.is-open .lp-faq-a { padding-bottom: 24px; }
 
 /* CTA */
-.lp-cta-wrap { padding-block: 24px 88px; }
+.lp-cta-wrap { padding-block: 24px 36px; }
 .lp-cta {
   position: relative;
   overflow: hidden;
@@ -738,6 +773,7 @@ html:has(.lp-shell) {
   .lp-hero .lp-lead { max-width: 30em; }
   .lp-actions { justify-content: center; }
   .lp-stage { margin-inline: auto; max-width: 520px; }
+  .lp-campus { left: 43%; top: -4px; bottom: auto; width: 360px; mask-image: none; }
   .lp-pc-wrap { margin: 72px auto 72px; }
   .lp-tilt-wrap { left: -116px; top: 164px; }
   .lp-kit { grid-template-columns: 1fr; padding-block: 40px 88px; gap: 48px; }
@@ -776,7 +812,7 @@ html:has(.lp-shell) {
   .lp-trust { display: block; font-size: 15px; text-align: center; text-wrap: balance; }
   .lp-trust-ic { display: inline-flex; vertical-align: -3px; margin-right: 6px; }
   .lp-stage { max-width: 400px; }
-  .lp-blob { inset: 4% -4% 2% -4%; }
+  .lp-campus { left: 40%; width: min(95vw, 326px); }
   .lp-pc-wrap { width: auto; margin: 64px 6px 96px; }
   .lp-pcard { padding: 16px 16px 68px; border-radius: 26px; }
   .lp-pc-big { font-size: 56px; }
@@ -811,7 +847,7 @@ html:has(.lp-shell) {
   .lp-faq-list { margin-top: 36px; }
   .lp-faq-q { font-size: 17px; padding: 20px 0; }
   .lp-faq-a { font-size: 16px; }
-  .lp-cta-wrap { padding-bottom: 56px; }
+  .lp-cta-wrap { padding-bottom: 24px; }
   .lp-cta { padding: 60px 20px 68px; border-radius: 24px; }
   .lp-cta p { font-size: 17px; }
   .lp-steps { flex-direction: column; align-items: stretch; align-self: stretch; }

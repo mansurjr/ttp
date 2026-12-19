@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { AccountArea } from "@/components/auth/account-area";
+import { CampusSkyline } from "@/components/ui/campus-skyline";
 import { icons } from "@/components/ui/icons";
 import { NavLinks, type NavItem } from "@/components/ui/nav-links";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
@@ -20,7 +21,7 @@ const NAV: NavItem[] = [
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
-    <>
+    <div className="student-shell flex flex-1 flex-col">
       <header className="border-b border-line bg-card">
         {/* Phones and tablets: logo and account on top, the menu as its own sideways-scrolling row below. */}
         <div className="mx-auto flex max-w-[1400px] flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3 lg:flex-nowrap">
@@ -42,6 +43,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         </div>
       </header>
       <main className="mx-auto w-full max-w-[1400px] flex-1 px-4 py-8">{children}</main>
-    </>
+      <CampusSkyline />
+    </div>
   );
 }

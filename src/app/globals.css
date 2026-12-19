@@ -233,6 +233,38 @@ body {
   font-family: var(--font-figtree), system-ui, sans-serif;
 }
 
+/* Keep the campus at the end of the page, outside the student content's width limit. */
+.campus-skyline {
+  display: block;
+  flex: none;
+  width: 100%;
+  height: auto;
+  min-height: 140px;
+  color: var(--blue-ink);
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.student-shell {
+  position: relative;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse 75% 650px at 95% 0%, var(--landing-blob), transparent),
+    linear-gradient(to top, var(--landing-blob), transparent 480px);
+}
+
+/* Fade the dots behind the reading column. */
+.student-shell::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(var(--blue-ink) 1.1px, transparent 1.4px) center top / 18px 18px;
+  mask-image: linear-gradient(110deg, black, transparent 40%, black 90%);
+  opacity: 0.18;
+}
+
 /* Smooth interactions: pill buttons, fluid color/shadow/border transitions, subtle hover glow and tactile press. */
 a, button, summary, input, select, textarea {
   transition:
