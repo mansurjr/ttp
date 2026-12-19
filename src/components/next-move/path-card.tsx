@@ -1,37 +1,37 @@
-// One pathway card (spec 2.4 screen): action, Now → Target, what it opens, money effect, deadline, sources.
+// One pathway card (spec 2.4 screen): action, Now → Target, what it opens, money effect, deadline, one source.
 import { Icon, icons } from "@/components/ui/icons";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { AWARD_TONE, Badge, Card, SourceLabel } from "@/components/ui/ui";
+import { BUTTON, InfoTip, Panel, Stat, TILE } from "@/components/ui/surface";
+import { AWARD_TONE, Badge, SourceLabel } from "@/components/ui/ui";
 import { t } from "@/content/en";
-import { nm, PREP_LINKS } from "@/content/next-move";
-import { date } from "@/lib/format";
+import { nm } from "@/content/next-move";
+import { date, deadlineTime } from "@/lib/format";
 import type { SourceRow } from "@/logic/evaluate";
 import type { Change, OpenedProgram, OpportunityPath, PathDeadline } from "@/logic/opportunities";
-import { actionText, confirmedText, fundingText, isScorePath, nothingText, nowTarget, type PathContext } from "./describe";
+import { actionText, confirmedText, fundingText, nothingText, nowTarget, type PathContext } from "./describe";
 import { GROUP_TONE } from "./tones";
 
 type Sources = Record<string, SourceRow>;
-const source = (sources: Sources, id: string | null) => (id ? sources[id] ?? null : null);
+const source = (sources: Sources, id: string | null | undefined) => (id ? sources[id] ?? null : null);
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="grid gap-1 sm:grid-cols-[11rem_1fr] sm:gap-3">
-      <dt className="text-xs font-medium uppercase tracking-wide text-muted sm:pt-0.5">{label}</dt>
+    <div className="grid gap-1 sm:grid-cols-[9rem_1fr] sm:gap-4">
+      <dt className="text-xs font-medium text-muted sm:pt-0.5">{label}</dt>
       <dd className="min-w-0 text-ink">{children}</dd>
     </div>
   );
 }
 
-function DeadlineText({ deadline, lastCycle, sources }: { deadline: PathDeadline | null; lastCycle: PathDeadline | null; sources: Sources }) {
+function DeadlineText({ deadline, lastCycle }: { deadline: PathDeadline | null; lastCycle: PathDeadline | null }) {
   if (deadline) {
     return (
       <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
         <span className="font-medium">{date(deadline.date)}</span>
-        <span className="text-muted">
-          {deadline.time ? `${deadline.time} ${deadline.timezone ?? ""}`.trim() : nm.checkTime} · {nm.daysLeft(deadline.daysLeft)}
-        </span>
-        <SourceLabel source={source(sources, deadline.sourceId)} />
+        {/* A time only when it was officially published (spec 4.5). */}
+        {deadline.time ? <span className="text-muted">{deadlineTime(deadline.time, deadline.timezone)}</span> : <InfoTip text={nm.checkTime} />}
+        <span className="text-muted">{nm.daysLeft(deadline.daysLeft)}</span>
       </span>
     );
   }
@@ -40,34 +40,44 @@ function DeadlineText({ deadline, lastCycle, sources }: { deadline: PathDeadline
       <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
         <span className="font-medium">{date(lastCycle.date)}</span>
         <Badge tone="info">{t.status.last_cycle}</Badge>
-        <span className="text-muted">{nm.lastCycle}</span>
-        <SourceLabel source={source(sources, lastCycle.sourceId)} />
+        <InfoTip text={nm.lastCycle} />
       </span>
     );
   }
   return <Badge tone="off">{nm.deadlineNotConfirmed}</Badge>;
 }
 
+/** One source per university: the rule that opened it first, then its funding, then its deadline. */
+function mainSourceId(program: OpenedProgram): string | null {
+  return (
+    program.confirmed.find((f) => f.sourceId)?.sourceId ??
+    program.funding.find((f) => f.sourceId)?.sourceId ??
+    program.deadline?.sourceId ??
+    program.lastCycle?.sourceId ??
+    null
+  );
+}
+
 function OpenedDetails({ program, change, sources }: { program: OpenedProgram; change: Change; sources: Sources }) {
-  const notes = [
-    nm.groups[program.group].help,
-    program.decidedByUniversity ? nm.decidedByUniversity : null,
-    program.tuitionWaived && program.group === 4 ? nm.tuitionWaivedOtherCosts : null,
-  ].filter(Boolean).join(" ");
-  const factSources = [...new Set(program.confirmed.map((f) => f.sourceId).filter((id): id is string => !!id))];
+  const main = source(sources, mainSourceId(program));
 
   return (
-    <article className="space-y-3 rounded-lg border border-line bg-page p-4 text-sm">
+    <article className={`${TILE} space-y-4 text-sm`}>
       <header className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
-          <h4 className="font-semibold text-ink">{program.name}</h4>
+          <h4 className="font-semibold text-navy">{program.name}</h4>
           <p className="text-muted">{[program.programName, program.country].filter(Boolean).join(" · ")}</p>
         </div>
+        {main ? <SourceLabel source={main} prominent /> : null}
       </header>
       <dl className="space-y-3">
         <Row label={nm.moneyEffect}>
-          <Badge tone={GROUP_TONE[program.group]}>{nm.groupName(program.group)}: {nm.groups[program.group].label}</Badge>
-          <p className="mt-1 text-muted">{notes}</p>
+          <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <Badge tone={GROUP_TONE[program.group]}>{nm.groupName(program.group)}: {nm.groups[program.group].label}</Badge>
+            <InfoTip text={nm.groups[program.group].help} />
+            {program.tuitionWaived && program.group === 4 ? <Badge tone="info">{nm.tuitionWaivedOtherCosts}</Badge> : null}
+          </span>
+          {program.decidedByUniversity ? <p className="mt-1 text-ink">{nm.decidedByUniversity}</p> : null}
         </Row>
         <Row label={nm.newFunding}>
           {program.funding.length ? (
@@ -77,7 +87,6 @@ function OpenedDetails({ program, change, sources }: { program: OpenedProgram; c
                   <span className="font-medium">{f.name}</span>
                   <span className="text-muted">{fundingText(f)}</span>
                   <Badge tone={AWARD_TONE[f.eligibility] ?? "off"}>{t.award[f.eligibility]}</Badge>
-                  <SourceLabel source={source(sources, f.sourceId)} />
                 </li>
               ))}
             </ul>
@@ -86,7 +95,7 @@ function OpenedDetails({ program, change, sources }: { program: OpenedProgram; c
           )}
         </Row>
         <Row label={nm.deadline}>
-          <DeadlineText deadline={program.deadline} lastCycle={program.lastCycle} sources={sources} />
+          <DeadlineText deadline={program.deadline} lastCycle={program.lastCycle} />
         </Row>
         <Row label={nm.confirmed}>
           {program.confirmed.length ? program.confirmed.map((f) => confirmedText(f, change)).join("; ") : <span className="text-muted">{nm.nothingConfirmed}</span>}
@@ -96,88 +105,75 @@ function OpenedDetails({ program, change, sources }: { program: OpenedProgram; c
             {program.notConfirmed.map((n) => nm.notConfirmedFact(n.code, n.detail)).join(", ")}
           </Row>
         ) : null}
-        {factSources.length ? (
-          <Row label={nm.sources}>
-            <span className="flex flex-wrap gap-1.5">
-              {factSources.map((id) => <SourceLabel key={id} source={source(sources, id)} />)}
-            </span>
-          </Row>
-        ) : null}
       </dl>
     </article>
   );
 }
 
+/** "1480 → 1505". Long values (countries, majors) are shown smaller. */
+function MoveValue({ change, ctx }: { change: Change; ctx: PathContext }) {
+  const move = nowTarget(change, ctx);
+  return (
+    <span className="flex flex-wrap items-center gap-x-1.5">
+      <span className="text-muted">{move.now}</span>
+      <Icon icon={icons.next} size={change.kind === "country" || change.kind === "major" ? 14 : 18} className="text-muted" />
+      <span>{move.target}</span>
+    </span>
+  );
+}
+
 export function PathCard({ path, best = false, sources, ctx }: { path: OpportunityPath; best?: boolean; sources: Sources; ctx: PathContext }) {
   const { change, opened, tooLate } = path;
-  const move = nowTarget(change, ctx);
-  const score = isScorePath(change);
-  const names = opened.map((o) => o.name).join(", ");
+  const longMove = change.kind === "country" || change.kind === "major";
 
   return (
-    <Card className={best ? "border-blue ring-1 ring-blue" : ""}>
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <div className="min-w-0 space-y-1">
-          {best ? <Badge tone="info">{nm.best}</Badge> : null}
-          <h3 className="text-base font-semibold text-navy">{actionText(change)}</h3>
+    <Panel ring={best ? "strong" : "quiet"} className="flex flex-col gap-5">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0 space-y-2">
+          {best ? (
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-info-soft px-3 py-1 text-xs font-semibold text-info">
+              <Icon icon={icons.nextMove} size={14} />
+              {nm.best}
+            </span>
+          ) : null}
+          <h3 className="font-display text-lg font-semibold text-navy">{actionText(change)}</h3>
         </div>
         <Badge tone="off">{nm.effort[path.effort] ?? nm.effort[3]}</Badge>
       </div>
 
-      <dl className="mt-4 space-y-3 text-sm">
-        <Row label={nm.nowTarget}>
-          <span className="text-muted">{move.label}: </span>
-          {move.now} <Icon icon={icons.next} size={14} className="mx-0.5" /> <strong className="text-navy">{move.target}</strong>
-        </Row>
-        <Row label={nm.newPrograms}>
-          <span className="font-semibold">+{opened.length}</span>
-          {opened.length ? <span className="text-muted"> ({names})</span> : null}
-        </Row>
+      <dl className="grid gap-3 sm:grid-cols-2">
+        <Stat className={TILE} label={nowTarget(change, ctx).label} value={<MoveValue change={change} ctx={ctx} />} size={longMove ? "text" : "normal"} />
+        <Stat className={TILE} label={nm.newPrograms} value={`+${opened.length}`} tone={opened.length ? "text-ok" : "text-navy"} />
       </dl>
 
-      {opened.length ? <div className="mt-4 space-y-3">{opened.map((o) => <OpenedDetails key={o.slug} program={o} change={change} sources={sources} />)}</div> : null}
+      {opened.length ? <div className="space-y-3">{opened.map((o) => <OpenedDetails key={o.slug} program={o} change={change} sources={sources} />)}</div> : null}
 
       {tooLate.length ? (
-        <div className="mt-4 rounded-lg bg-warn-soft p-3 text-sm text-warn" role="note">
+        <div className="rounded-xl bg-warn-soft px-4 py-3 text-sm text-warn" role="note">
           <p className="font-semibold">{nm.tooLate}</p>
           {tooLate.map((o) => <p key={o.slug}>{nm.tooLateDetail(o.name, o.deadline?.daysLeft ?? 0)}</p>)}
         </div>
       ) : null}
 
-      {path.opensNothing ? <p className="mt-4 rounded-lg bg-off-soft p-3 text-sm text-ink">{nothingText(change)}</p> : null}
+      {path.opensNothing ? <p className="text-sm text-muted">{nothingText(change)}</p> : null}
 
       {path.blockedByCountry.length || path.newNotYet.length ? (
-        <ul className="mt-3 space-y-1 text-sm text-muted">
+        <ul className="space-y-1 text-sm text-muted">
           {path.blockedByCountry.map((w) => <li key={`c-${w.slug}`}>{nm.blockedByCountry(w.name, w.country)}</li>)}
           {path.newNotYet.map((w) => <li key={`n-${w.slug}`}>{nm.newNotYet(w.name, w.blockers[0] ? nm.blockerReason(w.blockers[0]) : t.status.not_confirmed)}</li>)}
         </ul>
       ) : null}
 
-      {opened.length || (score && tooLate.length) ? (
-        <div className="mt-5 space-y-2 border-t border-line pt-4">
-          <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-            {opened.length ? (
-              <Link
-                href={`/universities/${opened[0].slug}`}
-                className="inline-flex items-center justify-center rounded-lg bg-blue px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue"
-              >
-                {nm.choose}
-              </Link>
-            ) : null}
-            {score ? (
-              <a
-                href={PREP_LINKS[change.kind]}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center rounded-lg border border-line bg-card px-4 py-2.5 text-sm font-semibold text-blue hover:bg-page focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue"
-              >
-                {nm.prep[change.kind]} <Icon icon={icons.external} size={13} />
-              </a>
-            ) : null}
-          </div>
-          <p className="text-xs text-muted">{opened.length ? `${nm.chooseHelp} ` : ""}{nm.noPromise}</p>
+      {/* Only when something opened: a row with just an info icon says nothing. */}
+      {opened.length ? (
+        <div className="mt-auto flex flex-wrap items-center gap-3 pt-1">
+          <Link href={`/universities/${opened[0].slug}`} title={nm.chooseHelp} className={BUTTON.primary}>
+            {nm.choose} <Icon icon={icons.next} size={14} />
+          </Link>
+          {/* No promises (spec 1.6 rule 3): the note stays one tap away. */}
+          <InfoTip text={`${nm.chooseHelp} ${nm.noPromise}`} align="end" />
         </div>
       ) : null}
-    </Card>
+    </Panel>
   );
 }

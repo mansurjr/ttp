@@ -145,18 +145,17 @@ export interface ScoreTarget {
   test: string;
   target: number | null;
   have: number | null;
-  prep: "sat" | "english";
 }
 
 const num = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : typeof v === "string" && v.trim() !== "" && Number.isFinite(Number(v)) ? Number(v) : null);
 
 export function scoreTarget(blocker: Blocker): ScoreTarget | null {
   if (blocker.code === "sat_missing" || blocker.code === "sat_below_minimum") {
-    return { test: "sat", target: num(blocker.target), have: num(blocker.have), prep: "sat" };
+    return { test: "sat", target: num(blocker.target), have: num(blocker.have) };
   }
   if (blocker.code === "english_missing" || blocker.code === "english_below_minimum") {
     const test = typeof blocker.test === "string" ? blocker.test : "english";
-    return { test, target: num(blocker.target), have: num(blocker.have), prep: "english" };
+    return { test, target: num(blocker.target), have: num(blocker.have) };
   }
   return null;
 }

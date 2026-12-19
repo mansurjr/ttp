@@ -1,14 +1,13 @@
 // Interface text for Matches (spec F5, F6). One place, so Uzbek and Russian can follow (spec 3.4).
-// Short sentences that a student with IELTS 5.5 can understand.
+// Short sentences that a student with IELTS 5.5 can understand. Explanations live in info icons (tips).
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 export const matchesText = {
   title: "Matches",
   metaTitle: "Matches · TopTierPrep AI",
-  subtitle: "Universities sorted by how well they fit you. Code calculates every number from official sources.",
+  tip: "Universities sorted by how well they fit you. Code calculates every number from published facts. Not AI.",
   demoBadge: "Demo student (fictional)",
-  scoredBy: "Written by code from published facts. Not AI.",
   sections: {
     match: "Matches",
     matchHelp: "Nothing blocks you. Sorted by match score.",
@@ -23,8 +22,6 @@ export const matchesText = {
   },
   health: {
     title: "List health check",
-    summary: (ambitious: number, target: number, accessible: number) =>
-      `Your list has ${ambitious} Ambitious, ${target} Target and ${accessible} More Accessible.`,
     addSafer: (n: number) => `Add at least ${plural(n, "safer option", "safer options")}.`,
     balanced: "Your list has enough safer options.",
     tip: "A good list mixes levels, so one result does not decide everything.",
@@ -35,7 +32,6 @@ export const matchesText = {
   card: {
     matchScore: "Match score",
     lowData: "Low data",
-    program: "Program",
     programNotConfirmed: "Program not confirmed",
     reasons: "Why it fits",
     warning: "Check this",
@@ -94,16 +90,13 @@ export const matchesText = {
     title: "Cost X-Ray, year 1",
     rate: (currency: string, rateDate: string) => `${currency} converted to US$ with the official rate of ${rateDate}.`,
     rateNotConfirmed: (currency: string) => `${currency} rate date not confirmed.`,
-    year: (year: string) => `Prices for ${year}`,
-    zeroKnown: "Could be $0 for the published costs. Other costs not confirmed.",
-    perYear: "a year",
-    full: "Open the full Cost X-Ray",
+    year: (year: string) => `Prices for ${year}.`,
   },
   deadline: {
     title: "Next deadline",
     left: (days: number) => (days === 0 ? "Closes today" : `${plural(days, "day", "days")} left`),
-    time: (time: string, zone: string | null) => `${time}${zone ? ` (${zone})` : ""}`,
     checkTime: "Check the time on the official page.",
+    lastCycle: "Last cycle",
     yearNotConfirmed: "Date from the last cycle. This year's date is not confirmed.",
     none: "Not confirmed",
   },
@@ -130,12 +123,6 @@ export const matchesText = {
     duolingo: "Duolingo English Test",
     english: "English test",
   } as Record<string, string>,
-  prep: {
-    sat: "Start SAT Prep",
-    english: "Start IELTS Prep",
-    url: "https://toptierprep.com",
-    note: "Opens TopTierPrep in a new tab",
-  },
   diplomas: {
     national: "National diploma",
     a_level: "A-level",

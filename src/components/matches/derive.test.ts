@@ -121,9 +121,9 @@ describe("lists and the health check (spec F5)", () => {
 
 describe("scoreTarget and shortName", () => {
   it("turns a Not Yet blocker into a goal", () => {
-    expect(scoreTarget({ code: "english_below_minimum", test: "ielts", have: 6, target: 6.5 })).toEqual({ test: "ielts", target: 6.5, have: 6, prep: "english" });
-    expect(scoreTarget({ code: "sat_missing", target: 1350 })).toEqual({ test: "sat", target: 1350, have: null, prep: "sat" });
-    expect(scoreTarget({ code: "english_missing" })).toEqual({ test: "english", target: null, have: null, prep: "english" });
+    expect(scoreTarget({ code: "english_below_minimum", test: "ielts", have: 6, target: 6.5 })).toEqual({ test: "ielts", target: 6.5, have: 6 });
+    expect(scoreTarget({ code: "sat_missing", target: 1350 })).toEqual({ test: "sat", target: 1350, have: null });
+    expect(scoreTarget({ code: "english_missing" })).toEqual({ test: "english", target: null, have: null });
     expect(scoreTarget({ code: "diploma_not_accepted", accepted: ["a_level"] })).toBeNull();
   });
 

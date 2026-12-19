@@ -1,12 +1,6 @@
 // Interface text for Next Best Move (spec 2.4, 3.4). Short sentences, no promises (spec 1.6 rule 3).
 import type { FundingGroup } from "@/logic/opportunities";
 
-// Course links (spec 2.4 "Link to TopTierPrep courses"). One place, so they are easy to change.
-export const PREP_LINKS = {
-  sat: "https://toptierprep.com",
-  ielts: "https://toptierprep.com",
-} as const;
-
 const MAJORS: Record<string, string> = {
   computer_science: "Computer Science",
   engineering: "Engineering",
@@ -48,7 +42,7 @@ const plain = (code: string) => code.replaceAll("_", " ");
 
 export const nm = {
   title: "Next Best Move",
-  subtitle: "What could you change to get more real options? We test one change at a time on a copy of your profile. Your saved profile does not change.",
+  tip: "What could you change to get more real options? We test one change at a time on a copy of your profile. Your saved profile does not change.",
   demoBadge: "Demo student (fictional)",
   today: {
     title: "Your situation today",
@@ -59,9 +53,9 @@ export const nm = {
     notYet: "Not Yet",
     budget: "Family budget per year",
     budgetNotConfirmed: "Not confirmed",
-    aboutUsd: (usd: string, rateDate: string | null) => (rateDate ? `About ${usd} (rate of ${rateDate})` : `About ${usd}`),
+    aboutUsd: (usd: string) => `About ${usd}`,
+    rateOf: (rateDate: string) => `Converted with the official rate of ${rateDate}.`,
     groupsTitle: "Your Matches by funding group",
-    groupCount: (n: number) => (n === 1 ? "1 program" : `${n} programs`),
   },
   groups: {
     1: { label: "Within reach by policy", help: "Published policy funding could close the gap." },
@@ -84,7 +78,6 @@ export const nm = {
     year: (year: number) => `Start in ${year} instead`,
     major: (major: string) => `Try your second-choice major: ${major}`,
   },
-  nowTarget: "Now and target",
   field: { sat: "SAT", ielts: "IELTS", countries: "Countries", year: "Start year", major: "Major" },
   anyCountry: "Any country",
   newPrograms: "New programs meeting requirements",
@@ -92,7 +85,6 @@ export const nm = {
   noNewFunding: "No new funding options",
   moneyEffect: "Money effect",
   deadline: "Deadline",
-  sources: "Sources",
   confirmed: "Confirmed",
   notConfirmed: "Not confirmed",
   nothingConfirmed: "No key rule confirmed yet",
@@ -114,7 +106,6 @@ export const nm = {
   newNotYet: (name: string, reason: string) => `${name} moves into Not Yet: ${reason}.`,
   choose: "Choose This Path",
   chooseHelp: "Opens the university page. Saving a path with your approval comes next.",
-  prep: { sat: "SAT prep on TopTierPrep", ielts: "IELTS prep on TopTierPrep" },
   noPromise: "Reaching a target does not guarantee admission or funding.",
   effort: { 1: "Effort: low", 2: "Effort: medium", 3: "Effort: high" } as Record<number, string>,
   funding: {

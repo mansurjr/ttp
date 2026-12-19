@@ -1,7 +1,8 @@
 // One card in the Matches list (spec F5): score, level, reasons, one warning, Where You Stand, Cost X-Ray, deadline.
 import { Icon, icons } from "@/components/ui/icons";
 import Link from "next/link";
-import { Badge, Card, LEVEL_TONE } from "@/components/ui/ui";
+import { BUTTON, InfoTip, Panel } from "@/components/ui/surface";
+import { Badge, LEVEL_TONE } from "@/components/ui/ui";
 import { matchesText as m } from "@/content/matches";
 import { t } from "@/content/en";
 import type { StudentInput, UniversityCard, UniversityRecord } from "@/logic/evaluate";
@@ -36,24 +37,27 @@ export function CardHeader({ record, student }: { record: UniversityRecord; stud
   const { program } = pickProgram(student, record.programs);
   return (
     <div className="min-w-0">
-      <h3 className="text-lg font-semibold leading-snug text-navy">{u.name}</h3>
-      <p className="text-sm text-muted">{u.city ? `${u.city}, ${u.country}` : u.country}</p>
-      <p className="mt-1 text-sm text-ink">
-        <span className="text-muted">{m.card.program}: </span>
-        {program ? program.name : m.card.programNotConfirmed}
+      <h3 className="font-display text-lg font-semibold leading-snug text-navy">{u.name}</h3>
+      <p className="mt-0.5 text-sm text-muted">{u.city ? `${u.city}, ${u.country}` : u.country}</p>
+      <p className="mt-2 flex items-start gap-1.5 text-sm text-ink">
+        <Icon icon={icons.fit} size={15} className="mt-0.5 text-muted" />
+        <span>{program ? program.name : m.card.programNotConfirmed}</span>
       </p>
     </div>
   );
 }
 
-/** The match score always comes with the "not a chance" text (spec F5). */
+/** The match score keeps its "fit, not chance" meaning in the info icon (spec F5, 1.6 rule 3). */
 export function ScoreBlock({ card }: { card: UniversityCard }) {
   return (
-    <div className="shrink-0 sm:text-right">
-      <p className="text-xs text-muted">{m.card.matchScore}</p>
-      <p className="text-3xl font-semibold leading-none text-navy">
+    <div className="flex shrink-0 flex-col gap-1.5 sm:items-end">
+      <p className="font-display text-4xl font-semibold leading-none text-navy">
         {card.match.shown}
-        <span className="ml-1 text-sm font-normal text-muted">/ 100</span>
+        <span className="ml-1 font-sans text-sm font-normal text-muted">/100</span>
+      </p>
+      <p className="flex items-center gap-1 text-xs font-medium text-muted">
+        {m.card.matchScore}
+        <InfoTip text={t.fitNotChance} align="end" />
       </p>
     </div>
   );
@@ -69,20 +73,27 @@ export function LevelBadges({ card }: { card: UniversityCard }) {
   );
 }
 
+export function DetailsLink({ slug }: { slug: string }) {
+  return (
+    <Link href={`/universities/${slug}`} className={BUTTON.secondary}>
+      {m.card.details} <Icon icon={icons.next} size={14} />
+    </Link>
+  );
+}
+
 export function MatchCard({ record, card, student, rateDates }: { record: UniversityRecord; card: UniversityCard; student: StudentInput; rateDates: Record<string, string> }) {
   const stand = whereYouStand(student.tests, record, card);
   const reasons = reasonsFor(card, stand, pickProgram(student, record.programs));
   const warning = warningFor(card, (code) => code in t.warnings);
 
   return (
-    <Card className="flex flex-col gap-4">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+    <Panel className="flex flex-col gap-6">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <CardHeader record={record} student={student} />
         <ScoreBlock card={card} />
       </div>
-      <p className="-mt-2 text-xs text-muted">{t.fitNotChance}</p>
 
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <LevelBadges card={card} />
         <Badge tone="info">
           {m.card.moneyScore}: {card.money.score}
@@ -92,11 +103,11 @@ export function MatchCard({ record, card, student, rateDates }: { record: Univer
 
       {reasons.length ? (
         <div>
-          <h4 className="text-xs font-semibold uppercase tracking-wide text-navy">{m.card.reasons}</h4>
-          <ul className="mt-2 space-y-1 text-sm text-ink">
+          <h4 className="text-sm font-semibold text-navy">{m.card.reasons}</h4>
+          <ul className="mt-2 space-y-1.5 text-sm text-ink">
             {reasons.map((r) => (
               <li key={r.code} className="flex gap-2">
-                <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-blue" aria-hidden="true" />
+                <Icon icon={icons.done} size={15} className="mt-0.5 text-ok" />
                 {reasonText(r)}
               </li>
             ))}
@@ -105,9 +116,12 @@ export function MatchCard({ record, card, student, rateDates }: { record: Univer
       ) : null}
 
       {warning ? (
-        <p className="rounded-lg bg-warn-soft px-3 py-2 text-sm text-warn">
-          <span className="font-semibold">{m.card.warning}: </span>
-          {warningText(warning)}
+        <p className="flex gap-2 rounded-xl bg-warn-soft px-4 py-3 text-sm text-warn">
+          <Icon icon={icons.warning} size={16} className="mt-0.5" />
+          <span>
+            <span className="font-semibold">{m.card.warning}: </span>
+            {warningText(warning)}
+          </span>
         </p>
       ) : null}
 
@@ -115,9 +129,9 @@ export function MatchCard({ record, card, student, rateDates }: { record: Univer
       <MiniXray xray={card.xray} record={record} rateDates={rateDates} />
       <DeadlineLine next={card.nextDeadline} record={record} />
 
-      <Link href={`/universities/${record.university.slug}`} className="mt-auto text-sm font-medium text-blue hover:underline">
-        {m.card.details} <Icon icon={icons.next} size={14} />
-      </Link>
-    </Card>
+      <div className="mt-auto">
+        <DetailsLink slug={record.university.slug} />
+      </div>
+    </Panel>
   );
 }

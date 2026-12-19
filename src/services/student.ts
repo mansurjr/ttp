@@ -8,6 +8,8 @@ export interface Student {
   profileId: string;
   firstName: string | null;
   isDemo: boolean;
+  /** False when the profile has no budget: the matching input turns it into 0, the screens say "Not confirmed". */
+  budgetKnown: boolean;
   input: StudentInput;
 }
 
@@ -35,6 +37,7 @@ export async function getStudent(): Promise<Student | null> {
     profileId: profile.id,
     firstName: profile.first_name,
     isDemo: profile.is_demo_copy,
+    budgetKnown: profile.budget_amount != null,
     input: {
       citizenship: profile.citizenship ?? "",
       residenceCountry: profile.residence_country,

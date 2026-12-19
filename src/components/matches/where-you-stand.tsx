@@ -1,4 +1,5 @@
 // Where You Stand (spec F5): three small bars from published numbers only. No percentages.
+import { InfoTip } from "@/components/ui/surface";
 import { matchesText as m } from "@/content/matches";
 import type { Stand } from "./derive";
 
@@ -24,9 +25,9 @@ function Bar({ label, value, filled, tone }: { label: string; value: string; fil
     <div className="flex items-center gap-3">
       <dt className="w-16 shrink-0 text-xs font-medium text-muted">{label}</dt>
       <dd className="flex min-w-0 flex-1 items-center gap-3">
-        <span className="flex w-20 shrink-0 gap-1" aria-hidden="true">
+        <span className="flex w-24 shrink-0 gap-1" aria-hidden="true">
           {[0, 1, 2].map((i) => (
-            <span key={i} className={`h-1.5 flex-1 rounded-full ${i < filled ? FILL[tone] : "bg-line"}`} />
+            <span key={i} className={`h-2 flex-1 rounded-full ${i < filled ? FILL[tone] : "bg-line"}`} />
           ))}
         </span>
         <span className={`text-xs font-medium ${TEXT[tone]}`}>{value}</span>
@@ -41,8 +42,11 @@ export function WhereYouStand({ stand }: { stand: Stand }) {
   const [fuFill, fuTone] = FUNDING[stand.funding];
   return (
     <div>
-      <h4 className="text-xs font-semibold uppercase tracking-wide text-navy">{m.stand.title}</h4>
-      <dl className="mt-2 space-y-2">
+      <div className="flex items-center gap-1.5">
+        <h4 className="text-sm font-semibold text-navy">{m.stand.title}</h4>
+        <InfoTip text={m.stand.help} />
+      </div>
+      <dl className="mt-3 space-y-2.5">
         <Bar label={m.stand.sat} value={m.stand.satLabels[stand.sat]} filled={satFill} tone={satTone} />
         <Bar label={m.stand.english} value={m.stand.englishLabels[stand.english]} filled={enFill} tone={enTone} />
         <Bar label={m.stand.funding} value={m.stand.fundingLabels[stand.funding]} filled={fuFill} tone={fuTone} />

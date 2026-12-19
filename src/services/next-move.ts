@@ -12,7 +12,7 @@ export interface NextMoveData {
   result: OpportunityResult;
   sources: Record<string, SourceRow>;
   countryNames: Record<string, string>;
-  /** The family budget in US cents, or null when there is no rate for its currency (spec 4.5). */
+  /** The family budget in US cents, or null when there is no budget or no rate for its currency (spec 4.5). */
   budgetUsdCents: number | null;
   rateDate: string | null;
   universityCount: number;
@@ -39,7 +39,7 @@ export async function loadNextMove(): Promise<NextMoveData | null> {
     result,
     sources,
     countryNames,
-    budgetUsdCents: hasRate ? toUsdCents(amount, currency, rates) : null,
+    budgetUsdCents: student.budgetKnown && hasRate ? toUsdCents(amount, currency, rates) : null,
     rateDate: currency === "USD" ? null : dates[currency] ?? null,
     universityCount: records.length,
   };
