@@ -27,9 +27,9 @@ export async function startDemo(): Promise<void> {
   redirect("/dashboard");
 }
 
-/** Ends the session. A demo copy stays until its anonymous user is cleaned up. */
+/** Ends the session on this device only. A demo copy stays until its anonymous user is cleaned up. */
 export async function signOut(): Promise<void> {
   const db = await createClient();
-  await db.auth.signOut();
+  await db.auth.signOut({ scope: "local" });
   redirect("/");
 }

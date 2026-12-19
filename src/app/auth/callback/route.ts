@@ -1,0 +1,33 @@
+// Google sends the student back here with a one-time code (spec F2). We swap it for a session, then go on.
+import { NextResponse, type NextRequest } from "next/server";
+import { z } from "zod";
+import { AFTER_SIGN_IN } from "@/config/auth";
+import { createClient } from "@/lib/supabase/server";
+import { originFromHeaders, safeNextPath } from "@/logic/auth-form";
+
+const code = z.string().min(1).max(512);
+
+export async function GET(request: NextRequest) {
+  const params = request.nextUrl.searchParams;
+  const next = safeNextPath(params.get("next"));
+  const origin =
+    originFromHeaders({
+      host: request.headers.get("host"),
+      forwardedHost: request.headers.get("x-forwarded-host"),
+      forwardedProto: request.headers.get("x-forwarded-proto"),
+    }) ?? request.nextUrl.origin;
+
+  const parsed = code.safeParse(params.get("code"));
+  if (parsed.success) {
+    const db = await createClient();
+    const { error } = await db.auth.exchangeCodeForSession(parsed.data);
+    // safeNextPath keeps only same-site paths; the origin check is a second lock on the door.
+    const target = new URL(next, origin);
+    if (!error) return NextResponse.redirect(target.origin === new URL(origin).origin ? target : new URL(AFTER_SIGN_IN, origin));
+  }
+  // Google said no, the code expired, or the link was opened twice. The sign-in page explains it in plain words.
+  const back = new URL("/signin", origin);
+  back.searchParams.set("error", "oauth");
+  if (next !== AFTER_SIGN_IN) back.searchParams.set("next", next);
+  return NextResponse.redirect(back);
+}
