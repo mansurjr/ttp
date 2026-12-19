@@ -33,15 +33,24 @@ export function PageTitle({ title, subtitle }: { title: string; subtitle?: strin
 const STATUS_TONE: Record<string, Tone> = { verified: "ok", last_cycle: "info", unverified: "warn", not_confirmed: "off" };
 const STATUS_ICON = { verified: icons.verified, last_cycle: icons.lastCycle, unverified: icons.warning, not_confirmed: icons.unknown };
 
-/** The small source label on every fact (spec F4). A click opens the official page. */
-export function SourceLabel({ source }: { source?: { url: string; status: string; checked_on: string; academic_year: string | null } | null }) {
+/**
+ * The small source label on every fact (spec F4). A click opens the official page.
+ * Inside a card that is itself a link, pass linked={false}: a link cannot contain another link.
+ */
+export function SourceLabel({ source, linked = true }: { source?: { url: string; status: string; checked_on: string; academic_year: string | null } | null; linked?: boolean }) {
   if (!source) return <Badge tone="off"><Icon icon={icons.unknown} size={13} className="mr-1" />{t.status.not_confirmed}</Badge>;
   const label = t.status[source.status as keyof typeof t.status] ?? source.status;
+  const title = `Checked ${source.checked_on}${source.academic_year ? `, ${source.academic_year}` : ""}`;
+  const badge = (
+    <Badge tone={STATUS_TONE[source.status] ?? "off"}>
+      <Icon icon={STATUS_ICON[source.status as keyof typeof STATUS_ICON] ?? icons.unknown} size={13} className="mr-1" />{label}
+      {linked ? <Icon icon={icons.external} size={12} className="ml-0.5 opacity-70" /> : null}
+    </Badge>
+  );
+  if (!linked) return <span className="inline-flex" title={title}>{badge}</span>;
   return (
-    <a href={source.url} target="_blank" rel="noopener noreferrer" className="inline-flex" title={`Checked ${source.checked_on}${source.academic_year ? `, ${source.academic_year}` : ""}`}>
-      <Badge tone={STATUS_TONE[source.status] ?? "off"}>
-        <Icon icon={STATUS_ICON[source.status as keyof typeof STATUS_ICON] ?? icons.unknown} size={13} className="mr-1" />{label}<Icon icon={icons.external} size={12} className="ml-0.5 opacity-70" />
-      </Badge>
+    <a href={source.url} target="_blank" rel="noopener noreferrer" className="inline-flex" title={title}>
+      {badge}
     </a>
   );
 }

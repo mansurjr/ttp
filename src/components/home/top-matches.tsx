@@ -41,7 +41,7 @@ function MatchCard({ item }: { item: EvaluatedUniversity }) {
           <p className={`text-sm font-semibold ${gap ? "text-bad" : "text-muted"}`}>
             {gap ? `${card.xray.costsComplete ? "" : `${text.atLeast} `}${moneyRange(gap)}` : t.xray.notConfirmed}
           </p>
-          <div className="mt-2"><SourceLabel source={source} /></div>
+          <div className="mt-2"><SourceLabel source={source} linked={false} /></div>
         </div>
       </Link>
     </li>
