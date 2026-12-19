@@ -69,6 +69,23 @@ export function num(value: string | undefined | null): number | null {
   return Number.isFinite(n) ? n : null;
 }
 
+/** A website from Scorecard, or null. Scorecard writes missing links as "NA", "NULL" or empty. */
+export function cleanUrl(value: string | undefined | null): string | null {
+  if (!value || value === "NA" || value === "NULL") return null;
+  return /^https?:\/\//.test(value) ? value : `https://${value}`;
+}
+
+// Scorecard lists US territories and freely associated states as "states".
+const NON_STATE_COUNTRIES: Record<string, string> = {
+  PR: "Puerto Rico", GU: "Guam", VI: "U.S. Virgin Islands", AS: "American Samoa",
+  MP: "Northern Mariana Islands", FM: "Micronesia", MH: "Marshall Islands", PW: "Palau",
+};
+
+export function countryFromState(state: string): { code: string; name: string } {
+  const name = NON_STATE_COUNTRIES[state];
+  return name ? { code: state, name } : { code: "US", name: "United States" };
+}
+
 // ---- Table row types (same columns as the migrations) ----
 
 export type SourceStatus = "verified" | "last_cycle" | "unverified" | "not_confirmed";

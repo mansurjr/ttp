@@ -9,7 +9,7 @@
 import { createReadStream, existsSync } from "node:fs";
 import { parse } from "csv-parse";
 import {
-  emptyDataset, majorGroupFromCip, num, paths, slugify, stableId, today, writeJson,
+  cleanUrl, countryFromState, emptyDataset, majorGroupFromCip, num, paths, slugify, stableId, today, writeJson,
   type Dataset, type RequirementRow, type SourceRow, type UniversityRow,
 } from "./lib";
 
@@ -31,11 +31,6 @@ const CONTROL: Record<string, UniversityRow["type"]> = {
   "2": "private_nonprofit",
   "3": "private_for_profit",
 };
-
-function url(value: string | undefined): string | null {
-  if (!value || value === "NULL") return null;
-  return /^https?:\/\//.test(value) ? value : `https://${value}`;
-}
 
 async function* rows(file: string): AsyncGenerator<Record<string, string>> {
   const parser = createReadStream(file).pipe(parse({ columns: true, bom: true, relax_quotes: true }));
@@ -99,19 +94,20 @@ async function main(): Promise<void> {
     slugs.add(slug);
 
     const universityId = stableId("university", "scorecard", unitId);
+    const country = countryFromState(r.STABBR);
     const admitRate = num(r.ADM_RATE);
     ds.universities.push({
       id: universityId,
       slug,
       name: r.INSTNM,
-      country_code: "US",
-      country: "United States",
+      country_code: country.code,
+      country: country.name,
       city: r.CITY || null,
       region: r.STABBR || null,
       type: CONTROL[r.CONTROL] ?? "unknown",
-      website: url(r.INSTURL),
+      website: cleanUrl(r.INSTURL),
       admissions_url: null,
-      net_price_calculator_url: url(r.NPCURL),
+      net_price_calculator_url: cleanUrl(r.NPCURL),
       admit_rate: admitRate,
       admit_rate_source_id: admitRate == null ? null : admissionsSource.id,
       highly_selective: null,
@@ -128,7 +124,7 @@ async function main(): Promise<void> {
         degree_level: "bachelor",
         major_group: majorGroupFromCip(p.cip),
         cip_code: p.cip,
-        language: "English",
+        language: null, // not in Scorecard: Not confirmed
         duration_years: null,
         source_id: programSource.id,
       });
