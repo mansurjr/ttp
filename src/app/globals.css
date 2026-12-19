@@ -75,6 +75,10 @@
   @keyframes overlay-out { from { opacity: 1; } to { opacity: 0; } }
   @keyframes sheet-in { from { transform: translateY(100%); } to { transform: none; } }
   @keyframes sheet-out { from { transform: none; } to { transform: translateY(100%); } }
+
+  /* The 3D art on the Home plan cards bobs gently (plan-cards.tsx, motion-safe only). */
+  --animate-plan-float: plan-float 6s ease-in-out infinite;
+  @keyframes plan-float { 0%, 100% { transform: none; } 50% { transform: translateY(-3px); } }
 }
 
 body {

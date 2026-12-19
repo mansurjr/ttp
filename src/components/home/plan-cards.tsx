@@ -1,7 +1,7 @@
 // "Your plan" on Home (spec F22): three cards, one key number each. Every number comes from src/logic.
+import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import type { IconSvgElement } from "@hugeicons/react";
 import { actionText } from "@/components/next-move/describe";
 import { Icon, icons } from "@/components/ui/icons";
 import { t } from "@/content/en";
@@ -14,25 +14,51 @@ const text = homeText.plan;
 
 // Only TopTierPrep colors (globals.css). The light card uses navy text, the dark ones white.
 const THEMES = {
-  blue: { card: "bg-linear-to-br from-blue to-blue/75 text-white", art: "text-white/20", line: "text-white/85" },
-  navy: { card: "bg-linear-to-br from-navy to-blue text-white", art: "text-white/15", line: "text-white/80" },
-  light: { card: "bg-linear-to-br from-info-soft to-card text-navy ring-1 ring-inset ring-blue/10", art: "text-blue/15", line: "text-navy/75" },
+  blue: { card: "bg-linear-to-br from-blue to-blue/75 text-white", line: "text-white/85" },
+  navy: { card: "bg-linear-to-br from-navy to-blue text-white", line: "text-white/80" },
+  light: { card: "bg-linear-to-br from-info-soft to-card text-navy ring-1 ring-inset ring-blue/10", line: "text-navy/75" },
 } as const;
 
-function PlanCard({ theme, icon, title, value, line, href, button }: {
+// Decorative 3D art (public/illustrations/home, 512 px renders). Each piece leans its own way, and the
+// idle float is offset per card so the three do not bob in sync.
+const ART = {
+  blue: { src: "/illustrations/home/matches.png", tilt: "-rotate-4 motion-safe:group-hover:-rotate-1", float: "[animation-delay:0s]" },
+  navy: { src: "/illustrations/home/cost.png", tilt: "rotate-3 motion-safe:group-hover:rotate-6", float: "[animation-delay:-2s]" },
+  light: { src: "/illustrations/home/next-move.png", tilt: "rotate-5 motion-safe:group-hover:rotate-2", float: "[animation-delay:-4s]" },
+} as const;
+
+// The art sits in the bottom-right corner and bleeds off it. Its width follows the card width so the object
+// always stays right of the widest button ("Open Cost X-Ray"), and it hides on cards too narrow for it.
+// cqw and @max-[...] measure the card's content box (card width minus the 48 px padding).
+const ART_BOX =
+  "pointer-events-none absolute -bottom-8 -right-6 w-[min(136px,calc(113cqw_-_138px))] sm:w-[min(168px,calc(113cqw_-_138px))] @max-[212px]:hidden";
+
+function PlanCard({ theme, title, value, line, href, button, className = "" }: {
   theme: keyof typeof THEMES;
-  icon: IconSvgElement;
   title: string;
   value: ReactNode;
   line: string | null;
   href: string;
   button: string;
+  className?: string;
 }) {
   const style = THEMES[theme];
+  const art = ART[theme];
   return (
-    <li className={`relative flex min-h-60 flex-col overflow-hidden rounded-3xl p-6 shadow-sm ${style.card}`}>
-      <span aria-hidden="true" className={`pointer-events-none absolute -bottom-6 -right-6 ${style.art}`}>
-        <Icon icon={icon} size={136} />
+    <li
+      className={`@container group relative flex min-h-60 flex-col overflow-hidden rounded-3xl p-6 shadow-sm transition-transform duration-200 ease-out motion-safe:hover:-translate-y-1 ${style.card} ${className}`}
+    >
+      <span aria-hidden="true" className={ART_BOX}>
+        <span className={`block transition-transform duration-200 ease-out motion-safe:group-hover:scale-[1.03] ${art.tilt}`}>
+          <Image
+            src={art.src}
+            alt=""
+            width={512}
+            height={512}
+            sizes="(min-width: 640px) 168px, 136px"
+            className={`h-auto w-full motion-safe:animate-plan-float ${art.float}`}
+          />
+        </span>
       </span>
       <h3 className="relative text-base font-semibold">{title}</h3>
       <div className="relative mb-6 mt-4 min-w-0">
@@ -64,10 +90,10 @@ export function PlanCards({ matches, notYet, gap, move, matchHref, className = "
   return (
     <section aria-labelledby="home-plan" className={className}>
       <h2 id="home-plan" className="font-display text-xl font-semibold text-navy">{text.title}</h2>
-      <ul className="mt-4 grid gap-4 md:grid-cols-3">
+      {/* Next to the checklist column (lg) three cards got too narrow for their buttons, so the plan goes 2 + 1 there. */}
+      <ul className="mt-4 grid gap-4 md:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3">
         <PlanCard
           theme="blue"
-          icon={icons.matches}
           title={text.matches.title}
           value={<Big>{matches}</Big>}
           line={text.matches.notYet(notYet)}
@@ -76,7 +102,6 @@ export function PlanCards({ matches, notYet, gap, move, matchHref, className = "
         />
         <PlanCard
           theme="navy"
-          icon={icons.funding}
           title={text.cost.title}
           value={gap ? <Medium>{gap.atLeast ? `${t.xray.atLeast} ` : ""}{moneyRange(gap.gap)}</Medium> : <Medium>{t.xray.notConfirmed}</Medium>}
           line={gap ? text.cost.gapAt(gap.name) : matches ? null : text.cost.noMatches}
@@ -85,7 +110,7 @@ export function PlanCards({ matches, notYet, gap, move, matchHref, className = "
         />
         <PlanCard
           theme="light"
-          icon={icons.nextMove}
+          className="lg:col-span-2 xl:col-span-1"
           title={text.move.title}
           value={move ? (
             <Big>
