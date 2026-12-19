@@ -82,7 +82,27 @@ async function main(): Promise<void> {
   await db.exec(`select set_config('request.jwt.claim.sub', '${b}', false);`);
   const tasksForB = await one(`select count(*)::int as n from public.tasks`);
   await expect("Student B cannot see Student A's tasks", tasksForB.n, 0);
+
+  // The daily AI limit and the parent's confirmation are written only by the server (spec 6.6, 6.11).
+  const refused = async (sql: string) => {
+    try {
+      await db.exec(sql);
+      return false;
+    } catch {
+      return true;
+    }
+  };
+  await expect("Student cannot write their own AI usage counter", await refused(`insert into public.ai_usage (profile_id, date, questions) values (public.my_profile_id(), current_date, 0)`), true);
+  await expect("Student cannot set the parent's confirmation", await refused(`insert into public.consents (profile_id, share_for_training, guardian_confirmed) values (public.my_profile_id(), true, true)`), true);
   await db.exec(`reset role`);
+
+  // A scholarship removed from the checked data must not break a student's funding plan.
+  const [scholarship] = (await db.query<{ id: string; university_id: string }>(`select id, university_id from public.scholarships limit 1`)).rows;
+  const [plan] = (await db.query<{ id: string }>(`insert into public.funding_plans (profile_id, university_id) select id, '${scholarship.university_id}' from public.profiles where user_id = '${a}' returning id`)).rows;
+  await db.exec(`insert into public.funding_items (plan_id, scholarship_id, name, status) values ('${plan.id}', '${scholarship.id}', 'Test award', 'potential')`);
+  const removed = !(await refused(`delete from public.scholarships where id = '${scholarship.id}'`));
+  const kept = await one(`select count(*)::int as n from public.funding_items where plan_id = '${plan.id}' and scholarship_id is null`);
+  await expect("Removing a scholarship keeps the student's funding item", [removed, kept.n], [true, 1]);
 
   await db.close();
 }
