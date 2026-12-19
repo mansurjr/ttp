@@ -1,6 +1,8 @@
 "use client";
 // One value next to the median and average, as short horizontal bars (shadcn chart on Recharts).
 // The university is blue and the benchmarks are grey, so the eye goes to the university first.
+// The bars are drawn at once: no grow-in (user rule: no moving animations). The values are printed next to the
+// bars and there is no tooltip, so the Recharts keyboard layer is off: it only added an empty tab stop.
 import { Bar, BarChart, Cell, LabelList, XAxis, YAxis } from "recharts";
 import { ChartContainer, type ChartConfig } from "@/components/shadcn/chart";
 import { money } from "@/lib/format";
@@ -19,12 +21,13 @@ const FORMAT = {
 export function CompareBars({ items, kind }: { items: CompareItem[]; kind: keyof typeof FORMAT }) {
   const config = { value: { label: "Value", color: "var(--blue)" } } satisfies ChartConfig;
   const format = FORMAT[kind];
+  // Recharts focuses an inner layer (tabindex -1) on a click: the focus class keeps a dark box from showing.
   return (
-    <ChartContainer config={config} className="aspect-auto w-full" style={{ height: items.length * 40 + 8 }}>
-      <BarChart data={items} layout="vertical" margin={{ left: 0, right: 64, top: 4, bottom: 4 }} barCategoryGap={10}>
+    <ChartContainer config={config} className="aspect-auto w-full [&_g:focus]:outline-hidden" style={{ height: items.length * 40 + 8 }}>
+      <BarChart data={items} layout="vertical" margin={{ left: 0, right: 64, top: 4, bottom: 4 }} barCategoryGap={10} accessibilityLayer={false}>
         <XAxis type="number" dataKey="value" hide domain={[0, "dataMax"]} />
         <YAxis type="category" dataKey="label" width={112} tickLine={false} axisLine={false} tick={{ fontSize: 12 }} interval={0} />
-        <Bar dataKey="value" radius={[0, 8, 8, 0]} maxBarSize={22} animationDuration={700} animationEasing="ease-out" isAnimationActive>
+        <Bar dataKey="value" radius={[0, 8, 8, 0]} maxBarSize={22} isAnimationActive={false}>
           {items.map((item) => (
             <Cell key={item.label} fill={item.emphasis ? "var(--blue)" : "var(--line)"} />
           ))}
