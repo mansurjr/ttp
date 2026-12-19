@@ -34,6 +34,7 @@ Amazon SES, Namecheap Private Email and others all speak SMTP):
 |---|---|---|
 | Confirm email, reset password, magic link, email change, invite, reauthentication | Supabase Auth (GoTrue) | `public/email/*.html`, built from `src/emails/auth.ts` |
 | Deadline reminders (30, 14, 7, 3 and 1 days before) and the weekly plan email | The app (`src/lib/email`) | `src/emails/reminder.ts`, `src/emails/digest.ts` |
+| Welcome email, once per new account | The app (`src/services/welcome.ts`) | `src/emails/welcome.ts` |
 
 Reminders are opt-in (`email_preferences`, migration `0009_email.sql`) and go only to real accounts whose address
 was proven: the student opened a link we sent to it (sign-up confirmation, or the email-change link a demo account
@@ -42,13 +43,20 @@ without a link (while `MAILER_AUTOCONFIRM` is on) never gets reminder mail, and 
 `mailer_autoconfirm: true` the run sends nothing at all (logged as `skipped`, `error_code = 'autoconfirm_on'`).
 Without `SMTP_HOST` nothing is sent either: due reminders are logged as `skipped` and go out once email works.
 
+The welcome email follows the same address rule. It goes out once per account (key `welcome:<user id>` in
+`email_log`), only within 24 hours of the confirmation, and is queued from `/auth/confirm` (password sign-ups and guests
+that sign up, after they open the link) and `/auth/callback` (Google). It needs migration
+`0010_welcome_email.sql`: without it every welcome is refused by the database (check violation `23514`), nothing is
+sent and the only trace is a `[welcome] not sent` line in the app log.
+
 ### Order of the steps
 
 1. Apply `supabase/migrations/0009_email.sql` (step 0 below).
-2. DNS for the domain (step 1), until the provider shows the domain as verified.
-3. GoTrue: real SMTP, the templates, and `GOTRUE_MAILER_AUTOCONFIRM=false` (step 3). Sign up once with a real inbox
+2. Apply `supabase/migrations/0010_welcome_email.sql` (step 0 below). Auto-deploy does not run migrations.
+3. DNS for the domain (step 1), until the provider shows the domain as verified.
+4. GoTrue: real SMTP, the templates, and `GOTRUE_MAILER_AUTOCONFIRM=false` (step 3). Sign up once with a real inbox
    and check that the confirmation and reset emails arrive and their links work.
-4. Only then the app's `SMTP_*`, `SITE_URL` and `CRON_SECRET` (step 2), and `up -d` again.
+5. Only then the app's `SMTP_*`, `SITE_URL` and `CRON_SECRET` (step 2), and `up -d` again.
 
 ### 0. Database
 
@@ -62,6 +70,18 @@ runs it once for the users deleted before. It needs `postgres` to be allowed to 
 ```sql
 select to_regclass('public.email_preferences'), to_regclass('public.email_log'),
        has_function_privilege('authenticated', 'public.forget_deleted_auth_users()', 'execute');  -- false
+```
+
+Then apply `0010_welcome_email.sql` once, the same way. It lets `email_log` hold the welcome email (kind `welcome`):
+
+```sh
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/0010_welcome_email.sql
+```
+
+Check afterwards; the answer must include `'welcome'`:
+
+```sql
+select pg_get_constraintdef(oid) from pg_constraint where conname = 'email_log_kind_check';
 ```
 
 ### 1. DNS for the sending domain
