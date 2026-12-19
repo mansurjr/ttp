@@ -65,7 +65,7 @@ export const SOURCES: Record<string, CheckedSource> = {
   mit_deadlines: { url: "https://mitadmissions.org/apply/firstyear/deadlines-requirements/", title: "MIT first-year deadlines and requirements", year: "2026-27", status: "verified", checkedOn: "2026-12-17", checkedBy: SPEC },
   mit_cost: { url: "https://sfs.mit.edu/undergraduate-students/the-cost-of-attendance/coa/", title: "MIT cost of attendance", year: "2026-27", status: "verified", checkedOn: "2026-12-17", checkedBy: SPEC },
   mit_aid_dates: { url: "https://sfs.mit.edu/undergraduate-students/apply-for-aid/deadlines-process/", title: "MIT financial aid deadlines", year: "2026-27", status: "verified", checkedOn: "2026-12-17", checkedBy: SPEC },
-  mit_affordable: { url: "https://sfs.mit.edu/undergraduate-students/the-cost-of-attendance/making-mit-affordable/", title: "Making MIT affordable", year: "2025-26", status: "verified", checkedOn: "2026-12-19", checkedBy: AGENT, note: "\"need blind and full need for all of our undergraduate students, domestic and international\"" },
+  mit_affordable: { url: "https://sfs.mit.edu/undergraduate-students/the-cost-of-attendance/making-mit-affordable/", title: "Making MIT affordable", year: "2025-26", status: "last_cycle", checkedOn: "2026-12-19", checkedBy: AGENT, note: "\"need blind and full need for all of our undergraduate students, domestic and international\"" },
   mit_facts: { url: "https://facts.mit.edu/undergraduate-admissions/", title: "MIT Facts: undergraduate admissions", year: "Class of 2029 (Fall 2025)", status: "last_cycle", checkedOn: "2026-12-19", checkedBy: AGENT, note: "1,334 offers of 29,281 applicants (4.6%). Same numbers in MIT's Common Data Set 2025-26" },
   mit_essays: { url: "https://mitadmissions.org/apply/firstyear/essays-activities-academics/", title: "MIT essays, activities and academics", year: "2026-27", status: "verified", checkedOn: "2026-12-18", checkedBy: SPEC },
 
@@ -78,7 +78,8 @@ export const SOURCES: Record<string, CheckedSource> = {
 
   mbzuai_admission: { url: "https://mbzuai.ac.ae/study/ug-admission-process/", title: "MBZUAI undergraduate admission process", year: "2027", status: "verified", checkedOn: "2026-12-17", checkedBy: SPEC, note: "On 19 Dec the site returned HTTP 403 to automatic checks. Open it in a browser to re-check" },
 
-  hkust_fees: { url: "https://join.hkust.edu.hk/fees", title: "HKUST fees", year: "2027-28", status: "verified", checkedOn: "2026-12-18", checkedBy: SPEC, note: "Hall rates are 2026 rates" },
+  hkust_fees: { url: "https://join.hkust.edu.hk/fees", title: "HKUST fees", year: "2027-28", status: "verified", checkedOn: "2026-12-18", checkedBy: SPEC },
+  hkust_fees_2026: { url: "https://join.hkust.edu.hk/fees", title: "HKUST fees: hall and personal costs", year: "2026-27", status: "last_cycle", checkedOn: "2026-12-18", checkedBy: SPEC, note: "Hall rates and personal expenses are 2026 rates. The 2027-28 rates are not published yet" },
   hkust_dates: { url: "https://join.hkust.edu.hk/admissions/international-qualifications-requirements/application-procedures", title: "HKUST application procedures (international qualifications)", year: "2027 intake", status: "verified", checkedOn: "2026-12-19", checkedBy: AGENT },
   hkust_requirements: { url: "https://join.hkust.edu.hk/admissions/international-qualifications", title: "HKUST international qualifications", year: "2027 intake", status: "verified", checkedOn: "2026-12-19", checkedBy: AGENT, note: "English requirement applies; the minimum IELTS/TOEFL scores did not load (dynamic tabs)" },
   hkust_scholarships: { url: "https://sfao.hkust.edu.hk/page.php?i=27", title: "HKUST scholarships for non-local students", year: "2027-28", status: "verified", checkedOn: "2026-12-18", checkedBy: SPEC },
@@ -197,9 +198,9 @@ export const CHECKED_UNIVERSITIES: CheckedUniversity[] = [
     ],
     costs: [
       { category: "tuition", min: 260000, currency: "HKD", year: "2027-28", source: "hkust_fees" },
-      { category: "housing", min: 21000, max: 51000, currency: "HKD", year: "2026-27", appliesToYears: [1], note: "University hall, first year (2026 rates)", source: "hkust_fees" },
-      { category: "housing", min: 4500, max: 18000, currency: "HKD", year: "2026-27", frequency: "monthly", appliesToYears: [2, 3, 4], note: "Off-campus estimate for later years", source: "hkust_fees" },
-      { category: "personal", min: 65000, currency: "HKD", year: "2026-27", note: "Personal expenses, about", source: "hkust_fees" },
+      { category: "housing", min: 21000, max: 51000, currency: "HKD", year: "2026-27", appliesToYears: [1], note: "University hall, first year (2026 rates)", source: "hkust_fees_2026" },
+      { category: "housing", min: 4500, max: 18000, currency: "HKD", year: "2026-27", frequency: "monthly", appliesToYears: [2, 3, 4], note: "Off-campus estimate for later years", source: "hkust_fees_2026" },
+      { category: "personal", min: 65000, currency: "HKD", year: "2026-27", note: "Personal expenses, about", source: "hkust_fees_2026" },
       { category: "application_fee", min: 600, currency: "HKD", year: "2027 intake", frequency: "once", source: "hkust_fees" },
     ],
     scholarships: [
