@@ -47,3 +47,24 @@ export const AI_LIMITS = {
 
 // A university's data counts as "checked" only in this tier (see supabase/migrations/0001).
 export const MATCHING_DATA_TIER = "checked";
+
+// University Explorer (spec F21). Slider bounds are what the filter panel offers; a range at its full bounds
+// means "no filter", so universities without data stay in the list.
+export const EXPLORER = {
+  pageSize: 25,
+  /** The list only changes when the import script runs, so the server keeps it in memory this long. */
+  indexTtlMs: 10 * 60_000,
+  /** "Closing soon" quick list: an open application deadline within this many days. */
+  closingSoonDays: 60,
+  admitPercent: { min: 0, max: 100, step: 1 },
+  sat: { min: 400, max: 1600, step: 10 },
+  tuitionUsd: { min: 0, max: 100_000, step: 1_000 },
+  searchMaxLength: 100,
+  /** Search also finds majors, but only from this many letters, so "ar" does not match every arts program. */
+  majorSearchMinLength: 3,
+  /** Wait this long after the last keystroke or slider move before the list reloads. */
+  debounceMs: 300,
+} as const;
+
+/** "How it compares" medians cover every university, so they are rebuilt only this often. */
+export const BENCHMARKS_CACHE_HOURS = 6;

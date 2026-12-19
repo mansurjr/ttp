@@ -47,38 +47,6 @@ export async function loadRates(): Promise<{ rates: Record<string, number>; date
   return { rates, dates };
 }
 
-export interface ExplorerRow {
-  id: string;
-  slug: string;
-  name: string;
-  country: string;
-  country_code: string;
-  city: string | null;
-  data_tier: string;
-  admit_rate: number | null;
-  costs: { category: string; amount_min: number | null; currency: string; academic_year: string | null }[];
-  requirements: { type: string; policy: string; minimum: number | null }[];
-  deadlines: { kind: string; date: string; entry_year: number | null }[];
-}
-
-/** The public Explorer list (spec F21): hand-checked first, then official bulk data, with search. */
-export async function searchUniversities(params: { q?: string; page?: number; pageSize?: number }): Promise<{ rows: ExplorerRow[]; total: number }> {
-  const db = await createClient();
-  const pageSize = params.pageSize ?? 30;
-  const page = Math.max(0, params.page ?? 0);
-  let query = db
-    .from("universities")
-    .select("id, slug, name, country, country_code, city, data_tier, admit_rate, costs(category, amount_min, currency, academic_year), requirements(type, policy, minimum), deadlines(kind, date, entry_year)", { count: "exact" })
-    .order("data_tier", { ascending: true }) // 'checked' before 'official_bulk'
-    .order("name")
-    .range(page * pageSize, page * pageSize + pageSize - 1);
-  const q = params.q?.trim();
-  if (q) query = query.ilike("name", `%${q.replace(/[%_]/g, "")}%`);
-  const { data, error, count } = await query;
-  if (error) throw new Error(`Database read failed: ${error.message}`);
-  return { rows: (data ?? []) as ExplorerRow[], total: count ?? 0 };
-}
-
 export async function loadRecordBySlug(slug: string): Promise<UniversityRecord | null> {
   const records = await loadCheckedRecords();
   return records.find((r) => r.university.slug === slug) ?? null;

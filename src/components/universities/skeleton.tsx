@@ -1,23 +1,9 @@
-// Loading skeletons in the same shape as the content (spec 3.3).
+// Loading skeleton of the university page, in the same shape as the content (spec 3.3).
+// The Explorer skeleton is in ./explorer/skeleton.tsx.
 import { ut } from "@/content/universities";
 
 function Bar({ className }: { className: string }) {
   return <div className={`animate-pulse rounded bg-line ${className}`} />;
-}
-
-export function ExplorerSkeleton() {
-  return (
-    <div className="flex flex-col gap-6" aria-busy="true" aria-label={ut.states.loading}>
-      <Bar className="h-8 w-64" />
-      <Bar className="h-11 w-full" />
-      {Array.from({ length: 6 }, (_, i) => (
-        <div key={i} className="rounded-xl border border-line bg-card p-4 shadow-sm">
-          <Bar className="h-5 w-1/2" />
-          <Bar className="mt-3 h-4 w-3/4" />
-        </div>
-      ))}
-    </div>
-  );
 }
 
 export function UniversitySkeleton() {
