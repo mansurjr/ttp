@@ -155,7 +155,10 @@ export type EssayAiResult = z.infer<typeof EssayAiResultSchema>;
 /** Where a "This comment is wrong" report points (check_reports.section, migration 0013). */
 export type ReportSection = "point" | "fix" | "comment" | "language" | "fact" | "topic" | "any_university";
 
-/** The item with this ID in a checked result, with the AI's words for the report. null = no such item. */
+/**
+ * The item with this ID in a checked result, with the AI's words for the report and no words of the draft: a report
+ * on a draft that was never saved must not keep any of it (migration 0013, spec 7.5). null = no such item.
+ */
 export function findResultItem(result: EssayAiResult, id: string): { section: ReportSection; text: string } | null {
   for (const s of result.scorer) {
     const point = s.points.find((p) => p.id === id);
@@ -170,12 +173,12 @@ export function findResultItem(result: EssayAiResult, id: string): { section: Re
   const comment = c.comments.find((x) => x.id === id);
   if (comment) return { section: "comment", text: comment.text };
   const lang = c.language.find((x) => x.id === id);
-  if (lang) return { section: "language", text: `${lang.wrong} → ${lang.right}. ${lang.rule}` };
+  if (lang) return { section: "language", text: `→ ${lang.right}. ${lang.rule}` };
   const fact = c.facts.find((x) => x.id === id);
   if (fact) return { section: "fact", text: fact.text };
   const topic = c.topics.find((x) => x.id === id);
   if (topic) return { section: "topic", text: `${topic.topic}: ${topic.status}` };
   const any = c.anyUniversity.find((x) => x.id === id);
-  if (any) return { section: "any_university", text: any.quote };
+  if (any) return { section: "any_university", text: "True for any university" };
   return null;
 }
