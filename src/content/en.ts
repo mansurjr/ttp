@@ -1,0 +1,88 @@
+// All shared interface text in one place (spec 3.4), so Uzbek and Russian can be added later.
+// Short sentences that a student with IELTS 5.5 can understand.
+
+export const t = {
+  brand: "TopTierPrep AI",
+  slogan: "TOP TIER PREP IS YOUR WAY TO TOP TIER SCHOOLS.",
+  nav: {
+    home: "Home",
+    matches: "Matches",
+    nextMove: "Next Best Move",
+    universities: "Universities",
+  },
+  demoName: "Demo student (fictional)",
+  fitNotChance: "This shows how well the university fits you. It is not your chance of admission.",
+  lists: {
+    match: "Matches",
+    not_yet: "Not Yet",
+    not_fit: "Not a Fit",
+    not_chosen: "Not in your countries",
+  },
+  levels: {
+    ambitious: "Ambitious",
+    target: "Target",
+    more_accessible: "More Accessible",
+  },
+  confidence: {
+    high: "Data confidence: High",
+    medium: "Data confidence: Medium",
+    low: "Data confidence: Low",
+  },
+  status: {
+    verified: "Verified",
+    last_cycle: "Last cycle",
+    unverified: "Unverified",
+    not_confirmed: "Not confirmed",
+  },
+  award: {
+    eligible: "Eligible to apply",
+    possibly_eligible: "Possibly eligible",
+    not_eligible: "Not eligible",
+    closed: "Closed",
+  },
+  citizenship: {
+    yes: "Open to my citizenship: Yes",
+    no: "Open to my citizenship: No",
+    not_confirmed: "Open to my citizenship: Not confirmed",
+  },
+  xray: {
+    title: "Cost X-Ray",
+    gapToday: "Gap today",
+    gapTodayHelp: "What is missing if you get no funding",
+    gapIfFunded: "Gap if funded",
+    gapIfFundedHelp: "With the best funding you may be eligible for",
+    notAwarded: "Not awarded yet",
+    atLeast: "at least",
+    notConfirmed: "Not confirmed",
+    decidesPolicy: "Could be close to $0. The university decides your family's share.",
+    decidesOffer: "Depends on the aid offer. Full coverage is not confirmed.",
+    tuitionWaived: "Tuition waived. Other costs not confirmed.",
+    provisional: "Provisional",
+  },
+  blockers: {
+    sat_missing: "Needs an SAT score",
+    sat_below_minimum: "Needs a higher SAT score",
+    english_missing: "Needs an English test score",
+    english_below_minimum: "Needs a higher English score",
+    diploma_not_accepted: "Your diploma type is not accepted",
+    country_avoided: "In a country you do not want",
+    no_bachelor_program: "This program is not offered",
+    deadline_passed: "The deadline has passed. Check next year",
+    citizenship_not_accepted: "Not open to your citizenship",
+    graduation_window: "You finished school too long ago for this route",
+    age: "Above the age limit",
+  } as Record<string, string>,
+  warnings: {
+    deadline_not_confirmed: "Deadline not confirmed",
+    english_minimum_not_confirmed: "English minimum not confirmed",
+    english_scale_not_comparable: "No published minimum for your English test",
+    sat_policy_not_confirmed: "SAT policy not confirmed",
+    graduation_year_unknown: "Add your graduation year to check this rule",
+    diploma_unknown: "Add your diploma type to check this rule",
+    age_unknown: "Add your birth year to check this rule",
+  } as Record<string, string>,
+  errors: {
+    generic: "Something went wrong. Your data is safe. Try again.",
+    noProfile: "Start with the demo student or build your plan first.",
+  },
+};
