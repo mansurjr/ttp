@@ -127,6 +127,38 @@ async function main(): Promise<void> {
   const touched = await one(`select updated_at > '2001-01-01'::timestamptz as moved from public.profiles where user_id = '${c}'`);
   await expect("A plan save moves the profile's updated_at", touched.moved, true);
 
+  // Essay Studio (0013): saved essays, versions, checks and "this comment is wrong" reports are private (spec 7.5).
+  // The student saves the essay and the version; the server writes the check (AI results are server-only).
+  await db.exec(`set role authenticated; select set_config('request.jwt.claim.sub', '${a}', false);`);
+  const [essay] = (await db.query<{ id: string }>(`insert into public.essays (profile_id, type, focus) values (public.my_profile_id(), 'supplemental', 'why_us') returning id`)).rows;
+  const [version] = (await db.query<{ id: string }>(`insert into public.essay_versions (essay_id, number, draft_text, word_count, char_count, questions, content)
+    values ('${essay.id}', 1, 'My draft.', 2, 9, array['Why us?'], '{"type":"doc","content":[]}') returning id`)).rows;
+  await expect("Student cannot write an essay check", await refused(`insert into public.checks (profile_id, kind, input_key, essay_version_id)
+    values (public.my_profile_id(), 'essay', 'key-a', '${version.id}')`), true);
+  await db.exec(`reset role`);
+  const [check] = (await db.query<{ id: string }>(`insert into public.checks (profile_id, kind, input_key, rubric_version, essay_version_id)
+    select id, 'essay', 'key-a', 'essay-rubric-v1', '${version.id}' from public.profiles where user_id = '${a}' returning id`)).rows;
+  await db.exec(`set role authenticated; select set_config('request.jwt.claim.sub', '${a}', false);`);
+  const reported = !(await refused(`insert into public.check_reports (profile_id, check_id, input_key, rubric_version, section, item_id, item_text)
+    values (public.my_profile_id(), '${check.id}', 'key-a', 'essay-rubric-v1', 'comment', 'c1', 'A comment')`));
+  const ownCheck = await one(`select count(*)::int as n from public.checks`);
+  await expect("Student A reads their check and reports a comment", [ownCheck.n, reported], [1, true]);
+  await expect("Unknown essay kinds are refused", await refused(`insert into public.essays (profile_id, type) values (public.my_profile_id(), 'novel')`), true);
+  await db.exec(`select set_config('request.jwt.claim.sub', '${b}', false);`);
+  const studioForB = await one(`select (select count(*) from public.essays)::int + (select count(*) from public.essay_versions)::int
+    + (select count(*) from public.checks)::int + (select count(*) from public.check_reports)::int as n`);
+  await expect("Student B sees none of Student A's essays, versions, checks or reports", studioForB.n, 0);
+  await expect("Student B cannot add a version to Student A's essay", await refused(`insert into public.essay_versions (essay_id, number, draft_text, word_count)
+    values ('${essay.id}', 2, 'Not mine.', 2)`), true);
+  await expect("Student B cannot report on Student A's check", await refused(`insert into public.check_reports (profile_id, check_id, input_key, rubric_version, section, item_id, item_text)
+    values (public.my_profile_id(), '${check.id}', 'key-a', 'essay-rubric-v1', 'comment', 'c2', 'A comment')`), true);
+  await expect("Student cannot write their own essay check counter", await refused(`update public.ai_usage set essay_checks = 0`), true);
+  await db.exec(`select set_config('request.jwt.claim.sub', '${a}', false); delete from public.essays where id = '${essay.id}';`);
+  const left = await one(`select (select count(*) from public.essay_versions)::int + (select count(*) from public.checks)::int
+    + (select count(*) from public.check_reports)::int as n`);
+  await expect("Deleting an essay deletes its versions, checks and reports", left.n, 0);
+  await db.exec(`reset role`);
+
   await db.close();
 }
 
