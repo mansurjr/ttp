@@ -1,0 +1,47 @@
+{
+  "name": "toptierprep-ai",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "data:scorecard": "tsx scripts/data/scorecard.ts",
+    "data:checked": "tsx scripts/data/checked.ts",
+    "data:oneprep": "tsx scripts/data/oneprep-staging.ts",
+    "data:rates": "tsx scripts/data/rates.ts",
+    "data:report": "tsx scripts/data/gap-report.ts",
+    "data:all": "npm run data:scorecard && npm run data:checked && npm run data:oneprep && npm run data:rates && npm run data:report",
+    "db:verify": "tsx scripts/data/verify-db.ts",
+    "db:load": "tsx scripts/data/load-db.ts",
+    "db:smoke": "tsx scripts/data/smoke-api.ts"
+  },
+  "dependencies": {
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.120.1",
+    "next": "16.5.3",
+    "openai": "^7.79.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3",
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^24.19.5",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "csv-parse": "^7.0.3",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.3",
+    "pg": "^8.23.1",
+    "tailwindcss": "4.3.3",
+    "tsx": "^4.23.16",
+    "typescript": "^5",
+    "vitest": "^5.1.2"
+  }
+}
