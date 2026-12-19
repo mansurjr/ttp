@@ -1,12 +1,23 @@
 // The saved answers of the logged-in student, as values for the "Build my plan" form (spec F3). Server only.
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
+import { budgetCurrencies } from "@/logic/currency";
+import { loadRates } from "./catalog";
 
 export type FormValues = Record<string, string | string[]>;
 
 const text = (v: unknown) => (v == null ? "" : String(v));
 // numeric columns can arrive as "3000.00": show them the way a student typed them.
 const num = (v: unknown) => (v == null || v === "" ? "" : String(Number(v)));
+
+/** USD plus every currency with a saved official rate. Only USD when the rates cannot be read. */
+export async function loadBudgetCurrencies(): Promise<string[]> {
+  try {
+    return budgetCurrencies((await loadRates()).rates);
+  } catch {
+    return ["USD"];
+  }
+}
 
 /** null when there is no session or no profile yet: the form then starts empty. */
 export async function loadFormValues(): Promise<FormValues | null> {

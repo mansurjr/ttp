@@ -1,6 +1,7 @@
 // Daily exchange rates from official sources (spec 4.5). Run once a day.
-// Student currencies come from the five central banks of Central Asia.
-// Destination currencies come from the European Central Bank, or from official pegs.
+// Students come from every country (user decision, 19 Dec 2026), so every currency in the European Central Bank's
+// reference rates is kept, plus a few central banks and official pegs. A currency with no official source has
+// no rate, and the plan form then asks for the budget in USD. No unofficial sources.
 // Every rate is stored as units of the currency per 1 US dollar.
 
 import { paths, readJson, today, writeJson, type ExchangeRateRow } from "./lib";
@@ -10,7 +11,8 @@ interface RateResult {
   failed: { currency: string; source: string; reason: string }[];
 }
 
-const DESTINATIONS = ["EUR", "GBP", "HKD", "CNY", "KRW", "JPY", "CAD", "AUD", "CHF", "SEK", "HUF", "TRY", "MYR", "SGD", "PLN", "CZK", "NZD"];
+// Kept even on a day the ECB leaves one out, so a missing rate shows up as a failure and the last saved rate stays.
+const ECB_EXPECTED = ["EUR", "GBP", "HKD", "CNY", "KRW", "JPY", "CAD", "AUD", "CHF", "SEK", "HUF", "TRY", "MYR", "SGD", "PLN", "CZK", "NZD"];
 
 async function get(url: string): Promise<string> {
   const response = await fetch(url, { signal: AbortSignal.timeout(20000) });
@@ -107,7 +109,9 @@ async function main(): Promise<void> {
     for (const [, currency, rate] of body.matchAll(/currency='([A-Z]{3})' rate='([\d.]+)'/g)) perEur.set(currency, Number(rate));
     const usdPerEur = perEur.get("USD");
     if (!usdPerEur) throw new Error("USD not found in the ECB feed");
-    for (const currency of DESTINATIONS) {
+    // Every currency the ECB publishes, not only a fixed list.
+    const currencies = [...new Set(["EUR", ...ECB_EXPECTED, ...[...perEur.keys()].filter((c) => c !== "USD")])];
+    for (const currency of currencies) {
       const units = currency === "EUR" ? 1 / usdPerEur : (perEur.get(currency) ?? NaN) / usdPerEur;
       if (Number.isFinite(units)) {
         result.rows.push({ currency, rate_date: ecbDate, units_per_usd: Number(units.toFixed(6)), kind: "official", source_url: ecbUrl });
@@ -116,7 +120,7 @@ async function main(): Promise<void> {
       }
     }
   } catch (error) {
-    for (const currency of DESTINATIONS) result.failed.push({ currency, source: ecbUrl, reason: (error as Error).message });
+    for (const currency of ECB_EXPECTED) result.failed.push({ currency, source: ecbUrl, reason: (error as Error).message });
   }
 
   for (const peg of PEGS) {

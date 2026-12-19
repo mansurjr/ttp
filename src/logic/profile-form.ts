@@ -3,7 +3,6 @@
 // TOEFL is saved with its scale (new 1-6 scale since 21 January 2026).
 import { z } from "zod";
 import { MAJOR_GROUPS } from "@/config/majors";
-import { BUDGET_CURRENCIES, CURRENCIES_WITHOUT_RATE } from "@/config/scope";
 import { startText } from "@/content/start";
 import { isCountryCode } from "./countries";
 
@@ -34,7 +33,7 @@ const schema = z
     englishStatus: z.enum(["taken", "planned", "not_taken"]),
     englishScore: optional(z.coerce.number()),
     budgetAmount: z.preprocess(blankToUndefined, z.coerce.number({ message: e.budgetRequired }).min(0, e.budgetRequired)),
-    budgetCurrency: z.preprocess(blankToUndefined, z.enum(BUDGET_CURRENCIES, { message: e.currencyRequired })),
+    budgetCurrency: z.preprocess(blankToUndefined, z.string({ message: e.currencyRequired }).regex(/^[A-Z]{3}$/, e.currencyRequired)),
     fundingNeed: z.preprocess(blankToUndefined, z.enum(["none", "partial", "nearly_full"], { message: e.fundingNeedRequired })),
     wantedCountries: z.array(country).default([]),
     avoidedCountries: z.array(country).default([]),
@@ -54,9 +53,6 @@ const schema = z
       else if (d.englishTest === "toefl" && (!halfStep || s < 1 || s > 6)) ctx.addIssue({ code: "custom", path: ["englishScore"], message: e.toeflRange });
     }
 
-    if ((CURRENCIES_WITHOUT_RATE as readonly string[]).includes(d.budgetCurrency)) {
-      ctx.addIssue({ code: "custom", path: ["budgetCurrency"], message: e.currencyNoRate });
-    }
     if (d.wantedCountries.some((c) => d.avoidedCountries.includes(c))) {
       ctx.addIssue({ code: "custom", path: ["avoidedCountries"], message: e.countryOverlap });
     }
@@ -65,16 +61,22 @@ const schema = z
 export type ProfileForm = z.infer<typeof schema>;
 export type ProfileFormInput = Record<string, unknown>;
 
-/** Validates the form. Errors are keyed by field name, one message each, ready to show next to the field. */
-export function parseProfileForm(input: ProfileFormInput): { ok: true; data: ProfileForm } | { ok: false; errors: Record<string, string> } {
+/**
+ * Validates the form. Errors are keyed by field name, one message each, ready to show next to the field.
+ * currencies: the budget currencies allowed now (budgetCurrencies), so a currency without a rate is never saved.
+ */
+export function parseProfileForm(input: ProfileFormInput, currencies: readonly string[]): { ok: true; data: ProfileForm } | { ok: false; errors: Record<string, string> } {
   const result = schema.safeParse(input);
-  if (result.success) return { ok: true, data: result.data };
   const errors: Record<string, string> = {};
-  for (const issue of result.error.issues) {
-    const field = String(issue.path[0] ?? "form");
-    errors[field] ??= issue.message;
+  if (!result.success) {
+    for (const issue of result.error.issues) {
+      const field = String(issue.path[0] ?? "form");
+      errors[field] ??= issue.message;
+    }
+    return { ok: false, errors };
   }
-  return { ok: false, errors };
+  if (!currencies.includes(result.data.budgetCurrency)) return { ok: false, errors: { budgetCurrency: e.currencyNoRate } };
+  return { ok: true, data: result.data };
 }
 
 const SAT_SCALE = "400-1600";

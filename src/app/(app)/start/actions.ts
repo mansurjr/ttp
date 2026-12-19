@@ -5,6 +5,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { parseProfileForm, toProfileRows } from "@/logic/profile-form";
 import { startText } from "@/content/start";
+import { loadBudgetCurrencies } from "@/services/profile-form";
 
 export interface SaveProfileState {
   errors: Record<string, string>;
@@ -25,7 +26,7 @@ function readForm(formData: FormData): Record<string, string | string[]> {
 
 export async function saveProfile(_prev: SaveProfileState, formData: FormData): Promise<SaveProfileState> {
   const values = readForm(formData);
-  const parsed = parseProfileForm(values);
+  const parsed = parseProfileForm(values, await loadBudgetCurrencies());
   if (!parsed.ok) return { errors: parsed.errors, values };
 
   const db = await createClient();

@@ -4,16 +4,16 @@ import type { Metadata } from "next";
 import { PlanForm } from "@/components/start/plan-form";
 import { PageHeader } from "@/components/ui/surface";
 import { startText as s } from "@/content/start";
-import { loadFormValues } from "@/services/profile-form";
+import { loadBudgetCurrencies, loadFormValues } from "@/services/profile-form";
 
 export const metadata: Metadata = { title: s.metaTitle };
 
 export default async function StartPage() {
-  const initial = await loadFormValues();
+  const [initial, currencies] = await Promise.all([loadFormValues(), loadBudgetCurrencies()]);
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
       <PageHeader title={s.title} art="clipboard" />
-      <PlanForm initial={initial} editing={initial != null} />
+      <PlanForm initial={initial} editing={initial != null} currencies={currencies} />
     </div>
   );
 }

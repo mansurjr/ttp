@@ -58,7 +58,7 @@ export const startText = {
     gpaRange: "Enter a GPA above 0.",
     budgetRequired: "Enter how much your family can pay each year. 0 is fine.",
     currencyRequired: "Choose a currency.",
-    currencyNoRate: "We do not have an official TMT rate yet. Please enter the budget in USD for now.",
+    currencyNoRate: "We do not have an official rate for this currency yet. Please enter the budget in USD.",
     fundingNeedRequired: "Choose how much funding you need.",
     countryOverlap: "A country cannot be both wanted and avoided.",
     generic: "Check the fields marked in red.",

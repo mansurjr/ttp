@@ -8,9 +8,10 @@ import { Icon, icons } from "@/components/ui/icons";
 import { Select } from "@/components/ui/select";
 import { BUTTON, Panel } from "@/components/ui/surface";
 import { MAJOR_GROUPS } from "@/config/majors";
-import { BUDGET_CURRENCIES, DESTINATION_COUNTRIES, ENTRY_YEARS, HOME_CURRENCY } from "@/config/scope";
+import { DESTINATION_COUNTRIES, ENTRY_YEARS } from "@/config/scope";
 import { startText as s } from "@/content/start";
 import { countryName } from "@/logic/countries";
+import { homeCurrency } from "@/logic/currency";
 import { ChoiceGroup, CountryChips, TextField } from "./controls";
 import { CountrySelect } from "./country-select";
 
@@ -38,7 +39,8 @@ function Step({ n, title, children }: { n: number; title: string; children: Reac
   );
 }
 
-export function PlanForm({ initial, editing }: { initial: Values | null; editing: boolean }) {
+/** currencies: USD plus every currency with a saved official rate (the server checks the same list). */
+export function PlanForm({ initial, editing, currencies }: { initial: Values | null; editing: boolean; currencies: string[] }) {
   const [state, formAction] = useActionState<SaveProfileState, FormData>(saveProfile, { errors: {}, values: {} });
   const [pending, startTransition] = useTransition();
   const [values, setValues] = useState<Values>({ ...DEFAULTS, ...initial });
@@ -57,7 +59,7 @@ export function PlanForm({ initial, editing }: { initial: Values | null; editing
       citizenship: code,
       ...(residenceTouched ? {} : { residenceCountry: code }),
       // The home currency is only a starting point; a currency the student picked stays.
-      ...(!currencyTouched ? { budgetCurrency: HOME_CURRENCY[code] ?? "USD" } : {}),
+      ...(!currencyTouched ? { budgetCurrency: homeCurrency(code, currencies) } : {}),
     }));
   };
 
@@ -123,7 +125,8 @@ export function PlanForm({ initial, editing }: { initial: Values | null; editing
           <Select
             label={s.fields.currency}
             value={str("budgetCurrency")}
-            options={BUDGET_CURRENCIES.map((c) => ({ value: c, label: c }))}
+            // A saved currency that lost its rate stays visible, so the server can say why it is not accepted.
+            options={[...currencies, ...(currencies.includes(str("budgetCurrency")) || !str("budgetCurrency") ? [] : [str("budgetCurrency")])].map((c) => ({ value: c, label: c }))}
             onChange={(c) => { setCurrencyTouched(true); set("budgetCurrency")(c); }}
             error={errors.budgetCurrency}
           />

@@ -1,6 +1,10 @@
 // The "Build my plan" form (spec F3, 1.5): validation and the rows it saves.
 import { describe, expect, it } from "vitest";
-import { parseProfileForm, toProfileRows } from "./profile-form";
+import { parseProfileForm as parseWith, toProfileRows } from "./profile-form";
+
+// The currencies of the saved official rates in these tests.
+const CURRENCIES = ["USD", "EUR", "KZT", "UZS"];
+const parseProfileForm = (input: Record<string, unknown>) => parseWith(input, CURRENCIES);
 
 const valid = {
   firstName: "Aziza",
@@ -73,9 +77,15 @@ describe("parseProfileForm", () => {
     expect(result).toMatchObject({ ok: false, errors: { avoidedCountries: expect.any(String) } });
   });
 
-  it("asks Turkmen families to enter the budget in USD while there is no TMT rate (spec 1.5)", () => {
+  it("asks for the budget in USD when its currency has no official rate (spec 4.5)", () => {
     const result = parseProfileForm({ ...valid, budgetCurrency: "TMT" });
     expect(result).toMatchObject({ ok: false, errors: { budgetCurrency: expect.stringContaining("USD") } });
+  });
+
+  it("rejects a currency that is not a 3-letter code", () => {
+    for (const budgetCurrency of ["usd", "DOLLAR", "<b>"]) {
+      expect(parseProfileForm({ ...valid, budgetCurrency })).toMatchObject({ ok: false, errors: { budgetCurrency: expect.any(String) } });
+    }
   });
 });
 
