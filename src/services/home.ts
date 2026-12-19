@@ -1,0 +1,90 @@
+// Data for the landing page (spec F1) and Home (spec F22). Server only.
+import "server-only";
+import { DEMO_PROFILE, DEMO_TESTS } from "@/config/demo";
+import { createClient } from "@/lib/supabase/server";
+import { evaluateUniversity, toCostLines, type CostRow, type StudentInput, type UniversityCard, type UniversityRecord } from "@/logic/evaluate";
+import type { CostLine } from "@/logic/funding";
+import { loadRates, loadRecordBySlug } from "./catalog";
+import { todayIso, type Student } from "./student";
+
+/** The university of the landing page example (spec F1, 9.2: the demo opens HKUST). */
+const LANDING_EXAMPLE_SLUG = "hkust";
+
+/** The demo student (spec 9.1) as matching input, built from the same values as the private demo copy. */
+export function demoStudentInput(): StudentInput {
+  const score = (type: string) => DEMO_TESTS.find((test) => test.test_type === type)?.overall;
+  const sat = score("sat");
+  const ielts = score("ielts");
+  return {
+    citizenship: DEMO_PROFILE.citizenship,
+    residenceCountry: DEMO_PROFILE.residence_country,
+    birthYear: DEMO_PROFILE.birth_year,
+    graduationYear: DEMO_PROFILE.graduation_year,
+    entryYear: DEMO_PROFILE.entry_year,
+    diplomaType: DEMO_PROFILE.diploma_type,
+    majorGroup: DEMO_PROFILE.major,
+    secondMajorGroup: DEMO_PROFILE.second_major,
+    tests: { ...(sat != null ? { sat } : {}), ...(ielts != null ? { ielts } : {}) },
+    wantedCountries: [...DEMO_PROFILE.wanted_countries],
+    avoidedCountries: [...DEMO_PROFILE.avoided_countries],
+    fundingNeed: DEMO_PROFILE.funding_need,
+    budget: { amount: DEMO_PROFILE.budget_amount, currency: DEMO_PROFILE.budget_currency },
+  };
+}
+
+export interface LandingExample {
+  student: StudentInput;
+  record: UniversityRecord;
+  card: UniversityCard;
+  /** Year-1 cost lines in US cents, each with its row, so every price can show its own source (spec F4, F6). */
+  lines: { row: CostRow; line: CostLine }[];
+  rateDates: Record<string, string>;
+}
+
+/** One real Cost X-Ray for the landing page. null = the data could not load (the page still works). */
+export async function loadLandingExample(): Promise<LandingExample | null> {
+  try {
+    const [record, { rates, dates }] = await Promise.all([loadRecordBySlug(LANDING_EXAMPLE_SLUG), loadRates()]);
+    if (!record) return null;
+    const student = demoStudentInput();
+    const card = evaluateUniversity(student, record, rates, todayIso());
+    const lines = record.costs
+      .map((row) => ({ row, line: toCostLines([row], rates)[0] }))
+      .filter((x): x is { row: CostRow; line: CostLine } => !!x.line && (!x.line.years || x.line.years.includes(1)));
+    return { student, record, card, lines, rateDates: dates };
+  } catch {
+    return null;
+  }
+}
+
+export interface ChecklistFacts {
+  basics: boolean;
+  tests: boolean;
+  budget: boolean;
+}
+
+/**
+ * The first three Getting started items, ticked from real profile data (spec F22).
+ * The budget and "Not taken yet" answers are read from the rows, because the matching input
+ * turns a missing budget into 0 and drops tests that were not taken.
+ */
+export async function loadChecklistFacts(student: Student): Promise<ChecklistFacts> {
+  const input = student.input;
+  const basics = !!input.citizenship && input.graduationYear != null && input.diplomaType != null && !!input.majorGroup;
+  const fromInput = { tests: Object.keys(input.tests).length > 0, budget: input.budget.amount > 0 };
+  try {
+    const db = await createClient();
+    const [profile, tests] = await Promise.all([
+      db.from("profiles").select("budget_amount").eq("id", student.profileId).maybeSingle<{ budget_amount: number | null }>(),
+      db.from("test_scores").select("id", { count: "exact", head: true }).eq("profile_id", student.profileId),
+    ]);
+    if (profile.error || tests.error) return { basics, ...fromInput };
+    return {
+      basics,
+      tests: fromInput.tests || (tests.count ?? 0) > 0,
+      budget: profile.data?.budget_amount != null,
+    };
+  } catch {
+    return { basics, ...fromInput };
+  }
+}
