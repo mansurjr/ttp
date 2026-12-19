@@ -11,6 +11,7 @@ export const t = {
     universities: "Universities",
   },
   demoName: "Demo student (fictional)",
+  sourceWord: "Source",
   fitNotChance: "This shows how well the university fits you. It is not your chance of admission.",
   lists: {
     match: "Matches",

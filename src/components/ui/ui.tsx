@@ -47,6 +47,18 @@ export function SourceLabel({ source, linked = true }: { source?: { url: string;
       {linked ? <Icon icon={icons.external} size={12} className="ml-0.5 opacity-70" /> : null}
     </Badge>
   );
+  // A verified fact gets a quiet "Source" link; only facts that need attention get a colored badge.
+  if (source.status === "verified") {
+    const quiet = (
+      <span className="inline-flex items-center gap-1 text-[11px] font-medium text-muted" title={`${label}. ${title}`}>
+        <Icon icon={icons.verified} size={12} className="text-ok" />
+        {t.sourceWord}
+        {linked ? <Icon icon={icons.external} size={11} className="opacity-60" /> : null}
+      </span>
+    );
+    if (!linked) return quiet;
+    return <a href={source.url} target="_blank" rel="noopener noreferrer" aria-label={`${label} source: ${title}`} className="inline-flex hover:text-blue">{quiet}</a>;
+  }
   if (!linked) return <span className="inline-flex" title={title}>{badge}</span>;
   return (
     <a href={source.url} target="_blank" rel="noopener noreferrer" className="inline-flex" title={title}>
