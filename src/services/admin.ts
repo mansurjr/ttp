@@ -68,8 +68,9 @@ export async function loadAdminData(): Promise<AdminData> {
     listAllUsers(db),
     readAll<ProfileRow>((from, to) =>
       db.from("profiles").select("id, user_id, citizenship, residence_country, major, wanted_countries, is_demo_copy, updated_at").order("id").range(from, to)),
+    // id breaks ties between rows with the same time, so no row is skipped or read twice at a page edge.
     readAll<EventRow>((from, to) =>
-      db.from("usage_events").select("event, created_at, visitor, detail").gte("created_at", `${firstDay}T00:00:00Z`).order("created_at").range(from, to)),
+      db.from("usage_events").select("event, created_at, visitor, detail").gte("created_at", `${firstDay}T00:00:00Z`).order("created_at").order("id").range(from, to)),
   ]);
 
   const report = buildAdminReport({
