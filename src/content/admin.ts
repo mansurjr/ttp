@@ -16,7 +16,7 @@ export const adminText = {
     allUsers: "All users",
     registered: "Registered (email and Google)",
     guests: "Guests",
-    newToday: "New today",
+    newToday: "New today (UTC)",
     newRecent: "New in the last 7 days",
     activeRecent: "Active in the last 7 days",
     plansBuilt: "Plans built",
@@ -34,7 +34,7 @@ export const adminText = {
     empty: "No plans with a country yet.",
   },
   growth: {
-    title: "Growth, last 30 days",
+    title: "Growth, last 30 days (UTC days)",
     signUps: {
       title: "New accounts per day",
       registered: "Registered",
