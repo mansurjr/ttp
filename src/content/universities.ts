@@ -1,7 +1,7 @@
 // Interface text for the Explorer and the university page (spec 3.4, F21, F4, F6, F7, 2.5).
 // Short sentences that a student with IELTS 5.5 can understand.
 // The Explorer's menus are typed by their codes, so a new sort or school type without a label does not compile.
-import type { ExplorerSort, FundingKind, SatPolicyFilter, SchoolType } from "@/logic/explorer";
+import type { ExplorerSort, FundingKind, SchoolType } from "@/logic/explorer";
 
 export const ut = {
   explorer: {
@@ -37,10 +37,6 @@ export const ut = {
       allCountries: "All countries",
       major: "Major",
       anyMajor: "Any major",
-      type: "School type",
-      anyType: "Any type",
-      satPolicy: "SAT policy",
-      anySatPolicy: "Any",
       admit: "Acceptance rate",
       sat: "SAT range",
       tuition: "Tuition per year, up to",
@@ -76,15 +72,9 @@ export const ut = {
       private_nonprofit: "Private nonprofit",
       private_for_profit: "Private for-profit",
     } satisfies Record<SchoolType, string>,
-    satPolicies: {
-      required: "Required",
-      optional: "Optional",
-      not_used: "Not used",
-    } satisfies Record<SatPolicyFilter, string>,
     chips: {
       country: (name: string) => `Country: ${name}`,
       major: (name: string) => `Major: ${name}`,
-      satPolicy: (name: string) => `SAT ${name.toLowerCase()}`,
       admit: (range: string) => `Acceptance ${range}`,
       sat: (range: string) => `SAT ${range}`,
       search: (q: string) => `"${q}"`,

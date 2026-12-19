@@ -174,8 +174,6 @@ export function listOptions(items: ExplorerItem[]): ExplorerOptions {
 /** Spec F21: "Sort | Deadline (default), tuition, name", plus best funding and acceptance rate. */
 export const SORTS = ["deadline", "funding", "name", "admit_asc", "admit_desc", "tuition_asc"] as const;
 export type ExplorerSort = (typeof SORTS)[number];
-export const SAT_POLICY_FILTERS = ["required", "optional", "not_used"] as const;
-export type SatPolicyFilter = (typeof SAT_POLICY_FILTERS)[number];
 
 export interface NumberRange {
   min: number;
@@ -186,8 +184,8 @@ export interface ExplorerFilters {
   q: string;
   country: string | null;
   major: string | null;
-  type: SchoolType | null;
-  satPolicy: SatPolicyFilter | null;
+  /** The "SAT optional" quick list. The School type and SAT policy menus are gone (user decision, 19 Dec 2026). */
+  satOptional: boolean;
   /** Percent, 0 to 100. */
   admit: NumberRange;
   sat: NumberRange;
@@ -204,13 +202,13 @@ const ADMIT = EXPLORER.admitPercent;
 const SAT = EXPLORER.sat;
 
 export const DEFAULT_FILTERS: ExplorerFilters = {
-  q: "", country: null, major: null, type: null, satPolicy: null,
+  q: "", country: null, major: null, satOptional: false,
   admit: { min: ADMIT.min, max: ADMIT.max }, sat: { min: SAT.min, max: SAT.max }, tuitionMax: null,
   closingSoon: false, bestFunding: false, sort: null, page: 1,
 };
 
-export type FilterKey = "q" | "country" | "major" | "type" | "satPolicy" | "admit" | "sat" | "tuitionMax" | "closingSoon" | "bestFunding";
-const FILTER_KEYS: FilterKey[] = ["q", "country", "major", "type", "satPolicy", "admit", "sat", "tuitionMax", "closingSoon", "bestFunding"];
+export type FilterKey = "q" | "country" | "major" | "satOptional" | "admit" | "sat" | "tuitionMax" | "closingSoon" | "bestFunding";
+const FILTER_KEYS: FilterKey[] = ["q", "country", "major", "satOptional", "admit", "sat", "tuitionMax", "closingSoon", "bestFunding"];
 
 const isFullRange = (range: NumberRange, bounds: NumberRange) => range.min <= bounds.min && range.max >= bounds.max;
 const isRange = (value: unknown): value is NumberRange => typeof value === "object" && value !== null && "min" in value;
@@ -304,11 +302,7 @@ function addDays(iso: string, days: number): string {
 }
 
 /** "Optional" means you can apply without the SAT: optional, considered if sent, or only recommended. */
-const SAT_POLICY_GROUPS: Record<SatPolicyFilter, SatPolicy[]> = {
-  required: ["required"],
-  optional: ["optional", "considered", "recommended"],
-  not_used: ["not_used"],
-};
+const SAT_OPTIONAL: SatPolicy[] = ["optional", "considered", "recommended"];
 
 /**
  * A range filter at its full bounds is off, so universities without that data stay in the list.
@@ -324,8 +318,7 @@ export function applyFilters(items: ExplorerItem[], filters: ExplorerFilters, to
     if (matchesSearch && !matchesSearch(item)) return false;
     if (filters.country && item.countryCode !== filters.country) return false;
     if (filters.major && !item.majorGroups.includes(filters.major)) return false;
-    if (filters.type && item.type !== filters.type) return false;
-    if (filters.satPolicy && !SAT_POLICY_GROUPS[filters.satPolicy].includes(item.satPolicy)) return false;
+    if (filters.satOptional && !SAT_OPTIONAL.includes(item.satPolicy)) return false;
     if (admitOn) {
       const percent = admitPercent(item);
       if (percent == null || percent < filters.admit.min || percent > filters.admit.max) return false;
@@ -425,8 +418,7 @@ export function explorerQuery(filters: ExplorerFilters): string {
   set("q", filters.q.trim());
   set("country", filters.country);
   set("major", filters.major);
-  set("type", filters.type);
-  set("sat", filters.satPolicy);
+  set("sat", filters.satOptional && "optional");
   set("admitMin", filters.admit.min > ADMIT.min && filters.admit.min);
   set("admitMax", filters.admit.max < ADMIT.max && filters.admit.max);
   set("satMin", filters.sat.min > SAT.min && filters.sat.min);

@@ -19,7 +19,7 @@ export const insightsText = {
   },
   empty: "Not enough students yet to show this safely.",
   filters: {
-    q: "Search", country: "Country", major: "Major", type: "School type", satPolicy: "SAT policy",
+    q: "Search", country: "Country", major: "Major", satOptional: "SAT optional",
     admit: "Acceptance rate", sat: "SAT range", tuitionMax: "Tuition", closingSoon: "Closing soon", bestFunding: "Best funding",
   } as Record<string, string>,
 };

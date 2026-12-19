@@ -280,16 +280,13 @@ describe("applyFilters", () => {
     expect(run([catchAll], { major: "other" }, labels)).toEqual([catchAll.name]); // the menu still works
   });
 
-  it("country, major and school type", () => {
+  it("country and major", () => {
     expect(run(all, { country: "AE" })).toEqual([nyuad.name]);
     expect(run(all, { major: "mathematics" })).toEqual([mit.name]);
-    expect(run(all, { type: "public" })).toEqual([kfupm.name, state.name]);
   });
 
-  it("SAT policy: 'optional' also covers 'considered' and 'recommended'; unknown matches no policy", () => {
-    expect(run(all, { satPolicy: "optional" })).toEqual([nyuad.name, state.name]);
-    expect(run(all, { satPolicy: "required" })).toEqual([mit.name, kfupm.name]);
-    expect(run(all, { satPolicy: "not_used" })).toEqual([]);
+  it("SAT optional: also covers 'considered' and 'recommended'; unknown policy is left out", () => {
+    expect(run(all, { satOptional: true })).toEqual([nyuad.name, state.name]);
   });
 
   it("acceptance rate: inclusive bounds; unknown rates are hidden only while the filter is on", () => {

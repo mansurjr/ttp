@@ -12,12 +12,12 @@ describe("parseFilters: the URL is never trusted", () => {
 
   it("reads every valid filter", () => {
     expect(parseFilters({
-      q: "  tech  ", sort: "admit_asc", country: "ae", major: "computer_science", type: "public",
+      q: "  tech  ", sort: "admit_asc", country: "ae", major: "computer_science",
       sat: "optional", admitMin: "5", admitMax: "40", satMin: "1400", satMax: "1600", tuitionMax: "40000",
       closing: "1", funding: "1", page: "2",
     })).toEqual({
-      q: "tech", sort: "admit_asc", country: "AE", major: "computer_science", type: "public",
-      satPolicy: "optional", admit: { min: 5, max: 40 }, sat: { min: 1400, max: 1600 }, tuitionMax: 40000,
+      q: "tech", sort: "admit_asc", country: "AE", major: "computer_science",
+      satOptional: true, admit: { min: 5, max: 40 }, sat: { min: 1400, max: 1600 }, tuitionMax: 40000,
       closingSoon: true, bestFunding: true, page: 2,
     });
   });
@@ -28,6 +28,12 @@ describe("parseFilters: the URL is never trusted", () => {
       admitMin: "abc", satMax: "1e9x", tuitionMax: "free", closing: "yes", funding: "2", page: "-3",
     })).toEqual(DEFAULT_FILTERS);
     expect(parseFilters({ page: "abc", satMin: "", admitMax: "" })).toEqual(DEFAULT_FILTERS);
+  });
+
+  it("old School type and SAT policy links still open the list (those menus are gone)", () => {
+    expect(parseFilters({ type: "public", sat: "required" })).toEqual(DEFAULT_FILTERS);
+    expect(parseFilters({ type: "private_nonprofit", sat: "not_used", page: "2" })).toEqual(filters({ page: 2 }));
+    expect(parseFilters({ type: "public", sat: "optional" })).toEqual(filters({ satOptional: true }));
   });
 
   it("the old 'recommended' order is gone: deadline is the default now (spec F21)", () => {
@@ -67,8 +73,8 @@ describe("parseFilters: the URL is never trusted", () => {
 describe("explorerQuery and parseFilters", () => {
   it("round-trip", () => {
     const all = filters({
-      q: "data science", sort: "tuition_asc", country: "US", major: "business", type: "private_for_profit",
-      satPolicy: "not_used", admit: { min: 10, max: 60 }, sat: { min: 1000, max: 1400 }, tuitionMax: 0,
+      q: "data science", sort: "tuition_asc", country: "US", major: "business",
+      satOptional: true, admit: { min: 10, max: 60 }, sat: { min: 1000, max: 1400 }, tuitionMax: 0,
       closingSoon: true, bestFunding: true, page: 4,
     });
     expect(parseFilters(Object.fromEntries(new URLSearchParams(explorerQuery(all))))).toEqual(all);

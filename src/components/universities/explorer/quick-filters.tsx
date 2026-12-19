@@ -26,7 +26,7 @@ const QUICK: {
     toggle: (f) => ({ closingSoon: !f.closingSoon }),
   },
   { label: q.bestFunding, icon: icons.funding, rule: rules.bestFunding, isOn: (f) => f.bestFunding, toggle: (f) => ({ bestFunding: !f.bestFunding }) },
-  { label: q.satOptional, icon: icons.testOptional, isOn: (f) => f.satPolicy === "optional", toggle: (f) => ({ satPolicy: f.satPolicy === "optional" ? null : "optional" }) },
+  { label: q.satOptional, icon: icons.testOptional, isOn: (f) => f.satOptional, toggle: (f) => ({ satOptional: !f.satOptional }) },
 ];
 
 export function QuickFilters() {

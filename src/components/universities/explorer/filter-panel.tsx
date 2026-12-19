@@ -10,7 +10,7 @@ import { useDebouncedCallback } from "@/components/ui/use-debounced";
 import { EXPLORER } from "@/config/settings";
 import { ut } from "@/content/universities";
 import {
-  SAT_POLICY_FILTERS, SCHOOL_TYPES, SORTS, activeFilterKeys, effectiveSort, resetFilters,
+  SORTS, activeFilterKeys, effectiveSort, resetFilters,
   type ExplorerFilters, type ExplorerOptions,
 } from "@/logic/explorer";
 import { admitValueText, majorLabel, satValueText, tuitionValueText, usd } from "./format";
@@ -84,18 +84,6 @@ export function FilterControls({ options }: { options: ExplorerOptions }) {
         value={filters.major ?? ANY}
         options={[anyOption(f.anyMajor), ...options.majors.map((m) => ({ value: m, label: majorLabel(m) })).sort((a, b) => a.label.localeCompare(b.label, "en"))]}
         onChange={(value) => update({ major: value === ANY ? null : value })}
-      />
-      <Select
-        label={f.type}
-        value={filters.type ?? ANY}
-        options={[anyOption(f.anyType), ...SCHOOL_TYPES.map((type) => ({ value: type, label: ut.explorer.schoolTypes[type] }))]}
-        onChange={(value) => update({ type: pick(SCHOOL_TYPES, value) })}
-      />
-      <Select
-        label={f.satPolicy}
-        value={filters.satPolicy ?? ANY}
-        options={[anyOption(f.anySatPolicy), ...SAT_POLICY_FILTERS.map((policy) => ({ value: policy, label: ut.explorer.satPolicies[policy] }))]}
-        onChange={(value) => update({ satPolicy: pick(SAT_POLICY_FILTERS, value) })}
       />
 
       <div className="flex flex-col gap-6 border-t border-line pt-5">

@@ -93,8 +93,7 @@ export function filterChipLabel(key: FilterKey, f: ExplorerFilters, labels: Filt
     case "q": return e.chips.search(f.q);
     case "country": return e.chips.country(labels.countries.find((c) => c.code === f.country)?.name ?? f.country ?? "");
     case "major": return e.chips.major(majorLabel(f.major ?? ""));
-    case "type": return label(e.schoolTypes, f.type);
-    case "satPolicy": return e.chips.satPolicy(label(e.satPolicies, f.satPolicy));
+    case "satOptional": return e.quick.satOptional;
     case "admit": return e.chips.admit(percentRange(f));
     case "sat": return e.chips.sat(satRange(f));
     case "tuitionMax": return tuitionValueText(f.tuitionMax);

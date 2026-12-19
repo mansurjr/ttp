@@ -2,7 +2,7 @@
 // only the server page imports this file. Pure: search params in, filters out.
 import { z } from "zod";
 import { EXPLORER } from "@/config/settings";
-import { SAT_POLICY_FILTERS, SCHOOL_TYPES, SORTS, type ExplorerFilters, type NumberRange } from "./explorer";
+import { SORTS, type ExplorerFilters, type NumberRange } from "./explorer";
 
 const MAX_PAGE = 10_000;
 const first = (value: unknown) => (Array.isArray(value) ? value[0] : value);
@@ -17,8 +17,8 @@ const Params = z.object({
   // Only the shape here; withKnownOptions (explorer.ts) then drops a code the data does not have.
   country: param(z.string().regex(/^[A-Za-z]{2}$/).transform((s) => s.toUpperCase())),
   major: param(z.string().regex(/^[a-z_]{1,40}$/)),
-  type: param(z.enum(SCHOOL_TYPES)),
-  sat: param(z.enum(SAT_POLICY_FILTERS)),
+  // Only "optional" is read: old links with sat=required or type=public still open the list (user decision, 19 Dec 2026).
+  sat: param(z.literal("optional")),
   admitMin: param(numberText),
   admitMax: param(numberText),
   satMin: param(numberText),
@@ -43,8 +43,7 @@ export function parseFilters(searchParams: Record<string, string | string[] | un
     q: p.q ?? "",
     country: p.country ?? null,
     major: p.major ?? null,
-    type: p.type ?? null,
-    satPolicy: p.sat ?? null,
+    satOptional: p.sat === "optional",
     admit: range(p.admitMin, p.admitMax, EXPLORER.admitPercent),
     sat: range(p.satMin, p.satMax, EXPLORER.sat),
     tuitionMax: tuition != null && tuition < EXPLORER.tuitionUsd.max ? tuition : null,
