@@ -10,8 +10,39 @@ services:
       args:
         NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL:?set NEXT_PUBLIC_SUPABASE_URL in app.env}
         NEXT_PUBLIC_SUPABASE_ANON_KEY: ${NEXT_PUBLIC_SUPABASE_ANON_KEY:?set NEXT_PUBLIC_SUPABASE_ANON_KEY in app.env}
+        # Optional, empty by default: "on" shows "Continue with Google".
+        NEXT_PUBLIC_GOOGLE_AUTH: ${NEXT_PUBLIC_GOOGLE_AUTH:-}
     image: toptierprep-web:latest
     restart: unless-stopped
     env_file: /opt/toptierprep/app.env
+    # Open on the server's address while the demo runs on http://<server>:3100 (no domain yet). Once ttprep.si goes
+    # through nginx, change this to "127.0.0.1:3100:3000": open to the internet, a visitor could skip nginx and make
+    # up the X-Forwarded-For address the try limits count by (the per-email limit still holds).
     ports:
       - "0.0.0.0:3100:3000"
+
+  # Optional: the daily reminder run (POST /api/cron/reminders, deploy/README.md "Email"). It only sleeps until
+  # CRON_SECRET is set in app.env (then: up -d again). 03:00 UTC = 08:00 in Tashkent (UTC+5, no daylight saving).
+  # It calls the app on the internal network, so the secret never goes over the internet. Logs: `logs reminders-cron`.
+  # It gets CRON_SECRET only (from --env-file), not the rest of app.env: it has no use for the database or SMTP keys.
+  reminders-cron:
+    image: alpine:3.21
+    restart: unless-stopped
+    environment:
+      CRON_SECRET: ${CRON_SECRET:-}
+    depends_on:
+      - web
+    command:
+      - /bin/sh
+      - -c
+      - |
+        if [ -z "$$CRON_SECRET" ]; then echo "CRON_SECRET is not set: reminder emails are off"; exec sleep 2147483647; fi
+        while true; do
+          # Seconds until the next 03:00 UTC (10800 s after midnight).
+          wait=$$(( (10800 - $$(date -u +%s) % 86400 + 86400) % 86400 ))
+          if [ "$$wait" -eq 0 ]; then wait=86400; fi
+          sleep "$$wait"
+          wget -q -O - -T 900 --header "Authorization: Bearer $$CRON_SECRET" --post-data "" http://web:3000/api/cron/reminders || echo "reminder run failed"
+          echo
+          sleep 60
+        done

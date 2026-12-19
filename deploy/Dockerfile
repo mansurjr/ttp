@@ -7,8 +7,11 @@ COPY . .
 # NEXT_PUBLIC_ values are built into the browser code, so they are needed at build time.
 ARG NEXT_PUBLIC_SUPABASE_URL
 ARG NEXT_PUBLIC_SUPABASE_ANON_KEY
+# Optional: "on" shows "Continue with Google" (src/config/auth.ts).
+ARG NEXT_PUBLIC_GOOGLE_AUTH=""
 ENV NEXT_PUBLIC_SUPABASE_URL=$NEXT_PUBLIC_SUPABASE_URL \
     NEXT_PUBLIC_SUPABASE_ANON_KEY=$NEXT_PUBLIC_SUPABASE_ANON_KEY \
+    NEXT_PUBLIC_GOOGLE_AUTH=$NEXT_PUBLIC_GOOGLE_AUTH \
     NEXT_TELEMETRY_DISABLED=1
 RUN npm run build
 
