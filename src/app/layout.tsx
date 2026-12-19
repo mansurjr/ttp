@@ -28,10 +28,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="flex min-h-full flex-col">
         <header className="border-b border-line bg-card">
           <div className="mx-auto flex max-w-[1400px] flex-wrap items-center justify-between gap-3 px-4 py-3">
-            <Link href="/" className="flex items-center gap-2" aria-label="TopTierPrep AI home">
-              {/* eslint-disable-next-line @next/next/no-img-element -- small official SVG logo */}
-              <img src="/brand/toptier-logo.svg" alt="TopTierPrep" width={85} height={34} />
-              <span className="rounded-md bg-blue px-1.5 py-0.5 font-display text-xs font-semibold text-white">AI</span>
+            <Link href="/" className="flex items-center gap-2.5" aria-label="TopTierPrep AI home">
+              {/* eslint-disable-next-line @next/next/no-img-element -- the official TopTierPrep mark (same as the favicon) */}
+              <img src="/brand/toptier-mark.svg" alt="" width={34} height={34} className="rounded-[9px]" />
+              <span className="font-display text-lg font-semibold tracking-tight text-navy">
+                TopTierPrep <span className="text-blue">AI</span>
+              </span>
             </Link>
             <nav className="flex flex-wrap gap-1 text-sm">
               {NAV.map((item) => (
