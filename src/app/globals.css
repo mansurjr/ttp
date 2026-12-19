@@ -281,10 +281,17 @@ a, button, summary, input, select, textarea {
     transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* A solid focus outline with a small gap (WCAG 2.4.7, 3:1): blue on light surfaces, light blue in Night mode.
+   A part can tune it with two variables: --focus-color (white on a navy panel) and --focus-offset (a negative
+   value draws it inside, where a scrolling row would cut an outside ring). */
 :focus-visible:not([data-no-focus-ring]) {
-  outline: none;
-  box-shadow: 0 0 0 3px color-mix(in oklch, var(--blue) 45%, transparent);
+  outline: 2px solid var(--focus-color, var(--blue-ink));
+  outline-offset: var(--focus-offset, 2px);
 }
+/* Brand blue is only 3.1:1 on the navy call-to-action panel. */
+.lp-cta { --focus-color: #ffffff; }
+/* List options sit edge to edge inside their list. */
+[role="option"] { --focus-offset: -2px; }
 
 /* Filled buttons and button-like links: pill shape and a subtle glow on hover. Blue gets darker on hover, so
    white text stays readable. Only for a real mouse: on a touch screen the hover look would stay after a tap. */
@@ -351,5 +358,8 @@ section.rounded-2xl:hover {
 @utility scroll-row {
   overflow-x: auto;
   scrollbar-width: none;
+  /* The row clips anything outside it, so focus is drawn inside each item; keep a focused item off the edge. */
+  --focus-offset: -2px;
+  scroll-padding-inline: 2rem;
   &::-webkit-scrollbar { display: none; }
 }
