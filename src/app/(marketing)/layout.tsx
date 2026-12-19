@@ -1,6 +1,7 @@
 // The landing page's own frame: seamless sticky header with theme toggle, section links, Sign in & Build my plan.
 import Link from "next/link";
 import { LandingHeader } from "@/components/landing/header-chrome";
+import { LandingScrollMotion } from "@/components/landing/scroll-motion";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { marketingLanding as m } from "@/content/home";
 import "./landing.css";
@@ -8,6 +9,7 @@ import "./landing.css";
 export default function MarketingLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="lp-shell">
+      <LandingScrollMotion />
       <LandingHeader>
         <div className="lp-head-in">
           <Link href="/" className="lp-brand" aria-label="TopTierPrep AI home">

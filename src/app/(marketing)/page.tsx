@@ -182,7 +182,7 @@ export default async function LandingPage() {
       </section>
 
       {/* MATCHES */}
-      <section className="lp-band lp-section" id="matches" aria-labelledby="m-title">
+      <section className="lp-band lp-section" id="matches" tabIndex={-1} aria-labelledby="m-title">
         <div className="lp-feature">
           <p className="lp-eyebrow">
             <span className="lp-tile" aria-hidden="true">
@@ -246,7 +246,7 @@ export default async function LandingPage() {
       </section>
 
       {/* REAL COST */}
-      <section className="lp-band lp-section" id="cost" aria-labelledby="c-title">
+      <section className="lp-band lp-section" id="cost" tabIndex={-1} aria-labelledby="c-title">
         <div className="lp-feature">
           <p className="lp-eyebrow">
             <span className="lp-tile" aria-hidden="true">
@@ -288,7 +288,7 @@ export default async function LandingPage() {
       </section>
 
       {/* UNIVERSITIES */}
-      <section className="lp-band lp-section" id="explore" aria-labelledby="e-title">
+      <section className="lp-band lp-section" id="explore" tabIndex={-1} aria-labelledby="e-title">
         <div className="lp-feature lp-uni">
           <div className="lp-uni-copy">
             <p className="lp-eyebrow">
@@ -323,7 +323,7 @@ export default async function LandingPage() {
       </section>
 
       {/* AI ADVISOR */}
-      <section className="lp-band lp-section" id="advisor" aria-labelledby="a-title">
+      <section className="lp-band lp-section" id="advisor" tabIndex={-1} aria-labelledby="a-title">
         <div className="lp-feature">
           <p className="lp-eyebrow">
             <span className="lp-tile" aria-hidden="true">
@@ -379,7 +379,7 @@ export default async function LandingPage() {
       </section>
 
       {/* FOR FAMILIES */}
-      <section className="lp-family lp-wrap lp-section" id="family" aria-labelledby="f-title">
+      <section className="lp-family lp-wrap lp-section" id="family" tabIndex={-1} aria-labelledby="f-title">
         <figure className="lp-photo">
           <Image
             src="/landing/family-planning.webp"
@@ -405,7 +405,7 @@ export default async function LandingPage() {
       </section>
 
       {/* PLACES */}
-      <section className="lp-places lp-wrap lp-section" id="places" aria-labelledby="p-title">
+      <section className="lp-places lp-wrap lp-section" id="places" tabIndex={-1} aria-labelledby="p-title">
         <div className="lp-places-head">
           <h2 className="lp-h2c" id="p-title">
             {m.places.title}
@@ -431,7 +431,7 @@ export default async function LandingPage() {
       </section>
 
       {/* FAQ */}
-      <section className="lp-faq lp-wrap lp-section" id="faq" aria-labelledby="q-title">
+      <section className="lp-faq lp-wrap lp-section" id="faq" tabIndex={-1} aria-labelledby="q-title">
         <h2 className="lp-h2c" id="q-title">
           {m.faq.title}
         </h2>
@@ -439,7 +439,7 @@ export default async function LandingPage() {
       </section>
 
       {/* CTA */}
-      <section className="lp-cta-wrap lp-wrap lp-section" id="start" aria-labelledby="cta-title">
+      <section className="lp-cta-wrap lp-wrap lp-section" id="start" tabIndex={-1} aria-labelledby="cta-title">
         <div className="lp-cta">
           <div className="lp-cta-art" aria-hidden="true">
             <Image src="/landing/icon-route-600.webp" width={600} height={600} alt="" sizes="196px" />

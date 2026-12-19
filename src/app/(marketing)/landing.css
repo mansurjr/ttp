@@ -45,8 +45,51 @@
   flex: 1;
   padding-inline: var(--lp-gutter);
 }
+html:has(.lp-shell) {
+  scroll-behavior: smooth;
+}
+@media (prefers-reduced-motion: reduce) {
+  html:has(.lp-shell) { scroll-behavior: auto; }
+}
+
 .lp-section {
   scroll-margin-top: 84px;
+}
+.lp-section:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+@keyframes lp-section-arrive {
+  0% {
+    opacity: 0.86;
+    transform: translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes lp-faq-arrive {
+  0% {
+    background-color: color-mix(in oklab, var(--info-soft) 75%, transparent);
+    box-shadow: 0 0 0 8px color-mix(in oklab, var(--info-soft) 75%, transparent);
+    border-radius: 14px;
+  }
+  100% {
+    background-color: transparent;
+    box-shadow: 0 0 0 0 transparent;
+    border-radius: 14px;
+  }
+}
+.lp-section.is-arriving > * {
+  animation: lp-section-arrive 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.lp-faq-item.is-arriving {
+  animation: lp-faq-arrive 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.lp-faq-q {
+  scroll-margin-top: 100px;
 }
 
 /* Type (same as TopTierPrep AI: Figtree body, Bricolage Grotesque semibold headings) */
@@ -146,8 +189,15 @@
   text-decoration: none;
   padding: 10px 12px;
   border-radius: 999px;
+  transition: background-color 220ms cubic-bezier(0.22, 1, 0.36, 1), color 220ms ease, transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .lp-nav a:hover { background: var(--surface); color: var(--ink); }
+.lp-nav a:active { transform: scale(0.96); }
+.lp-nav a.target-current {
+  background: var(--info-soft);
+  color: var(--blue-ink);
+  font-weight: 600;
+}
 .lp-head-cta { display: flex; align-items: center; gap: 8px; margin-left: 8px; }
 
 /* Hero */
