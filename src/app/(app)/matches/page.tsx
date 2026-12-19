@@ -8,7 +8,7 @@ import { HealthCheck } from "@/components/matches/health-check";
 import { MatchCard } from "@/components/matches/match-card";
 import { NotFitList } from "@/components/matches/not-fit-list";
 import { NotYetCard } from "@/components/matches/not-yet-card";
-import { StartDemoPrompt } from "@/components/ui/start-demo-prompt";
+import { StartPlanPrompt } from "@/components/ui/start-plan-prompt";
 import { EmptyArt, PageHeader, SectionTitle } from "@/components/ui/surface";
 import { matchesText as m } from "@/content/matches";
 import { evaluateAll, getStudent } from "@/services/student";
@@ -29,7 +29,7 @@ const EmptyLine = ({ text }: { text: string }) => <p className="rounded-2xl bg-c
 
 export default async function MatchesPage() {
   const student = await getStudent();
-  if (!student) return <StartDemoPrompt page="your Matches" />;
+  if (!student) return <StartPlanPrompt page="matches" />;
   await trackPageView("matches_opened");
 
   const { items } = await evaluateAll(student.input);

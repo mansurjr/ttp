@@ -8,7 +8,7 @@ export interface InsightProfile { citizenship: string | null; major: string | nu
 export interface Group { items: { key: string; count: number }[]; hiddenGroups: number }
 
 export interface Insights {
-  kpis: { students: number; ownProfiles: number; demosStarted: number; plansSubmitted: number; advisorQuestions: number; visitors: number };
+  kpis: { students: number; ownProfiles: number; plansSubmitted: number; advisorQuestions: number; visitors: number };
   daily: { date: string; events: number }[];
   interests: {
     countries: Group;
@@ -74,7 +74,7 @@ export function buildInsights(input: { events: InsightEvent[]; profiles: Insight
   const citizenships = new Map<string, number>();
   const budgets = new Map<string, number>();
   let notGiven = 0;
-  // Demo copies hold the fictional demo student's answers, so they say nothing about real interests.
+  // Old demo copies (made before the demo was removed) hold made-up answers, so they say nothing about real interests.
   for (const p of profiles.filter((x) => !x.isDemo)) {
     for (const c of new Set(p.wantedCountries)) add(countries, c);
     add(majors, p.major);
@@ -87,7 +87,6 @@ export function buildInsights(input: { events: InsightEvent[]; profiles: Insight
     kpis: {
       students: profiles.length,
       ownProfiles: profiles.filter((p) => !p.isDemo).length,
-      demosStarted: count("demo_started"),
       plansSubmitted: count("onboarding_done"),
       advisorQuestions: count("advisor_question"),
       visitors: new Set(events.map((e) => e.visitor).filter(Boolean)).size,

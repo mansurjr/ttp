@@ -21,7 +21,6 @@ export const t = {
     footer: "An AI admissions copilot for students from Uzbekistan, Kazakhstan, Kyrgyzstan, Tajikistan and Turkmenistan.",
     noPromise: "We never promise admission or funding. Every fact has an official source, a year and a check date.",
   },
-  demoName: "Demo student (fictional)",
   zoneTime: (city: string) => `${city} time`,
   fitNotChance: "This shows how well the university fits you. It is not your chance of admission.",
   lists: {
@@ -92,12 +91,21 @@ export const t = {
     diploma_unknown: "Add your diploma type to check this rule",
     age_unknown: "Add your birth year to check this rule",
   } as Record<string, string>,
-  startDemo: {
-    title: (page: string) => `Start with the demo student to see ${page}`,
-    button: "Try with a demo student",
+  // No demo student (user decision, 19 Dec 2026): pages without a plan ask the visitor to build one or sign in.
+  startPlan: {
+    title: (page: string) => `Build your plan to see ${page}`,
+    build: "Build my plan",
+    signIn: "Sign in",
+    pages: {
+      home: "your Home",
+      matches: "your Matches",
+      nextMove: "your Next Best Move",
+      advisor: "the AI advisor",
+      profile: "your profile",
+    },
   },
   errors: {
     generic: "Something went wrong. Your data is safe. Try again.",
-    noProfile: "Start with the demo student or build your plan first.",
+    noProfile: "Build your plan first.",
   },
 };

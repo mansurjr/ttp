@@ -1,7 +1,6 @@
-// The demo student (spec 9.1). Fictional student, real universities, prices and dates.
-// Each visitor gets a private copy (spec F1), so two judges cannot break each other's data.
-export const DEMO_PROFILE = {
-  first_name: "Demo student (fictional)",
+// A sample student (spec 9.1) for the landing page's Cost X-Ray and the tests: made-up answers, real data.
+// Nobody can start a demo copy of it any more (user decision, 19 Dec 2026).
+export const EXAMPLE_PROFILE = {
   citizenship: "UZ",
   residence_country: "UZ",
   birth_year: 2009,
@@ -17,11 +16,9 @@ export const DEMO_PROFILE = {
   funding_need: "nearly_full",
   wanted_countries: ["US", "HK", "AE"],
   avoided_countries: [] as string[],
-  onboarding_step: 4,
-  is_demo_copy: true,
 } as const;
 
-export const DEMO_TESTS = [
+export const EXAMPLE_TESTS = [
   { test_type: "sat", status: "taken", overall: 1480, score_scale: "400-1600" },
   { test_type: "ielts", status: "taken", overall: 7.5, score_scale: "0-9" },
 ] as const;

@@ -1,4 +1,4 @@
-// The right end of the header: "Sign in" for visitors and anonymous demo users, the account menu otherwise.
+// The right end of the header: "Sign in" for visitors and anonymous guests, the account menu otherwise.
 import { getAccount } from "@/lib/supabase/account";
 import { AccountMenu, SignInLink } from "./account-menu";
 

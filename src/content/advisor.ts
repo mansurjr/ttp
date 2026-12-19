@@ -40,7 +40,7 @@ export const advisorText = {
     tasks: "Suggested tasks",
     messageRemoved: "The advisor's text did not pass our checks. Here are the facts from our data.",
     savedExample: "Saved example",
-    savedExampleTip: "The advisor is busy. This answer to \"Which universities can I really afford?\" was saved earlier for the demo student. It is not a live answer. The cards use today's data.",
+    savedExampleTip: "The advisor is busy. This answer to \"Which universities can I really afford?\" was saved earlier for a sample profile. It is not a live answer. The cards use today's data.",
   },
   card: {
     matchScore: "Match score",
@@ -69,7 +69,7 @@ export const advisorText = {
     busy: "The advisor is busy. Your matches and costs still work. Try again.",
     limit: (max: number) => `You have asked ${max} questions today. Your matches and costs still work. Come back tomorrow.`,
     invalid: (max: number) => `Write a question with 1 to ${max} characters.`,
-    noStudent: "Start with the demo student or build your plan first.",
+    noStudent: "Build your plan first.",
     retry: "Try again",
   },
   // Suggested tasks prepared by code (spec F10). The AI may only rewrite the description.

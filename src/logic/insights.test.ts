@@ -11,19 +11,19 @@ const profile = (p: Partial<InsightProfile>): InsightProfile => ({
 });
 
 describe("KPIs", () => {
-  it("counts students, demos, plans, advisor questions and unique visitors", () => {
+  it("counts students, plans, advisor questions and unique visitors", () => {
     const events = [
-      ev("demo_started", TODAY, "a"), ev("demo_started", TODAY, "b"), ev("onboarding_done", TODAY, "c"),
+      ev("university_viewed", TODAY, "a"), ev("university_viewed", TODAY, "b"), ev("onboarding_done", TODAY, "c"),
       ev("advisor_question", TODAY, "a"), ev("advisor_question", TODAY, "a"), ev("university_viewed", TODAY, "d"),
     ];
     const result = buildInsights({ events, profiles: [profile({}), profile({ isDemo: true })], today: TODAY, days: 14 });
-    expect(result.kpis).toEqual({ students: 2, ownProfiles: 1, demosStarted: 2, plansSubmitted: 1, advisorQuestions: 2, visitors: 4 });
+    expect(result.kpis).toEqual({ students: 2, ownProfiles: 1, plansSubmitted: 1, advisorQuestions: 2, visitors: 4 });
   });
 });
 
 describe("Daily activity", () => {
   it("gives one point per day for the last N days, including days with no events", () => {
-    const events = [ev("demo_started", "2026-12-17"), ev("university_viewed", "2026-12-19"), ev("university_viewed", "2026-12-19")];
+    const events = [ev("onboarding_done", "2026-12-17"), ev("university_viewed", "2026-12-19"), ev("university_viewed", "2026-12-19")];
     const result = buildInsights({ events, profiles: [], today: TODAY, days: 3 });
     expect(result.daily).toEqual([
       { date: "2026-12-17", events: 1 },

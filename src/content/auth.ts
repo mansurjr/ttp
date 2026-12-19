@@ -43,7 +43,7 @@ export const authText = {
     pending: "Opening Google...",
     or: "or",
     // A Google sign-in goes to the account for that Gmail (an existing one or a new one), never to this device's
-    // demo or "Build my plan" user, because manual identity linking is off on the sign-in server.
+    // guest ("Build my plan") user, because manual identity linking is off on the sign-in server.
     newAccountNote: "With Google, the plan on this device does not move to your account. To keep it, use your email and a password.",
   },
   errors: {

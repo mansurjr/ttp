@@ -1,5 +1,5 @@
 // Account (spec F2, 7.5): the student's email, the emails we send (opt-in), password, and "Delete my account".
-// Only for a real account: demo and "Build my plan" visitors are asked to create one first.
+// Only for a real account: guest ("Build my plan") visitors are asked to create one first.
 import type { User } from "@supabase/supabase-js";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";

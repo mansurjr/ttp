@@ -88,7 +88,7 @@ export const authEmailText = {
     button: "Sign in",
     code: "Or enter this code:",
   },
-  // Also the first email of a demo account that signs up: GoTrue sends it as an email change.
+  // Also the first email of a guest account that signs up: GoTrue sends it as an email change.
   emailChange: {
     subject: "Confirm your email for TopTierPrep AI",
     preheader: "One click to confirm your email address.",

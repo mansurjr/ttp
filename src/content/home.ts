@@ -5,12 +5,9 @@ export const landingText = {
   headline: "Your dream university. Your personalized AI strategy.",
   subheadline: "Discover universities, find scholarships, and build your application strategy with your personal AI admissions copilot.",
   mainButton: "Build My Admissions Plan",
-  demoButton: "Try with a demo student",
-  starting: "Starting...",
+  signIn: "Sign in",
   continueButton: "Continue",
   continueNote: "You already have a plan open on this device.",
-  demoNote: "The student is fictional. The universities, prices and dates are real.",
-  noSignUp: "No sign-up needed. You get your own private copy.",
   stepsTitle: "How it works",
   steps: [
     { title: "Tell us", text: "Grades, tests, budget and goals." },
@@ -21,16 +18,14 @@ export const landingText = {
   example: {
     title: "A real Cost X-Ray",
     intro: (sat: string, ielts: string, budget: string) =>
-      `Calculated by code from official HKUST pages, for the demo student: SAT ${sat}, IELTS ${ielts}, family budget ${budget} a year.`,
-    badge: "Example",
-    student: "Demo student (fictional)",
+      `Calculated by code from official HKUST pages, for a student with SAT ${sat}, IELTS ${ielts} and a family budget of ${budget} a year.`,
     yearlyCost: "Full yearly cost (year 1)",
     budget: "Family budget",
     perYear: "a year",
     lines: "Cost lines",
     award: "Possible award",
     rate: (currency: string, date: string) => `${currency} converted with the official rate of ${date}.`,
-    openFull: "See all costs, awards and the 4-year view after you start the demo.",
+    openFull: "Build your plan to see all costs, awards and the 4-year view for you.",
     unavailable: "The example could not load right now. Your plan still works. Try again later.",
   },
   costLabels: {

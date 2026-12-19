@@ -10,7 +10,7 @@ export interface MailUser {
   isAnonymous: boolean;
   /** When the sign-in server sent a "confirm your email" link. Null when it confirmed the email without one. */
   confirmationSentAt: string | null;
-  /** When it sent a "confirm your new email" link (also the demo upgrade, which adds an email to a demo account). */
+  /** When it sent a "confirm your new email" link (also the guest upgrade, which adds an email to a guest account). */
   emailChangeSentAt: string | null;
   /** An email change still waiting for its link. */
   pendingEmail: string | null;
@@ -40,7 +40,7 @@ export function emailOwnerProven(user: MailUser): boolean {
   return user.checkedByProvider.some((address) => address.toLowerCase() === email);
 }
 
-/** Only a real account with a proven, confirmed address gets reminder mail. Demo accounts never do (spec F2). */
+/** Only a real account with a proven, confirmed address gets reminder mail. Guest accounts never do (spec F2). */
 export function canReceiveEmail(user: MailUser): boolean {
   return !user.isAnonymous && !!user.email && !!user.emailConfirmedAt && emailOwnerProven(user);
 }
@@ -58,7 +58,7 @@ export interface AuthUserLike {
 
 const text = (value: unknown): string | null => (typeof value === "string" && value.trim() ? value.trim() : null);
 
-/** Password ("email") and demo identities say nothing about the inbox; an outside provider's checked address does. */
+/** Password ("email") and anonymous identities say nothing about the inbox; an outside provider's checked address does. */
 const NOT_A_CHECK = new Set(["email", "anonymous", "phone"]);
 
 export function mailUserFrom(user: AuthUserLike): MailUser {

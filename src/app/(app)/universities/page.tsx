@@ -15,7 +15,8 @@ import { ut } from "@/content/universities";
 import { applyFilters, effectiveSort, paginate, sortItems, withKnownOptions } from "@/logic/explorer";
 import { parseFilters } from "@/logic/explorer-params";
 import { getExplorerIndex } from "@/services/explorer";
-import { getStudent, todayIso } from "@/services/student";
+import { getAccount } from "@/lib/supabase/account";
+import { todayIso } from "@/services/student";
 
 export const metadata: Metadata = {
   title: "Universities | TopTierPrep AI",
@@ -23,7 +24,7 @@ export const metadata: Metadata = {
 };
 
 export default async function UniversitiesPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const [params, index, student] = await Promise.all([searchParams, getExplorerIndex(), getStudent()]);
+  const [params, index, account] = await Promise.all([searchParams, getExplorerIndex(), getAccount()]);
   // A country or major the data does not have is dropped like any other bad value.
   const filters = withKnownOptions(parseFilters(params), index.options);
   const sort = effectiveSort(filters);
@@ -42,7 +43,8 @@ export default async function UniversitiesPage({ searchParams }: { searchParams:
           </div>
         </PageHeader>
 
-        <FitBanner hasStudent={!!student} />
+        {/* Only for visitors: anyone with a session (a guest plan or an account) does not see it. */}
+        {account ? null : <FitBanner />}
 
         <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
           <section aria-labelledby="results-title" className="min-w-0 flex-1">

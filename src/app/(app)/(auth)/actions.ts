@@ -92,7 +92,7 @@ export async function signUp(_prev: AuthFormState, formData: FormData): Promise<
   if (user && !user.is_anonymous) redirect(next);
 
   if (user) {
-    // A demo or "Build my plan" visitor: the same user gets an email and a password, so the plan stays.
+    // A guest ("Build my plan") visitor: the same user gets an email and a password, so the plan stays.
     // Our server confirms emails at once (MAILER_AUTOCONFIRM); without that, the email waits for a confirmation.
     const { data: updated, error } = await db.auth.updateUser({ email, password, ...(metadata ? { data: metadata } : {}) });
     if (error) return failure(error);

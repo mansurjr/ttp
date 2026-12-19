@@ -44,10 +44,6 @@ export async function CostXrayExample() {
           <h2 className="mt-1 text-lg font-semibold text-navy">{record.university.name}</h2>
           <p className="text-sm text-muted">{[record.university.city, record.university.country].filter(Boolean).join(", ")}</p>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <Badge tone="info">{text.badge}</Badge>
-          <Badge tone="off">{text.student}</Badge>
-        </div>
       </div>
 
       <div className="space-y-5 p-5">

@@ -17,7 +17,7 @@ const ITEM =
   "flex w-full cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-2 text-sm text-ink outline-none select-none " +
   "data-highlighted:bg-page data-highlighted:text-blue data-disabled:cursor-wait data-disabled:opacity-70";
 
-/** "Sign in" for visitors and anonymous demo users. It brings them back to the page they were on. */
+/** "Sign in" for visitors and anonymous guests. It brings them back to the page they were on. */
 export function SignInLink() {
   const pathname = usePathname();
   const next = safeNextPath(pathname);

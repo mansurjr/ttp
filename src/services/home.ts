@@ -1,6 +1,6 @@
 // Data for the landing page (spec F1) and Home (spec F22). Server only.
 import "server-only";
-import { DEMO_PROFILE, DEMO_TESTS } from "@/config/demo";
+import { EXAMPLE_PROFILE, EXAMPLE_TESTS } from "@/config/example-student";
 import { createClient } from "@/lib/supabase/server";
 import { evaluateUniversity, toCostLines, type CostRow, type StudentInput, type UniversityCard, type UniversityRecord } from "@/logic/evaluate";
 import type { CostLine } from "@/logic/funding";
@@ -8,28 +8,28 @@ import { findOpportunities, type OpportunityResult } from "@/logic/opportunities
 import { loadCheckedRecords, loadRates, loadRecordBySlug } from "./catalog";
 import { todayIso, type EvaluatedUniversity, type Student } from "./student";
 
-/** The university of the landing page example (spec F1, 9.2: the demo opens HKUST). */
+/** The university of the landing page example (spec F1, 9.2: HKUST). */
 const LANDING_EXAMPLE_SLUG = "hkust";
 
-/** The demo student (spec 9.1) as matching input, built from the same values as the private demo copy. */
-export function demoStudentInput(): StudentInput {
-  const score = (type: string) => DEMO_TESTS.find((test) => test.test_type === type)?.overall;
+/** The sample student (spec 9.1) as matching input, for the landing page example. */
+export function exampleStudentInput(): StudentInput {
+  const score = (type: string) => EXAMPLE_TESTS.find((test) => test.test_type === type)?.overall;
   const sat = score("sat");
   const ielts = score("ielts");
   return {
-    citizenship: DEMO_PROFILE.citizenship,
-    residenceCountry: DEMO_PROFILE.residence_country,
-    birthYear: DEMO_PROFILE.birth_year,
-    graduationYear: DEMO_PROFILE.graduation_year,
-    entryYear: DEMO_PROFILE.entry_year,
-    diplomaType: DEMO_PROFILE.diploma_type,
-    majorGroup: DEMO_PROFILE.major,
-    secondMajorGroup: DEMO_PROFILE.second_major,
+    citizenship: EXAMPLE_PROFILE.citizenship,
+    residenceCountry: EXAMPLE_PROFILE.residence_country,
+    birthYear: EXAMPLE_PROFILE.birth_year,
+    graduationYear: EXAMPLE_PROFILE.graduation_year,
+    entryYear: EXAMPLE_PROFILE.entry_year,
+    diplomaType: EXAMPLE_PROFILE.diploma_type,
+    majorGroup: EXAMPLE_PROFILE.major,
+    secondMajorGroup: EXAMPLE_PROFILE.second_major,
     tests: { ...(sat != null ? { sat } : {}), ...(ielts != null ? { ielts } : {}) },
-    wantedCountries: [...DEMO_PROFILE.wanted_countries],
-    avoidedCountries: [...DEMO_PROFILE.avoided_countries],
-    fundingNeed: DEMO_PROFILE.funding_need,
-    budget: { amount: DEMO_PROFILE.budget_amount, currency: DEMO_PROFILE.budget_currency },
+    wantedCountries: [...EXAMPLE_PROFILE.wanted_countries],
+    avoidedCountries: [...EXAMPLE_PROFILE.avoided_countries],
+    fundingNeed: EXAMPLE_PROFILE.funding_need,
+    budget: { amount: EXAMPLE_PROFILE.budget_amount, currency: EXAMPLE_PROFILE.budget_currency },
   };
 }
 
@@ -47,7 +47,7 @@ export async function loadLandingExample(): Promise<LandingExample | null> {
   try {
     const [record, { rates, dates }] = await Promise.all([loadRecordBySlug(LANDING_EXAMPLE_SLUG), loadRates()]);
     if (!record) return null;
-    const student = demoStudentInput();
+    const student = exampleStudentInput();
     const card = evaluateUniversity(student, record, rates, todayIso());
     const lines = record.costs
       .map((row) => ({ row, line: toCostLines([row], rates)[0] }))

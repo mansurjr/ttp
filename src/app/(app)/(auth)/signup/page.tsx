@@ -1,4 +1,4 @@
-// Create an account (spec F2). A demo or "Build my plan" visitor keeps their plan: the same user gets an email.
+// Create an account (spec F2). A guest ("Build my plan") visitor keeps their plan: the same user gets an email.
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { AuthForm } from "@/components/auth/auth-form";

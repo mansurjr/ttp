@@ -5,7 +5,7 @@ import { createClient } from "./server";
 export interface Account {
   id: string;
   email: string | null;
-  /** Demo and "Build my plan" visitors get an anonymous account (spec F2): signed in, but without an email. */
+  /** Guest ("Build my plan") visitors get an anonymous account (spec F2): signed in, but without an email. */
   anonymous: boolean;
   firstName: string | null;
 }

@@ -7,7 +7,7 @@ import { ProfileFacts } from "@/components/profile/profile-facts";
 import { ReportPanel } from "@/components/profile/report-panel";
 import { ReportSkeleton } from "@/components/profile/profile-skeleton";
 import type { ReportState } from "@/components/profile/types";
-import { StartDemoPrompt } from "@/components/ui/start-demo-prompt";
+import { StartPlanPrompt } from "@/components/ui/start-plan-prompt";
 import { PageHeader } from "@/components/ui/surface";
 import { profileText as p } from "@/content/profile";
 import { loadProfileRows } from "@/services/advisor-tools";
@@ -30,9 +30,9 @@ async function Report({ student, rows }: { student: Student; rows: ProfileRows }
 
 export default async function ProfilePage() {
   const student = await getStudent();
-  if (!student) return <StartDemoPrompt page="your profile" />;
+  if (!student) return <StartPlanPrompt page="profile" />;
   const rows = await loadProfileRows(student.profileId);
-  if (!rows) return <StartDemoPrompt page="your profile" />;
+  if (!rows) return <StartPlanPrompt page="profile" />;
 
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-8">

@@ -4,7 +4,6 @@ import { Icon, icons } from "@/components/ui/icons";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
-import { startDemo } from "@/app/actions";
 import { Art } from "@/components/ui/art";
 import { Compare } from "@/components/universities/compare";
 import { CostXray } from "@/components/universities/cost-xray";
@@ -131,9 +130,7 @@ export default async function UniversityPage({ params }: { params: Promise<{ slu
       ) : isChecked ? (
         <Panel className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm text-ink">{ut.page.signInForCheck}</p>
-          <form action={startDemo}>
-            <button type="submit" className={BUTTON.primary}>{ut.explorer.cta}</button>
-          </form>
+          <Link href="/start" className={BUTTON.primary}>{ut.explorer.cta}</Link>
         </Panel>
       ) : null}
 

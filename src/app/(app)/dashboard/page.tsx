@@ -8,7 +8,7 @@ import { bestPath, checklistItems, HOME_TIME_ZONE, partOfDay, smallestGap, upcom
 import { Hero } from "@/components/home/hero";
 import { PendingButton } from "@/components/home/pending-button";
 import { PlanCards } from "@/components/home/plan-cards";
-import { StartDemoPrompt } from "@/components/ui/start-demo-prompt";
+import { StartPlanPrompt } from "@/components/ui/start-plan-prompt";
 import { homeText as text } from "@/content/home";
 import { loadHome } from "@/services/home";
 import { getStudent } from "@/services/student";
@@ -17,7 +17,7 @@ export const metadata: Metadata = { title: text.metaTitle };
 
 export default async function DashboardPage() {
   const student = await getStudent();
-  if (!student) return <StartDemoPrompt page="your Home" />;
+  if (!student) return <StartPlanPrompt page="home" />;
 
   const { items, facts, opportunities } = await loadHome(student);
   // Matches feed the plan cards (spec F22). Items come best match first.

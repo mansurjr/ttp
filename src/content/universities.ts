@@ -23,7 +23,6 @@ export const ut = {
     },
     fit: {
       title: "Find universities that fit you",
-      pending: "Starting the demo...",
     },
     filters: {
       title: "Filters",
@@ -253,7 +252,7 @@ export const ut = {
     },
     awardDeadline: "Award deadline",
     obligations: "Obligations",
-    signInForCheck: "Start the demo to see if you are eligible.",
+    signInForCheck: "Build your plan to see if you are eligible.",
     partLimit: (value: number, unit: string) => `Limit: ${value.toLocaleString("en-US")} ${unit}`,
     partCount: (count: number) => `Number: ${count}`,
     topics: "Topics",

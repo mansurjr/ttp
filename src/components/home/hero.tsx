@@ -2,8 +2,6 @@
 import Link from "next/link";
 import { Art } from "@/components/ui/art";
 import { Icon, icons } from "@/components/ui/icons";
-import { Badge } from "@/components/ui/ui";
-import { t } from "@/content/en";
 import { homeText as text } from "@/content/home";
 import type { PartOfDay } from "./derive";
 
@@ -14,7 +12,7 @@ const ART_BOX =
   "-mr-3 -mt-2 mb-1 ml-auto h-28 w-32 sm:absolute sm:-bottom-5 sm:right-3 sm:top-5 sm:m-0 sm:h-auto sm:w-[42%] sm:max-w-[22rem]";
 
 export function Hero({ part, firstName, isDemo, className = "" }: { part: PartOfDay; firstName: string | null; isDemo: boolean; className?: string }) {
-  // The demo is named once, in the quiet badge below; the greeting itself has no name then ("Good evening").
+  // An old demo copy has a made-up name, so its greeting has no name ("Good evening").
   const name = isDemo ? null : firstName?.trim() || null;
 
   return (
@@ -42,8 +40,6 @@ export function Hero({ part, firstName, isDemo, className = "" }: { part: PartOf
           <Link href="/matches" className="inline-flex items-center justify-center gap-1.5 text-sm font-medium text-navy hover:text-blue">
             {text.openMatches} <Icon icon={icons.next} size={15} />
           </Link>
-          {/* The one quiet demo note in the app: other pages do not repeat it. */}
-          {isDemo ? <span className="self-center"><Badge tone="info">{t.demoName}</Badge></span> : null}
         </div>
       </div>
     </section>

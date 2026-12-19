@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import { pathsWithGain } from "@/components/next-move/describe";
 import { PathCard } from "@/components/next-move/path-card";
 import { SituationToday } from "@/components/next-move/situation-today";
-import { StartDemoPrompt } from "@/components/ui/start-demo-prompt";
+import { StartPlanPrompt } from "@/components/ui/start-plan-prompt";
 import { EmptyArt, PageHeader, Panel, SectionTitle } from "@/components/ui/surface";
 import { nm } from "@/content/next-move";
 import type { PathKind } from "@/logic/opportunities";
@@ -18,7 +18,7 @@ const SECTIONS: PathKind[] = ["scores", "countries", "timing", "program"];
 
 export default async function NextMovePage() {
   const data = await loadNextMove();
-  if (!data) return <StartDemoPrompt page="your Next Best Move" />;
+  if (!data) return <StartPlanPrompt page="nextMove" />;
   await trackPageView("next_move_opened");
 
   const { student, result, countryNames } = data;

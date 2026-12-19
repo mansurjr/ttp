@@ -7,7 +7,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
 export type UsageEvent =
-  | "demo_started" | "signed_up" | "onboarding_done" | "cost_xray_opened" | "advisor_question" | "feedback"
+  | "signed_up" | "onboarding_done" | "cost_xray_opened" | "advisor_question" | "feedback"
   | "university_viewed" | "explorer_searched" | "matches_opened" | "next_move_opened" | "path_chosen"
   | "futureproof_used" | "report_opened";
 

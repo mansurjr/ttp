@@ -4,7 +4,6 @@ export const insightsText = {
   title: "Insights",
   kpis: {
     visitors: "Visitors",
-    demosStarted: "Demos started",
     plansSubmitted: "Plans built",
     advisorQuestions: "Advisor questions",
   },

@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import OpenAI from "openai";
 import type { ChatCompletion, ChatCompletionCreateParamsNonStreaming } from "openai/resources/chat/completions";
 import { AI_LIMITS } from "@/config/settings";
-import { DEMO_PROFILE, DEMO_TESTS } from "@/config/demo";
+import { EXAMPLE_PROFILE, EXAMPLE_TESTS } from "@/config/example-student";
 import { groupRecords, type StudentInput } from "@/logic/evaluate";
 import { buildChecked } from "../../scripts/data/checked";
 import { toAiProfile } from "./profile";
@@ -52,23 +52,23 @@ function scripted(replies: Reply[], fallbackModels: string[] = []): { client: Ai
 // ---- Data ----
 
 const student: StudentInput = {
-  citizenship: DEMO_PROFILE.citizenship,
-  residenceCountry: DEMO_PROFILE.residence_country,
-  birthYear: DEMO_PROFILE.birth_year,
-  graduationYear: DEMO_PROFILE.graduation_year,
-  entryYear: DEMO_PROFILE.entry_year,
-  diplomaType: DEMO_PROFILE.diploma_type,
-  majorGroup: DEMO_PROFILE.major,
-  secondMajorGroup: DEMO_PROFILE.second_major,
+  citizenship: EXAMPLE_PROFILE.citizenship,
+  residenceCountry: EXAMPLE_PROFILE.residence_country,
+  birthYear: EXAMPLE_PROFILE.birth_year,
+  graduationYear: EXAMPLE_PROFILE.graduation_year,
+  entryYear: EXAMPLE_PROFILE.entry_year,
+  diplomaType: EXAMPLE_PROFILE.diploma_type,
+  majorGroup: EXAMPLE_PROFILE.major,
+  secondMajorGroup: EXAMPLE_PROFILE.second_major,
   tests: { sat: 1480, ielts: 7.5 },
-  wantedCountries: [...DEMO_PROFILE.wanted_countries],
+  wantedCountries: [...EXAMPLE_PROFILE.wanted_countries],
   avoidedCountries: [],
-  fundingNeed: DEMO_PROFILE.funding_need,
-  budget: { amount: DEMO_PROFILE.budget_amount, currency: DEMO_PROFILE.budget_currency },
+  fundingNeed: EXAMPLE_PROFILE.funding_need,
+  budget: { amount: EXAMPLE_PROFILE.budget_amount, currency: EXAMPLE_PROFILE.budget_currency },
 };
 const profile = toAiProfile({
-  profile: { ...DEMO_PROFILE, wanted_countries: [...DEMO_PROFILE.wanted_countries], avoided_countries: [] },
-  tests: DEMO_TESTS.map((t) => ({ ...t })),
+  profile: { ...EXAMPLE_PROFILE, wanted_countries: [...EXAMPLE_PROFILE.wanted_countries], avoided_countries: [] },
+  tests: EXAMPLE_TESTS.map((t) => ({ ...t })),
   activities: [],
   honors: [],
 });

@@ -3,7 +3,7 @@
 import type { Metadata } from "next";
 import { ADVISOR } from "@/ai/config";
 import { AdvisorChat } from "@/components/advisor/chat";
-import { StartDemoPrompt } from "@/components/ui/start-demo-prompt";
+import { StartPlanPrompt } from "@/components/ui/start-plan-prompt";
 import { PageHeader } from "@/components/ui/surface";
 import { advisorText as a } from "@/content/advisor";
 import { getStudent } from "@/services/student";
@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: a.metaTitle };
 
 export default async function AdvisorPage() {
   const student = await getStudent();
-  if (!student) return <StartDemoPrompt page="the AI advisor" />;
+  if (!student) return <StartPlanPrompt page="advisor" />;
 
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">

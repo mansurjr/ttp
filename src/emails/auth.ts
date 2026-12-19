@@ -69,7 +69,7 @@ function build(name: AuthTemplate): Layout {
         { type: "p", parts: [a.linkNote], muted: true },
       ]);
     case "email_change":
-      // A demo or "Build my plan" visitor adds their first email through an email change, and then GoTrue's .Email
+      // A guest ("Build my plan") visitor adds their first email through an email change, and then GoTrue's .Email
       // is empty: they get the "confirm your email" wording, not "from (nothing) to x".
       return layout(a.emailChange.subject, a.emailChange.preheader, `${GO.ifEmail}${a.emailChange.headingChange}${GO.else}${a.emailChange.headingNew}${GO.end}`, [
         {

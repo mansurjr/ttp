@@ -68,7 +68,6 @@ export default async function InsightsPage() {
 
   const kpiList = [
     { label: it.kpis.visitors, value: kpis.visitors },
-    { label: it.kpis.demosStarted, value: kpis.demosStarted },
     { label: it.kpis.plansSubmitted, value: kpis.plansSubmitted },
     { label: it.kpis.advisorQuestions, value: kpis.advisorQuestions },
   ];
@@ -79,7 +78,7 @@ export default async function InsightsPage() {
       <PageHeader title={it.title} art="chart" />
 
       <Panel>
-        <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <dl className="grid gap-3 sm:grid-cols-3">
           {kpiList.map((k) => (
             <Stat key={k.label} className={TILE} label={k.label} value={k.value.toLocaleString("en-US")} size="big" />
           ))}
