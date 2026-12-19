@@ -40,7 +40,8 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
       onClick={toggle}
       aria-label={t.theme.label}
       title={t.theme.label}
-      className={`group relative inline-flex size-9 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-line bg-card text-navy hover:border-blue hover:text-blue hover:shadow-[0_6px_18px_-8px_color-mix(in_oklab,var(--blue)_55%,transparent)] ${className}`}
+      // 44 px on touch screens, the compact 36 px on a laptop.
+      className={`group relative inline-flex size-11 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-line bg-card text-navy hover:border-blue hover:text-blue hover:shadow-[0_6px_18px_-8px_color-mix(in_oklab,var(--blue)_55%,transparent)] lg:size-9 ${className}`}
     >
       <span className="theme-icon-stack relative inline-flex size-[18px] items-center justify-center" aria-hidden="true">
         <span className="theme-icon-sun">

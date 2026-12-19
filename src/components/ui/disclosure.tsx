@@ -23,7 +23,7 @@ export function Disclosure({ summary, children, defaultOpen = false, plain = fal
         onClick={() => setOpen((o) => !o)}
         className={
           plain
-            ? "inline-flex items-center gap-1.5 rounded-full py-1 text-sm font-medium text-blue hover:underline"
+            ? "-my-2 inline-flex items-center gap-1.5 rounded-full py-3 text-sm font-medium text-blue hover:underline"
             : "flex w-full items-center justify-between gap-3 rounded-2xl px-5 py-4 text-left text-sm font-medium text-navy hover:bg-page"
         }
       >

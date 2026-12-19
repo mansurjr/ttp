@@ -56,7 +56,7 @@ export function Select({ label, value, options, onChange, className = "", placeh
                 <RadixSelect.Item
                   key={option.value}
                   value={option.value}
-                  className="relative flex cursor-pointer items-center justify-between gap-3 rounded-lg py-2 pr-3 pl-3 text-sm text-ink outline-none select-none transition-colors duration-150 data-highlighted:bg-page data-highlighted:text-navy data-[state=checked]:font-medium data-[state=checked]:text-blue"
+                  className="relative flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-lg py-2 pr-3 pl-3 lg:min-h-0 text-sm text-ink outline-none select-none transition-colors duration-150 data-highlighted:bg-page data-highlighted:text-navy data-[state=checked]:font-medium data-[state=checked]:text-blue"
                 >
                   <RadixSelect.ItemText>{option.label}</RadixSelect.ItemText>
                   <RadixSelect.ItemIndicator>

@@ -72,7 +72,9 @@ export function InfoTip({ text, align = "start" }: { text: string; align?: Align
             setHovered(false);
           }
         }}
-        className="inline-flex h-4 w-4 cursor-help items-center justify-center rounded-full text-muted hover:text-blue focus-visible:text-blue"
+        // A 44 px tap area around the 16 px icon; the negative margin keeps the 16 px in the layout, and the focus
+        // outline is drawn close around the icon.
+        className="-m-3.5 inline-flex size-11 cursor-help items-center justify-center rounded-full text-muted [--focus-offset:-12px] hover:text-blue focus-visible:text-blue"
       >
         <Icon icon={icons.info} size={15} />
       </span>

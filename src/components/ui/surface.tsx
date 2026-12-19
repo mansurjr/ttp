@@ -18,12 +18,14 @@ export const PANEL = `${PANEL_BASE} ${PANEL_RING.quiet}`;
 /** A soft grey block inside a panel (stats, list rows). No border. */
 export const TILE = "rounded-xl bg-page p-4";
 
-const PILL = "inline-flex items-center justify-center gap-1.5 rounded-full text-sm font-medium";
+// Every button is at least 44 px tall (touch target). The small one keeps 36 px on a laptop. The text link gets
+// a 44 px tall tap area from padding that a negative margin cancels, so the layout does not change.
+const PILL = "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full text-sm font-medium";
 export const BUTTON = {
   primary: `${PILL} bg-blue px-5 py-2.5 text-white`,
-  primarySmall: `${PILL} bg-blue px-4 py-2 text-white`,
+  primarySmall: `${PILL} bg-blue px-4 py-2 text-white lg:min-h-9`,
   secondary: `${PILL} border border-line bg-card px-5 py-2.5 text-navy hover:border-blue hover:text-blue`,
-  link: "inline-flex items-center gap-1 text-sm font-medium text-blue hover:underline",
+  link: "-my-3 inline-flex items-center gap-1 py-3 text-sm font-medium text-blue hover:underline",
 };
 
 export function Panel({ children, className = "", id, labelledBy, ring = "quiet" }: {

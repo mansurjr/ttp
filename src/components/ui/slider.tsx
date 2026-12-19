@@ -37,7 +37,8 @@ export function Slider({ label, valueText, value, min, max, step, thumbLabels, t
         step={step}
         minStepsBetweenThumbs={0}
         onValueChange={onChange}
-        className="relative flex h-5 w-full touch-none items-center select-none"
+        // 44 px tall to touch; the negative margin keeps the old 20 px in the layout.
+        className="relative -my-3 flex h-11 w-full touch-none items-center select-none"
       >
         <RadixSlider.Track className="relative h-2 grow overflow-hidden rounded-full bg-field-line">
           <RadixSlider.Range className="absolute h-full rounded-full bg-blue" />
@@ -47,7 +48,8 @@ export function Slider({ label, valueText, value, min, max, step, thumbLabels, t
             key={i}
             aria-label={thumbLabels[i] ?? label}
             aria-valuetext={thumbValueText(thumb)}
-            className="block size-5 cursor-grab rounded-full border-2 border-blue bg-card shadow-md shadow-navy/15 transition-shadow duration-150 hover:shadow-lg active:cursor-grabbing"
+            // The thumb looks 20 px wide; an invisible ring around it makes a 44 px tap area.
+            className="relative block size-5 cursor-grab rounded-full before:absolute before:-inset-3 before:rounded-full border-2 border-blue bg-card shadow-md shadow-navy/15 transition-shadow duration-150 hover:shadow-lg active:cursor-grabbing"
           />
         ))}
       </RadixSlider.Root>

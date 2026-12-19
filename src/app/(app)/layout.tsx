@@ -25,7 +25,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       <header className="border-b border-line bg-card">
         {/* Phones and tablets: logo and account on top, the menu as its own sideways-scrolling row below. */}
         <div className="mx-auto flex max-w-[1400px] flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3 lg:flex-nowrap">
-          <Link href="/" className="flex shrink-0 items-center gap-2.5" aria-label="TopTierPrep AI home">
+          <Link href="/" className="flex min-h-11 shrink-0 items-center gap-2.5 lg:min-h-0" aria-label="TopTierPrep AI home">
             {/* eslint-disable-next-line @next/next/no-img-element -- the official TopTierPrep mark (same as the favicon) */}
             <img src="/brand/toptier-mark.svg" alt="" width={34} height={34} className="rounded-[9px]" />
             <span className="font-display text-lg font-semibold tracking-tight text-navy">
