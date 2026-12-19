@@ -25,7 +25,8 @@ export interface TestRow { test_type: string; status: string; overall: number | 
 export async function getStudent(): Promise<Student | null> {
   const db = await createClient();
   const { data: auth } = await db.auth.getUser();
-  if (!auth.user) return null;
+  // Require a real signed-in account (matches /start and /account; rejects legacy anonymous sessions).
+  if (!auth.user || auth.user.is_anonymous || !auth.user.email) return null;
   const { data: profile } = await db.from("profiles").select("*").eq("user_id", auth.user.id).maybeSingle<ProfileRow>();
   if (!profile) return null;
   const { data: tests } = await db.from("test_scores").select("test_type, status, overall, score_scale").eq("profile_id", profile.id).returns<TestRow[]>();

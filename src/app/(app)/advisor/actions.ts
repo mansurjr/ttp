@@ -1,48 +1,49 @@
 "use server";
-// "Add" on a task the advisor suggested (spec F9 "Ask before changing"): nothing is saved before this click.
-// Saved with the student's own session, so Row Level Security checks the owner again (spec 6.3, 7.5).
+// Advisor thread and task actions (spec F9). Every call verifies ownership via session + RLS and enforces burst limits.
 import { z } from "zod";
 import type { SavedMessage } from "@/components/advisor/types";
+import { checkRateLimit, RATE_LIMITS } from "@/lib/rate-limit";
 import { createClient } from "@/lib/supabase/server";
 import { deleteConversation, loadConversationMessages } from "@/services/advisor-history";
 import { getStudent, todayIso } from "@/services/student";
 
 const ConversationId = z.uuid();
 
-export type OpenConversationResult = { ok: true; messages: SavedMessage[] } | { ok: false };
-
-export async function openConversation(conversationId: string): Promise<OpenConversationResult> {
+export async function openConversation(conversationId: string): Promise<{ ok: true; messages: SavedMessage[] } | { ok: false }> {
   const parsed = ConversationId.safeParse(conversationId);
   if (!parsed.success) return { ok: false };
   const student = await getStudent();
-  if (!student) return { ok: false };
+  if (!student || !checkRateLimit("advisor-action", [{ key: `u|${student.profileId}`, limit: RATE_LIMITS.actionUser }]).allowed) {
+    return { ok: false };
+  }
   const messages = await loadConversationMessages(student.profileId, parsed.data);
-  if (!messages) return { ok: false };
-  return { ok: true, messages };
+  return messages ? { ok: true, messages } : { ok: false };
 }
 
 export async function removeConversation(conversationId: string): Promise<{ ok: boolean }> {
   const parsed = ConversationId.safeParse(conversationId);
   if (!parsed.success) return { ok: false };
   const student = await getStudent();
-  if (!student) return { ok: false };
+  if (!student || !checkRateLimit("advisor-action", [{ key: `u|${student.profileId}`, limit: RATE_LIMITS.actionUser }]).allowed) {
+    return { ok: false };
+  }
   return { ok: await deleteConversation(student.profileId, parsed.data) };
 }
 
-const NewTask = z.object({
-  title: z.string().trim().min(1).max(200),
-  description: z.string().trim().max(600),
-  universityId: z.uuid().nullable(),
-  dueDate: z.iso.date().nullable(),
-});
-
-export type AddTaskResult = { ok: true } | { ok: false };
-
-export async function addSuggestedTask(input: unknown): Promise<AddTaskResult> {
-  const parsed = NewTask.safeParse(input);
+export async function addSuggestedTask(input: unknown): Promise<{ ok: true } | { ok: false }> {
+  // Validate suggested task shape with Zod before touching the database.
+  const parsed = z.object({
+    title: z.string().trim().min(1).max(200),
+    description: z.string().trim().max(600),
+    universityId: z.uuid().nullable(),
+    dueDate: z.iso.date().nullable(),
+  }).safeParse(input);
   if (!parsed.success) return { ok: false };
+
   const student = await getStudent();
-  if (!student) return { ok: false };
+  if (!student || !checkRateLimit("advisor-action", [{ key: `u|${student.profileId}`, limit: RATE_LIMITS.actionUser }]).allowed) {
+    return { ok: false };
+  }
 
   const { title, description, universityId, dueDate } = parsed.data;
   const db = await createClient();
@@ -52,7 +53,6 @@ export async function addSuggestedTask(input: unknown): Promise<AddTaskResult> {
     title,
     description: description || null,
     due_date: dueDate,
-    // A day that has passed was dated today by code and is Urgent (spec F10).
     priority: dueDate != null && dueDate <= todayIso() ? "urgent" : "normal",
     created_by: "ai",
   });

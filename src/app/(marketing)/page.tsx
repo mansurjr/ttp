@@ -5,9 +5,11 @@ import { redirect } from "next/navigation";
 import { Award01Icon, ListViewIcon, Shield01Icon } from "@hugeicons/core-free-icons";
 import { signInWithGoogle } from "@/app/(auth)/actions";
 import { LandingFaq } from "@/components/landing/faq";
+import { CampusSkyline } from "@/components/ui/campus-skyline";
 import { Icon, icons } from "@/components/ui/icons";
 import { AFTER_SIGN_IN } from "@/config/auth";
 import { marketingLanding as m } from "@/content/home";
+import { getAccount } from "@/lib/supabase/account";
 import { getExplorerIndex } from "@/services/explorer";
 import { getStudent } from "@/services/student";
 
@@ -31,19 +33,20 @@ function GoogleMark() {
   );
 }
 
-async function totalUniversities(): Promise<string> {
-  try {
-    const index = await getExplorerIndex();
-    const count = index.items.length;
-    return (count > 0 ? count : m.explore.fallbackTotal).toLocaleString("en-US");
-  } catch {
-    return m.explore.fallbackTotal.toLocaleString("en-US");
-  }
-}
-
 export default async function LandingPage() {
-  if (await getStudent()) redirect(AFTER_SIGN_IN);
-  const universityCount = await totalUniversities();
+  // Signed-in users skip the public marketing landing: go to Home with a plan, or /start to create one.
+  const [student, account] = await Promise.all([getStudent(), getAccount()]);
+  if (student) redirect(AFTER_SIGN_IN);
+  if (account && !account.anonymous && account.email) redirect("/start");
+
+  // Live checked university count with static fallback if the catalog is unreachable.
+  let universityCount = m.explore.fallbackTotal.toLocaleString("en-US");
+  try {
+    const count = (await getExplorerIndex()).items.length;
+    if (count > 0) universityCount = count.toLocaleString("en-US");
+  } catch {
+    // Keep fallback total.
+  }
 
   return (
     <>
@@ -83,7 +86,7 @@ export default async function LandingPage() {
         </div>
 
         <div className="lp-stage">
-          <div className="lp-blob" aria-hidden="true" />
+          <CampusSkyline hero />
           <div className="lp-pc-wrap">
             <div className="lp-pcard" role="region" aria-label={m.hero.cardAria}>
               <div className="lp-pc-head">
@@ -473,6 +476,7 @@ export default async function LandingPage() {
           </div>
         </div>
       </section>
+      <CampusSkyline />
     </>
   );
 }

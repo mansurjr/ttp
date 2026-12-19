@@ -10,40 +10,19 @@ import { todayIso } from "./student";
 import { visitorHash } from "./tracking";
 
 const PAGE = 1000; // PostgREST returns at most 1000 rows per request
+const MAX_PAGES = 25; // Hard ceiling so growing tables cannot exhaust Node memory
 const DAY_MS = 86_400_000;
-
-type Db = ReturnType<typeof createAdminClient>;
 
 async function readAll<T>(fetchPage: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: { message: string } | null }>): Promise<T[]> {
   const rows: T[] = [];
-  for (let from = 0; ; from += PAGE) {
+  for (let page = 0; page < MAX_PAGES; page++) {
+    const from = page * PAGE;
     const { data, error } = await fetchPage(from, from + PAGE - 1);
     if (error) throw new Error(`Admin read failed: ${error.message}`);
     rows.push(...(data ?? []));
     if (!data || data.length < PAGE) return rows;
   }
-}
-
-/** Every sign-in account, page by page. */
-async function listAllUsers(db: Db): Promise<User[]> {
-  const users: User[] = [];
-  for (let page = 1; page <= ADMIN.maxUserPages; page++) {
-    const { data, error } = await db.auth.admin.listUsers({ page, perPage: ADMIN.usersPerPage });
-    if (error) throw new Error(`Admin read failed: ${error.message}`);
-    users.push(...data.users);
-    if (data.users.length < ADMIN.usersPerPage) break;
-  }
-  return users;
-}
-
-/** Sign-in methods of an account, from its identities and from what the sign-in server noted. */
-function providersOf(user: User): string[] {
-  const listed: unknown = user.app_metadata?.providers;
-  return [
-    ...(user.identities ?? []).map((i) => i.provider),
-    ...(Array.isArray(listed) ? listed.filter((p): p is string => typeof p === "string") : []),
-    ...(typeof user.app_metadata?.provider === "string" ? [user.app_metadata.provider] : []),
-  ];
+  return rows;
 }
 
 interface ProfileRow {
@@ -52,20 +31,26 @@ interface ProfileRow {
 }
 interface EventRow { event: string; created_at: string; visitor: string | null; detail: Record<string, unknown> | null }
 
-export interface AdminData {
-  report: AdminReport;
-  /** When the numbers were read, ISO. */
-  loadedAt: string;
-}
-
-export async function loadAdminData(): Promise<AdminData> {
+export async function loadAdminData(): Promise<{ report: AdminReport; loadedAt: string }> {
   const db = createAdminClient();
   const today = todayIso();
   const firstDay = new Date(Date.parse(`${today}T00:00:00Z`) - (ADMIN.days - 1) * DAY_MS).toISOString().slice(0, 10);
 
+  // Fetch all auth users page by page alongside profiles and recent usage events.
+  const loadUsers = async (): Promise<User[]> => {
+    const users: User[] = [];
+    for (let page = 1; page <= ADMIN.maxUserPages; page++) {
+      const { data, error } = await db.auth.admin.listUsers({ page, perPage: ADMIN.usersPerPage });
+      if (error) throw new Error(`Admin read failed: ${error.message}`);
+      users.push(...data.users);
+      if (data.users.length < ADMIN.usersPerPage) break;
+    }
+    return users;
+  };
+
   // Only the fields the panel shows: no names, no scores, no advisor messages.
   const [users, profiles, events] = await Promise.all([
-    listAllUsers(db),
+    loadUsers(),
     readAll<ProfileRow>((from, to) =>
       db.from("profiles").select("id, user_id, citizenship, residence_country, major, wanted_countries, is_demo_copy, updated_at").order("id").range(from, to)),
     // id breaks ties between rows with the same time, so no row is skipped or read twice at a page edge.
@@ -74,14 +59,23 @@ export async function loadAdminData(): Promise<AdminData> {
   ]);
 
   const report = buildAdminReport({
-    users: users.map<AdminUser>((u) => ({
-      id: u.id,
-      email: u.email || null,
-      createdAt: u.created_at,
-      lastSignInAt: u.last_sign_in_at ?? null,
-      kind: userKind({ isAnonymous: u.is_anonymous === true, providers: providersOf(u) }),
-      visitor: visitorHash(u.id),
-    })),
+    users: users.map<AdminUser>((u) => {
+      // Collect every sign-in method recorded on identities or app_metadata.
+      const listed: unknown = u.app_metadata?.providers;
+      const providers = [
+        ...(u.identities ?? []).map((i) => i.provider),
+        ...(Array.isArray(listed) ? listed.filter((p): p is string => typeof p === "string") : []),
+        ...(typeof u.app_metadata?.provider === "string" ? [u.app_metadata.provider] : []),
+      ];
+      return {
+        id: u.id,
+        email: u.email || null,
+        createdAt: u.created_at,
+        lastSignInAt: u.last_sign_in_at ?? null,
+        kind: userKind({ isAnonymous: u.is_anonymous === true, providers }),
+        visitor: visitorHash(u.id),
+      };
+    }),
     profiles: profiles.map<AdminProfile>((p) => ({
       userId: p.user_id,
       profileId: p.id,

@@ -18,19 +18,11 @@ import { compareText } from "@/content/compare";
 import { ut } from "@/content/universities";
 import { loadCompare } from "@/services/benchmarks";
 import { trackPageView } from "@/services/tracking";
-import type { ProgramRow, UniversityRecord } from "@/logic/evaluate";
+import type { ProgramRow } from "@/logic/evaluate";
 import { DEFAULT_DEGREE_YEARS, loadUniversityPage } from "@/services/universities";
 
 // Slugs are lowercase words with dashes (supabase/migrations/0001). Anything else is not a university.
 const Slug = z.string().regex(/^[a-z0-9-]{1,120}$/);
-
-/** Degree length from the program data when published (spec 2.5 part 3), else the default. */
-function degreeYears(record: UniversityRecord): number {
-  // The programs table has duration_years; the shared row type leaves it out.
-  const programs = record.programs as (ProgramRow & { duration_years?: number | string | null })[];
-  const years = Math.round(Number(programs.find((p) => p.degree_level === "bachelor" && p.duration_years)?.duration_years ?? 0));
-  return years >= 1 ? years : DEFAULT_DEGREE_YEARS;
-}
 
 const NAV: { id: string; label: string }[] = [
   { id: "compare", label: compareText.title },
@@ -54,7 +46,10 @@ export default async function UniversityPage({ params }: { params: Promise<{ slu
   const { record, card, student, isChecked, programTotal } = data;
   const compare = await loadCompare(record);
   const u = record.university;
-  const years = degreeYears(record);
+  // Use published bachelor duration when available, otherwise default to 4 years.
+  const programs = record.programs as (ProgramRow & { duration_years?: number | string | null })[];
+  const rawYears = Math.round(Number(programs.find((p) => p.degree_level === "bachelor" && p.duration_years)?.duration_years ?? 0));
+  const years = rawYears >= 1 ? rawYears : DEFAULT_DEGREE_YEARS;
 
   return (
     <div className="flex flex-col gap-8">

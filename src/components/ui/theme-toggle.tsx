@@ -4,66 +4,54 @@ import { useCallback, type MouseEvent } from "react";
 import { Icon, icons } from "@/components/ui/icons";
 import { t } from "@/content/en";
 
-const STORAGE_KEY = "ttp-theme";
-
-function activeTheme(): "light" | "dark" {
-  const chosen = document.documentElement.dataset.theme;
-  if (chosen === "light" || chosen === "dark") return chosen;
-  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-}
-
-function applyTheme(next: "light" | "dark") {
-  document.documentElement.dataset.theme = next;
-  try {
-    window.localStorage.setItem(STORAGE_KEY, next);
-  } catch {
-    // Storage may be disabled in private mode; the live theme switch still works.
-  }
-}
-
-/** Switches between Light and Night theme with a smooth circular View Transition wipe (CSS cross-fade fallback). */
+/** Switches between Light and Night theme with a circular View Transition wipe (CSS cross-fade fallback). */
 export function ThemeToggle({ className = "" }: { className?: string }) {
   const toggle = useCallback((event: MouseEvent<HTMLButtonElement>) => {
     const root = document.documentElement;
-    const next = activeTheme() === "dark" ? "light" : "dark";
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // Resolve active theme from explicit attribute or OS preference, then flip it.
+    const chosen = root.dataset.theme;
+    const current = chosen === "light" || chosen === "dark"
+      ? chosen
+      : window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    const next = current === "dark" ? "light" : "dark";
 
-    if (reduced) {
-      applyTheme(next);
+    // Apply theme immediately and persist to localStorage when storage is allowed.
+    const commit = () => {
+      root.dataset.theme = next;
+      try {
+        window.localStorage.setItem("ttp-theme", next);
+      } catch {
+        // Storage may be blocked in private browsing; live toggle still works.
+      }
+    };
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      commit();
       return;
     }
 
+    if (typeof document.startViewTransition !== "function") {
+      root.classList.add("theme-transitioning");
+      commit();
+      window.setTimeout(() => root.classList.remove("theme-transitioning"), 320);
+      return;
+    }
+
+    // Expand circular clip-path from the button click point (or center on keyboard activation).
     const rect = event.currentTarget.getBoundingClientRect();
     const x = event.clientX || rect.left + rect.width / 2;
     const y = event.clientY || rect.top + rect.height / 2;
     const endRadius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
 
-    if (typeof document.startViewTransition !== "function") {
-      root.classList.add("theme-transitioning");
-      applyTheme(next);
-      window.setTimeout(() => root.classList.remove("theme-transitioning"), 320);
-      return;
-    }
-
-    const transition = document.startViewTransition(() => {
-      applyTheme(next);
-    });
+    const transition = document.startViewTransition(commit);
     transition.ready
       .then(() => {
         root.animate(
-          {
-            clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${endRadius}px at ${x}px ${y}px)`],
-          },
-          {
-            duration: 460,
-            easing: "cubic-bezier(0.22, 1, 0.36, 1)",
-            pseudoElement: "::view-transition-new(root)",
-          },
+          { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${endRadius}px at ${x}px ${y}px)`] },
+          { duration: 460, easing: "cubic-bezier(0.22, 1, 0.36, 1)", pseudoElement: "::view-transition-new(root)" },
         );
       })
-      .catch(() => {
-        // Transition aborted (for example rapid double-click); the updated theme stays applied.
-      });
+      .catch(() => {});
   }, []);
 
   return (

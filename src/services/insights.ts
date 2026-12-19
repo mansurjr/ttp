@@ -1,5 +1,5 @@
 // Loads anonymous events and profile fields for the Insights dashboard (spec 1.7). Server only.
-// Only the fields the charts need are read: no names, no emails, no scores.
+// Callers must pass requireAdmin(): uses service-role client with a hard page ceiling.
 import "server-only";
 import { INSIGHTS_DAYS } from "@/config/insights";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -8,16 +8,19 @@ import { buildInsights, type InsightEvent, type InsightProfile, type Insights } 
 import { loadRates } from "./catalog";
 import { todayIso } from "./student";
 
-const PAGE = 1000; // PostgREST returns at most 1000 rows per request
+const PAGE = 1000;
+const MAX_PAGES = 25; // Hard cap so growing tables cannot exhaust Node memory
 
 async function readAll<T>(fetchPage: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: { message: string } | null }>): Promise<T[]> {
   const rows: T[] = [];
-  for (let from = 0; ; from += PAGE) {
+  for (let page = 0; page < MAX_PAGES; page++) {
+    const from = page * PAGE;
     const { data, error } = await fetchPage(from, from + PAGE - 1);
     if (error) throw new Error(`Insights read failed: ${error.message}`);
     rows.push(...(data ?? []));
     if (!data || data.length < PAGE) return rows;
   }
+  return rows;
 }
 
 export async function loadInsights(): Promise<Insights> {
@@ -31,18 +34,17 @@ export async function loadInsights(): Promise<Insights> {
     loadRates(),
   ]);
 
-  const toUsd = (amount: number | null, currency: string | null): number | null => {
-    if (amount == null || !currency || (currency !== "USD" && !rates[currency])) return null;
-    return Math.round(toUsdCents(Number(amount), currency, rates) / 100);
-  };
-
   return buildInsights({
     events: events.map<InsightEvent>((e) => ({ event: e.event, createdAt: e.created_at, visitor: e.visitor, detail: e.detail })),
     profiles: profiles.map<InsightProfile>((p) => ({
       citizenship: p.citizenship,
       major: p.major,
       wantedCountries: p.wanted_countries ?? [],
-      budgetUsd: toUsd(p.budget_amount, p.budget_currency),
+      // Convert saved budget to whole USD only when an official exchange rate is available.
+      budgetUsd:
+        p.budget_amount != null && p.budget_currency && (p.budget_currency === "USD" || rates[p.budget_currency])
+          ? Math.round(toUsdCents(Number(p.budget_amount), p.budget_currency, rates) / 100)
+          : null,
       isDemo: p.is_demo_copy,
     })),
     today: todayIso(),

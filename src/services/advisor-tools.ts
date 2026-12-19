@@ -31,9 +31,9 @@ export async function loadProfileRows(profileId: string): Promise<ProfileRows | 
   return { profile: profile.data, tests: tests.data ?? [], activities: activities.data ?? [], honors: honors.data ?? [] };
 }
 
-/** null = no student in this session. */
-export async function loadAdvisorContext(): Promise<{ student: Student; ctx: ToolContext } | null> {
-  const student = await getStudent();
+/** null = no student in this session. Accepts an already-loaded student to avoid a duplicate auth read. */
+export async function loadAdvisorContext(knownStudent?: Student | null): Promise<{ student: Student; ctx: ToolContext } | null> {
+  const student = knownStudent ?? (await getStudent());
   if (!student) return null;
   const [rows, records, { rates }] = await Promise.all([loadProfileRows(student.profileId), loadCheckedRecords(), loadRates()]);
   if (!rows) return null;
@@ -148,23 +148,6 @@ export async function addAiTokens(profileId: string, tokens: number): Promise<vo
   } catch {
     // The count of questions is what limits use; tokens are only for the team's cost view.
   }
-}
-
-/**
- * Records that the advisor answered this student: one conversations row (who and when, no chat text), which ticks
- * Home's "Ask the advisor one question" (spec F22). The session client (RLS: own rows) is opened now, while the
- * request is in scope; the returned function writes the row once the answer is sent. Best effort: never throws.
- */
-export async function advisorAnswerLog(profileId: string): Promise<() => Promise<void>> {
-  const db = await createClient();
-  return async () => {
-    try {
-      const { error } = await db.from("conversations").insert({ profile_id: profileId });
-      if (error) console.error("[advisor] could not record the answer:", error.code ?? "unknown");
-    } catch {
-      // Only the Home checklist reads it.
-    }
-  };
 }
 
 // ---- Saved example (spec 6.7) ----

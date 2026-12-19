@@ -1,5 +1,6 @@
 "use server";
 // Set a new password after opening a reset link (spec F2, P1). The student's ID comes from the session (spec 6.3).
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { allowTry } from "@/app/(app)/account/guards";
 import { AFTER_SIGN_IN } from "@/config/auth";
@@ -27,7 +28,6 @@ export async function setNewPassword(_prev: ResetState, formData: FormData): Pro
   const db = await createClient();
   const { error } = await db.auth.updateUser({ password: parsed.data.password });
   if (error) {
-    // The sign-in server's own text never reaches the page (spec 7.5).
     if (error.code === "same_password") return { errors: { password: e.sameAsCurrent } };
     if (error.code === "weak_password") return { errors: { password: e.weakPassword } };
     if (error.status === 429) return { errors: { form: e.tooManyTries } };
@@ -35,5 +35,8 @@ export async function setNewPassword(_prev: ResetState, formData: FormData): Pro
     console.error("[reset-password] update failed:", error.code ?? error.status ?? "unknown");
     return { errors: { form: e.generic } };
   }
+  // Invalidate any sessions still active on other devices after a password reset.
+  await db.auth.signOut({ scope: "others" }).catch(() => {});
+  revalidatePath("/", "layout");
   redirect(AFTER_SIGN_IN);
 }

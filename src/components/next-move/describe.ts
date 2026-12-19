@@ -53,5 +53,3 @@ export function fundingText(option: FundingOption): string {
     : nm.funding[option.kind];
   return `${what}, ${nm.funding.certainty[option.certainty]}`;
 }
-
-export const isScorePath = (change: Change): change is Extract<Change, { kind: "sat" | "ielts" }> => change.kind === "sat" || change.kind === "ielts";

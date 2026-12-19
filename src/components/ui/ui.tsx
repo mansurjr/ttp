@@ -29,8 +29,4 @@ export function StatusBadge({ level, list }: { level: UniversityCard["level"]["l
   return <Badge tone={status.tone}>{status.text}</Badge>;
 }
 
-export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <section className={`rounded-xl border border-line bg-card p-5 shadow-sm ${className}`}>{children}</section>;
-}
-
 export const AWARD_TONE: Record<string, Tone> = { eligible: "ok", possibly_eligible: "warn", not_eligible: "bad", closed: "off" };

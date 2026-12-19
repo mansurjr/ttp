@@ -6,11 +6,12 @@ import { DailyArea, RankedBars, type BarItem } from "@/components/insights/chart
 import { EmptyArt, PageHeader, Panel, Stat, TILE } from "@/components/ui/surface";
 import { MAJOR_GROUPS } from "@/config/majors";
 import { insightsText as it } from "@/content/insights";
+import { requireAdmin } from "@/lib/admin-access";
 import { countryName } from "@/logic/countries";
 import type { Group } from "@/logic/insights";
 import { loadInsights, loadUniversityNames } from "@/services/insights";
 
-export const metadata: Metadata = { title: it.metaTitle };
+export const metadata: Metadata = { title: it.metaTitle, robots: { index: false, follow: false } };
 
 const majorName = (value: string) => MAJOR_GROUPS.find((m) => m.value === value)?.label ?? value;
 
@@ -59,6 +60,8 @@ function ChartPanel({ id, title, group, series, label }: {
 }
 
 export default async function InsightsPage() {
+  // Admin-only (404 for everyone else): reads full service-role analytics tables.
+  await requireAdmin();
   await connection(); // live numbers on every visit, never a copy from build time
   const insights = await loadInsights();
   const { kpis, daily, interests } = insights;

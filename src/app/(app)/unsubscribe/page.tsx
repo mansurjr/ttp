@@ -8,6 +8,7 @@ import { ACCOUNT_BUTTON } from "@/components/account/styles";
 import { UnsubscribeForm } from "@/components/account/unsubscribe-form";
 import { accountText as a } from "@/content/account";
 import { findStopLink } from "@/app/(app)/account/email-settings";
+import { checkRateLimit, RATE_LIMITS, requestVisitorIp } from "@/lib/rate-limit";
 import { maskEmail, parseUnsubscribeToken } from "@/logic/password-form";
 
 const u = a.unsubscribe;
@@ -27,6 +28,17 @@ function Invalid() {
 export default async function UnsubscribePage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const token = parseUnsubscribeToken((await searchParams).token);
   if (!token) return <Invalid />;
+
+  // Throttle token lookups per IP to protect the service-role auth admin lookup.
+  const ip = await requestVisitorIp();
+  if (!checkRateLimit("unsubscribe-view", [{ key: `ip|${ip}`, limit: RATE_LIMITS.tokenIp }]).allowed) {
+    return (
+      <SmallCard titleId={TITLE_ID} title={u.title} art="envelope">
+        <FormMessage tone="bad">{u.failed}</FormMessage>
+        <Link href="/" className={ACCOUNT_BUTTON.primaryWide}>{u.home}</Link>
+      </SmallCard>
+    );
+  }
 
   const link = await findStopLink(token);
   if (link.status === "invalid") return <Invalid />;

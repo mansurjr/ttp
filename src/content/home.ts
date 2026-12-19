@@ -1,47 +1,5 @@
 // Interface text for the landing page (spec F1) and Home (spec F22). One place, so Uzbek and Russian can follow (spec 3.4).
 
-export const landingText = {
-  eyebrow: "AI admissions copilot for Central Asia",
-  headline: "Your dream university. Your personalized AI strategy.",
-  subheadline: "Discover universities, find scholarships, and build your application strategy with your personal AI admissions copilot.",
-  mainButton: "Build My Admissions Plan",
-  signIn: "Sign in",
-  continueButton: "Continue",
-  continueNote: "You already have a plan open on this device.",
-  stepsTitle: "How it works",
-  steps: [
-    { title: "Tell us", text: "Grades, tests, budget and goals." },
-    { title: "See matches", text: "Universities that fit, with the reasons." },
-    { title: "See the real cost", text: "What your family would really pay." },
-    { title: "Ask and plan", text: "The AI advisor answers and builds your plan." },
-  ],
-  example: {
-    title: "A real Cost X-Ray",
-    intro: (sat: string, ielts: string, budget: string) =>
-      `Calculated by code from official HKUST pages, for a student with SAT ${sat}, IELTS ${ielts} and a family budget of ${budget} a year.`,
-    yearlyCost: "Full yearly cost (year 1)",
-    budget: "Family budget",
-    perYear: "a year",
-    lines: "Cost lines",
-    award: "Possible award",
-    rate: (currency: string, date: string) => `${currency} converted with the official rate of ${date}.`,
-    openFull: "Build your plan to see all costs, awards and the 4-year view for you.",
-    unavailable: "The example could not load right now. Your plan still works. Try again later.",
-  },
-  costLabels: {
-    tuition: "Tuition",
-    fees: "Fees",
-    books: "Books",
-    housing: "Housing",
-    food: "Food",
-    room_board: "Room and board",
-    transport: "Transport",
-    personal: "Personal costs",
-    insurance: "Insurance",
-    other: "Other costs",
-  } as Record<string, string>,
-};
-
 export const homeText = {
   metaTitle: "Home | TopTierPrep AI",
   greeting: {

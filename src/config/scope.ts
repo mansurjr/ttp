@@ -5,8 +5,6 @@
 // src/logic/currency.ts), not a fixed list: a currency without a rate could not be compared (spec 4.5).
 // The home currency per country is in src/config/currencies.ts.
 
-export const INTERFACE_LANGUAGES = ["en"] as const; // "uz" and "ru" come next (F19)
-
 // Countries offered in "Where do you want to study?" (spec F3). Names are in src/content/countries.ts.
 export const DESTINATION_COUNTRIES = ["US", "GB", "CA", "DE", "NL", "IT", "TR", "KR", "JP", "CN", "HK", "SG", "MY", "AE", "SA", "AU"] as const;
 
