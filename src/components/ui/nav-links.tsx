@@ -1,6 +1,6 @@
 "use client";
-// The header menu. The current page is marked (aria-current), and on phones the menu is one row that
-// scrolls sideways instead of wrapping into several lines.
+// The header menu. The current page is marked (aria-current). Below laptop width the menu is its own row that
+// scrolls sideways instead of wrapping into several lines; on a laptop it sits between the logo and the account.
 import type { IconSvgElement } from "@hugeicons/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -12,10 +12,10 @@ export interface NavItem {
   icon: IconSvgElement;
 }
 
-export function NavLinks({ items, label }: { items: NavItem[]; label: string }) {
+export function NavLinks({ items, label, className = "" }: { items: NavItem[]; label: string; className?: string }) {
   const pathname = usePathname();
   return (
-    <nav aria-label={label} className="scroll-row -mx-4 flex w-[calc(100%+2rem)] gap-1 px-4 text-sm sm:mx-0 sm:w-auto sm:px-0">
+    <nav aria-label={label} className={`scroll-row -mx-4 flex w-[calc(100%+2rem)] gap-1 px-4 text-sm lg:mx-0 lg:w-auto lg:px-0 ${className}`}>
       {items.map((item) => {
         const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
         return (
