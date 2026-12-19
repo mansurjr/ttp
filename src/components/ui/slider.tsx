@@ -39,7 +39,7 @@ export function Slider({ label, valueText, value, min, max, step, thumbLabels, t
         onValueChange={onChange}
         className="relative flex h-5 w-full touch-none items-center select-none"
       >
-        <RadixSlider.Track className="relative h-2 grow overflow-hidden rounded-full bg-line">
+        <RadixSlider.Track className="relative h-2 grow overflow-hidden rounded-full bg-field-line">
           <RadixSlider.Range className="absolute h-full rounded-full bg-blue" />
         </RadixSlider.Track>
         {value.map((thumb, i) => (

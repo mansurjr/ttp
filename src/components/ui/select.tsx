@@ -32,7 +32,7 @@ export function Select({ label, value, options, onChange, className = "", placeh
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? `${id}-error` : undefined}
           // pl/pr instead of px: the global pill rule for outlined buttons must not apply to a field.
-          className="group flex h-11 w-full items-center justify-between gap-2 rounded-xl border border-line bg-page pr-3 pl-3.5 text-left text-sm text-ink hover:border-blue/40 hover:bg-card data-[state=open]:border-blue data-[state=open]:bg-card aria-invalid:border-bad data-placeholder:text-muted"
+          className="group flex h-11 w-full items-center justify-between gap-2 rounded-xl border border-field-line bg-page pr-3 pl-3.5 text-left text-sm text-ink hover:border-blue hover:bg-card data-[state=open]:border-blue data-[state=open]:bg-card aria-invalid:border-bad data-placeholder:text-muted"
         >
           {/* The chosen label is passed in, so it shows in the server HTML before the list mounts. */}
           <span className="truncate"><RadixSelect.Value placeholder={placeholder}>{selected?.label}</RadixSelect.Value></span>

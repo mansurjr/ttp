@@ -8,13 +8,15 @@
   --navy-solid: #0b1f3a;   /* stays deep navy in Night mode for buttons, tooltips, overlays and dark cards */
   --blue: #0f65df;
   --blue-ink: #0f65df;     /* lighter in Night mode for readable text on dark surfaces */
+  --blue-hover: #0b57c5;   /* filled blue on hover: darker, so white text stays readable (6.6:1) */
   --page: #f7f9fc;
   --surface: #f1f5f9;
   --card: #ffffff;
   --ink: #0f172a;
-  --muted: #64748b;
+  --muted: #586a80;     /* 4.5:1 or more on every light surface and tint */
   --line: #e2e8f0;
   --line-strong: #d9e2ee;
+  --field-line: #7a8aa0;   /* edge of a form control or an empty switch/slider track: 3:1 on card and page */
   --ok: #15803d;       /* verified, met, confirmed money */
   --ok-soft: #dcfce7;
   --warn: #b45309;     /* needs attention, potential money */
@@ -22,8 +24,8 @@
   --bad: #b91c1c;      /* blocked, money gap */
   --bad-soft: #fee2e2;
   --info: #0f65df;     /* information, assumed money — matches official brand blue */
-  --info-soft: #dbeafe;
-  --off: #64748b;      /* unavailable */
+  --info-soft: #e5effe;  /* light enough for blue text on it (4.5:1) */
+  --off: #586a80;      /* unavailable */
   --off-soft: #f1f5f9;
   --skeleton: #eef2f7;         /* loading placeholders; the shine uses --page */
   --amber: #f5a524;
@@ -49,6 +51,7 @@
     --muted: #9aa9bf;
     --line: #1d2b44;
     --line-strong: #2a3a57;
+    --field-line: #5b6f91;
     --ok: #4ade80;
     --ok-soft: rgb(34 197 94 / 0.16);
     --warn: #fbbf24;
@@ -82,6 +85,7 @@
   --muted: #9aa9bf;
   --line: #1d2b44;
   --line-strong: #2a3a57;
+  --field-line: #5b6f91;
   --ok: #4ade80;
   --ok-soft: rgb(34 197 94 / 0.16);
   --warn: #fbbf24;
@@ -169,6 +173,7 @@
   --color-muted: var(--muted);
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
+  --color-field-line: var(--field-line);
   --color-ok: var(--ok);
   --color-ok-soft: var(--ok-soft);
   --color-warn: var(--warn);
@@ -281,19 +286,23 @@ a, button, summary, input, select, textarea {
   box-shadow: 0 0 0 3px color-mix(in oklch, var(--blue) 45%, transparent);
 }
 
-/* Filled buttons and button-like links: pill shape, soft tint and subtle glow on hover. */
+/* Filled buttons and button-like links: pill shape and a subtle glow on hover. Blue gets darker on hover, so
+   white text stays readable. Only for a real mouse: on a touch screen the hover look would stay after a tap. */
 :is(a, button)[class*="bg-blue"],
 :is(a, button)[class*="bg-navy"] {
   border-radius: 9999px;
   font-weight: 500;
 }
-:is(a, button)[class*="bg-blue"]:hover {
-  background-color: color-mix(in oklch, var(--blue) 84%, white);
-  box-shadow: 0 8px 20px -10px color-mix(in oklab, var(--blue) 65%, transparent);
-}
-:is(a, button)[class*="bg-navy"]:hover {
-  background-color: color-mix(in oklch, var(--navy-solid) 86%, white);
-  box-shadow: 0 8px 20px -10px color-mix(in oklab, var(--navy-solid) 60%, transparent);
+@media (hover: hover) {
+  :is(a, button)[class*="bg-blue"]:hover {
+    background-color: var(--blue-hover);
+    box-shadow: 0 8px 20px -10px color-mix(in oklab, var(--blue) 65%, transparent);
+  }
+  /* --navy, not --navy-solid: in Night mode a bg-navy button is light with dark text, and must stay light. */
+  :is(a, button)[class*="bg-navy"]:hover {
+    background-color: color-mix(in oklch, var(--navy) 86%, white);
+    box-shadow: 0 8px 20px -10px color-mix(in oklab, var(--navy-solid) 60%, transparent);
+  }
 }
 
 /* Outlined buttons get the same shape. */
