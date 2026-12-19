@@ -9,11 +9,13 @@ import type { AdvisorEvent } from "@/components/advisor/types";
 import { ADVISOR } from "@/ai/config";
 import { AI_LIMITS } from "@/config/settings";
 import { advisorText } from "@/content/advisor";
-import { addAiTokens, advisorAnswerLog, answerView, claimAiUse, loadAdvisorContext, releaseAiUse, savedExampleView } from "@/services/advisor-tools";
+import { loadRecentChatTurns, ownsConversation, saveExchange } from "@/services/advisor-history";
+import { addAiTokens, answerView, claimAiUse, loadAdvisorContext, releaseAiUse, savedExampleView } from "@/services/advisor-tools";
 import { track } from "@/services/tracking";
 
 const Body = z.object({
   question: z.string().trim().min(1).max(ADVISOR.questionMaxChars),
+  conversationId: z.uuid().optional(),
   history: z
     .array(z.object({ role: z.enum(["user", "assistant"]), content: z.string().trim().min(1).max(ADVISOR.historyTurnMaxChars) }))
     .max(ADVISOR.historyTurns)
@@ -42,6 +44,10 @@ export async function POST(request: Request): Promise<Response> {
   }
   if (!loaded) return single({ type: "error", message: e.noStudent, example: null }, 401);
   const { student, ctx } = loaded;
+  const activeConversationId = parsed.data.conversationId ?? null;
+  if (activeConversationId && !(await ownsConversation(student.profileId, activeConversationId))) {
+    return single({ type: "error", message: e.busy, example: null }, 404);
+  }
 
   // Refuse clearly off-topic prompts immediately: no tokens spent and no daily question used.
   if (isClearlyOffTopic(parsed.data.question)) {
@@ -74,13 +80,18 @@ export async function POST(request: Request): Promise<Response> {
       : single({ type: "error", message: e.busy, example }, 503);
   }
   void track("advisor_question");
-  const logAnswer = await advisorAnswerLog(student.profileId);
+  // Recall saved turns from the database when continuing a persisted conversation (falls back to client turns for turn 1).
+  const recalledHistory = activeConversationId
+    ? await loadRecentChatTurns(student.profileId, activeConversationId, ADVISOR.historyTurns, ADVISOR.historyTurnMaxChars)
+    : parsed.data.history;
 
   const encoder = new TextEncoder();
   const stream = new ReadableStream<Uint8Array>({
     async start(controller) {
       let open = true;
+      const recordedSteps: string[] = [];
       const send = (event: AdvisorEvent) => {
+        if (event.type === "step") recordedSteps.push(event.text);
         if (!open) return;
         try {
           controller.enqueue(encoder.encode(line(event)));
@@ -92,7 +103,7 @@ export async function POST(request: Request): Promise<Response> {
         send({ type: "step", text: advisorText.steps.start });
         const result = await runAdvisor({
           question: parsed.data.question,
-          history: parsed.data.history,
+          history: recalledHistory,
           ctx,
           onStep: (text) => send({ type: "step", text }),
           signal: request.signal,
@@ -107,8 +118,19 @@ export async function POST(request: Request): Promise<Response> {
         // With no cards either, there is nothing safe to show, so the student gets the busy message.
         if (answer && (answer.message || answer.cards.length)) {
           send({ type: "step", text: advisorText.steps.checking });
-          send({ type: "answer", answer });
-          await logAnswer();
+          const saved = await saveExchange({
+            profileId: student.profileId,
+            conversationId: activeConversationId,
+            question: parsed.data.question,
+            answer,
+            steps: recordedSteps,
+          });
+          send({
+            type: "answer",
+            answer,
+            conversationId: saved?.conversationId ?? activeConversationId ?? undefined,
+            title: saved?.title,
+          });
         } else {
           send({ type: "error", message: e.busy, example });
         }

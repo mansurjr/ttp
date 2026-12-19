@@ -29,7 +29,7 @@ function blocks(message: string): Block[] {
 
 export function MessageText({ message }: { message: string }) {
   return (
-    <div className="space-y-3 text-[15px] leading-7 text-ink">
+    <div className="tutor-stagger space-y-3 text-[15px] leading-7 text-ink">
       {blocks(message).map((block, n) =>
         block.kind === "text" ? (
           <p key={n}>{block.text}</p>
@@ -48,9 +48,19 @@ export function MessageText({ message }: { message: string }) {
   );
 }
 
-export function AdvisorAnswer({ answer, onAsk, disabled }: { answer: AdvisorAnswerView; onAsk: (question: string) => void; disabled: boolean }) {
+export function AdvisorAnswer({
+  answer,
+  onAsk,
+  disabled,
+  showFollowUps = true,
+}: {
+  answer: AdvisorAnswerView;
+  onAsk: (question: string) => void;
+  disabled: boolean;
+  showFollowUps?: boolean;
+}) {
   return (
-    <div className="space-y-5">
+    <div className="tutor-answer-enter space-y-5">
       {/* Spec 6.7: a saved answer is never shown as live, so the reason is written out, not hidden in a tip. */}
       {answer.savedExample ? (
         <div className="flex flex-col items-start gap-2 rounded-xl bg-warn-soft/60 px-4 py-3">
@@ -96,8 +106,8 @@ export function AdvisorAnswer({ answer, onAsk, disabled }: { answer: AdvisorAnsw
         </section>
       ) : null}
 
-      {answer.followUps.length ? (
-        <section aria-label={a.answer.followUps} className="space-y-2">
+      {showFollowUps && answer.followUps.length ? (
+        <section aria-label={a.answer.followUps} className="tutor-welcome-enter space-y-2">
           <h3 className="text-sm font-semibold text-navy">{a.answer.followUps}</h3>
           <div className="flex flex-wrap gap-2">
             {answer.followUps.map((question, n) => (

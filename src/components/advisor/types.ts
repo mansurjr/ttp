@@ -42,8 +42,22 @@ export interface AdvisorAnswerView {
 
 export type AdvisorEvent =
   | { type: "step"; text: string }
-  | { type: "answer"; answer: AdvisorAnswerView }
+  | { type: "answer"; answer: AdvisorAnswerView; conversationId?: string; title?: string }
   | { type: "error"; message: string; example: AdvisorAnswerView | null };
+
+export interface ConversationSummary {
+  id: string;
+  title: string;
+  createdAt: string;
+}
+
+export interface SavedMessage {
+  id: string;
+  role: "user" | "assistant";
+  text?: string;
+  steps?: string[];
+  answer?: AdvisorAnswerView;
+}
 
 export interface ChatTurnInput {
   role: "user" | "assistant";

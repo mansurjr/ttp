@@ -1,7 +1,6 @@
 // Live AI status indicator ported from dsat_front TutorThinking:
-// animated TopTierPrep mark (stem rises, top bar draws across, reverses), shimmering active status text,
-// and subtle slide/fade transitions each time the advisor moves to a new step.
-import { Icon, icons } from "@/components/ui/icons";
+// shows the animated TopTierPrep mark + shimmering step text ONLY while working.
+// Once the AI response arrives, this disappears completely (matching dsat_front MessageBubble).
 import { advisorText as a } from "@/content/advisor";
 
 const MARK_VIEWBOX = "0 0 37.7356 34";
@@ -32,33 +31,15 @@ function LogoLoader() {
 }
 
 export function StepList({ steps, working }: { steps: string[]; working: boolean }) {
-  const shown = working && !steps.length ? [a.steps.start] : steps;
-  if (!shown.length) return null;
-  const active = working ? shown[shown.length - 1] : null;
-  const done = working ? shown.slice(0, -1) : shown;
+  if (!working) return null;
+  const active = steps.length ? steps[steps.length - 1] : a.steps.start;
 
   return (
-    <div className="space-y-2" aria-label={a.steps.title} aria-live="polite">
-      {active ? (
-        <div role="status" className="flex h-6 w-fit items-center gap-2.5">
-          <LogoLoader />
-          <span key={active} className="tutor-step-enter inline-block">
-            <span className="tutor-thinking-label text-[13px] font-medium">{active}</span>
-          </span>
-        </div>
-      ) : null}
-      {done.length ? (
-        <ol className="flex flex-wrap gap-x-3 gap-y-1">
-          {done.map((step, n) => (
-            <li key={`${n}-${step}`} className="tutor-step-enter inline-flex items-center gap-1.5 text-xs text-muted">
-              <span aria-hidden="true" className="flex size-4 shrink-0 items-center justify-center rounded-full bg-ok-soft text-ok">
-                <Icon icon={icons.done} size={10} />
-              </span>
-              {step}
-            </li>
-          ))}
-        </ol>
-      ) : null}
+    <div role="status" aria-label={a.steps.title} aria-live="polite" className="flex h-6 w-fit items-center gap-2.5">
+      <LogoLoader />
+      <span key={active} className="tutor-step-enter inline-block">
+        <span className="tutor-thinking-label text-[13px] font-medium">{active}</span>
+      </span>
     </div>
   );
 }

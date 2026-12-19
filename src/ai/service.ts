@@ -221,6 +221,45 @@ export type AdvisorResult =
 /** Tools that look at named universities. search_matches returns the whole list, so its IDs are no focus. */
 const FOCUS_TOOLS: ReadonlySet<string> = new Set(["get_university", "check_funding", "compare_costs", "suggest_tasks"]);
 
+function buildStudentSnapshot(ctx: ToolContext) {
+  const p = ctx.profile;
+  const counts = { match: 0, not_yet: 0, not_fit: 0, not_chosen: 0 };
+  for (const { card } of ctx.items) counts[card.list] += 1;
+  return {
+    citizenship: p.citizenship,
+    residence_country: p.residence_country,
+    graduation_year: p.graduation_year,
+    entry_year: p.entry_year,
+    gpa: p.gpa,
+    diploma_type: p.diploma_type,
+    major: p.major,
+    second_major: p.second_major,
+    tests: p.tests,
+    budget_entered: p.budget != null,
+    funding_need: p.funding_need,
+    wanted_countries: p.wanted_countries,
+    avoided_countries: p.avoided_countries,
+    activities: p.activities.slice(0, 15).map((a) => ({
+      name: a.name.slice(0, 100),
+      category: a.category,
+      role: a.role ? a.role.slice(0, 80) : null,
+    })),
+    honors: p.honors.slice(0, 10).map((h) => ({
+      title: h.title.slice(0, 100),
+      level: h.level,
+      year: h.year,
+    })),
+    universities_by_list: counts,
+    checked_universities: ctx.items.slice(0, 12).map(({ record, card }) => ({
+      name: record.university.name,
+      country: record.university.country,
+      list: card.list,
+      level: card.level.level,
+      match_score: card.match.shown,
+    })),
+  };
+}
+
 export async function runAdvisor(
   input: {
     question: string;
@@ -236,10 +275,11 @@ export async function runAdvisor(
   const chain = chainFor(client, "advisor", modelChain(client.env.advisorModel, client.env.fallbackModels), time);
   const usage = (): Usage => ({ tokens: chain.tokens(), model: chain.answeredBy() });
 
-  // The earlier chat comes from the browser, so it goes in as data inside the student's message (spec 6.4 rule 7).
+  // Student snapshot gives immediate recall of profile/matches on Turn 1 without raw money/dates/rates (Rule 3).
+  // Earlier chat comes from DB/browser, so it goes in as JSON data inside the student's message (spec 6.4 rule 7).
   const messages: ChatCompletionMessageParam[] = [
     { role: "system", content: ADVISOR_SYSTEM_PROMPT },
-    { role: "user", content: questionWithHistory(input.question, input.history) },
+    { role: "user", content: questionWithHistory(input.question, input.history, buildStudentSnapshot(input.ctx)) },
   ];
   const seenIds = new Set<string>();
   const proposals: TaskProposal[] = [];
