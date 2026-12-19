@@ -7,8 +7,9 @@ import { Icon, icons } from "@/components/ui/icons";
 import { accountText } from "@/content/account";
 import { ACCOUNT_INPUT } from "./styles";
 
+// role="alert": the error is read out when it appears, as on the sign-in pages.
 function FieldError({ id, error }: { id: string; error?: string }) {
-  return error ? <p id={id} className="text-xs font-medium text-bad">{error}</p> : null;
+  return error ? <p id={id} role="alert" className="text-xs font-medium text-bad">{error}</p> : null;
 }
 
 interface FieldProps {
