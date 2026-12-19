@@ -6,6 +6,7 @@ import { useActionState } from "react";
 import { stopReminderEmails, type StopState } from "@/app/(app)/unsubscribe/actions";
 import { accountText } from "@/content/account";
 import { FormMessage, PendingIcon } from "./fields";
+import { focusOnShow } from "./form-focus";
 import { ACCOUNT_BUTTON } from "./styles";
 
 const u = accountText.unsubscribe;
@@ -15,21 +16,36 @@ export function UnsubscribeForm({ token, maskedEmail }: { token: string; maskedE
 
   if (state.status === "done") {
     return (
-      <div className="flex flex-col gap-4">
+      <div ref={focusOnShow} tabIndex={-1} data-no-focus-ring className="flex flex-col gap-4 outline-none">
         <FormMessage tone="ok">{u.done(maskedEmail)}</FormMessage>
         <Link href="/account" className={ACCOUNT_BUTTON.link}>{u.toAccount}</Link>
       </div>
     );
   }
 
-  if (state.status === "invalid") return <FormMessage tone="bad">{u.invalid}</FormMessage>;
+  if (state.status === "invalid") {
+    return (
+      <div ref={focusOnShow} tabIndex={-1} data-no-focus-ring className="outline-none">
+        <FormMessage tone="bad">{u.invalid}</FormMessage>
+      </div>
+    );
+  }
 
   return (
     <form action={formAction} className="flex flex-col gap-4">
       <input type="hidden" name="token" value={token} />
       <p className="text-sm text-ink">{u.ask(maskedEmail)}</p>
       {state.status === "failed" ? <FormMessage tone="bad">{u.failed}</FormMessage> : null}
-      <button type="submit" disabled={pending} aria-busy={pending} className={ACCOUNT_BUTTON.primaryWide}>
+      {/* aria-disabled, not disabled, so keyboard focus stays on the button while it sends. */}
+      <button
+        type="submit"
+        aria-disabled={pending}
+        aria-busy={pending}
+        onClick={(event) => {
+          if (pending) event.preventDefault();
+        }}
+        className={ACCOUNT_BUTTON.primaryWide}
+      >
         {pending ? <PendingIcon /> : null}
         {pending ? u.pending : u.submit}
       </button>

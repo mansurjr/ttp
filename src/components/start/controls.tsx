@@ -36,6 +36,7 @@ export function ChoiceGroup({ label, value, options, onChange, error, hideLabel 
         onValueChange={onChange}
         aria-labelledby={`${id}-label`}
         aria-describedby={error ? `${id}-error` : undefined}
+        aria-invalid={error ? true : undefined}
         className="flex flex-wrap gap-2"
       >
         {options.map((option) => {

@@ -2,8 +2,9 @@
 // Sign-in and sign-up form (spec F2). The server checks every value again (parseSignIn, parseSignUp);
 // this form keeps what was typed and shows the errors under each field.
 import Link from "next/link";
-import { useActionState, useState, useTransition, type FormEvent } from "react";
+import { useActionState, useRef, useState, useTransition, type FormEvent } from "react";
 import { signIn, signUp, type AuthFormState } from "@/app/(auth)/actions";
+import { useFocusFirstError } from "@/components/account/form-focus";
 import { Icon, icons } from "@/components/ui/icons";
 import { AFTER_SIGN_IN, PASSWORD_LENGTH } from "@/config/auth";
 import { authText as a } from "@/content/auth";
@@ -28,6 +29,8 @@ export function AuthForm({ mode, next, initialError, keepPlan = false }: {
     errors: initialError ? { form: initialError } : {},
   });
   const [pending, startTransition] = useTransition();
+  const formRef = useRef<HTMLFormElement>(null);
+  useFocusFirstError(formRef, state, Object.keys(state.errors).length > 0);
   const [values, setValues] = useState<Record<Field, string>>({ email: "", password: "", firstName: "" });
   // A field's error hides once the student changes that field, until the next try.
   const [edited, setEdited] = useState<{ for: AuthFormState; fields: Field[] }>({ for: state, fields: [] });
@@ -42,6 +45,7 @@ export function AuthForm({ mode, next, initialError, keepPlan = false }: {
   // Submitted by hand, so React does not reset the fields when the server sends errors back.
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (pending) return;
     const data = new FormData();
     data.set("email", values.email);
     data.set("password", values.password);
@@ -76,7 +80,7 @@ export function AuthForm({ mode, next, initialError, keepPlan = false }: {
         </div>
       </div>
 
-      <form onSubmit={submit} noValidate aria-labelledby="auth-title" className="flex flex-col gap-3.5">
+      <form ref={formRef} onSubmit={submit} noValidate aria-labelledby="auth-title" className="flex flex-col gap-3.5">
         {signingUp ? (
           <AuthTextField name="firstName" label={a.fields.firstName} autoComplete="given-name" value={values.firstName} onChange={set("firstName")} error={errorFor("firstName")} />
         ) : null}
@@ -114,7 +118,8 @@ export function AuthForm({ mode, next, initialError, keepPlan = false }: {
           </p>
         ) : null}
 
-        <button type="submit" disabled={pending} aria-busy={pending} className={`${AUTH_BUTTON.primary} mt-1`}>
+        {/* aria-disabled, not disabled: a disabled button would drop keyboard focus to the top of the page. */}
+        <button type="submit" aria-disabled={pending} aria-busy={pending} className={`${AUTH_BUTTON.primary} mt-1`}>
           {pending ? <Icon icon={icons.working} size={16} /> : null}
           {pending ? text.pending : text.submit}
         </button>

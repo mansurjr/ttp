@@ -6,6 +6,7 @@ import { deleteAccount, type DeleteState } from "@/app/(app)/account/actions";
 import { accountText } from "@/content/account";
 import { isDeleteConfirmed } from "@/logic/password-form";
 import { FormMessage, PendingIcon, TextField } from "./fields";
+import { useFocusFirstError } from "./form-focus";
 import { ACCOUNT_BUTTON } from "./styles";
 
 const d = accountText.delete;
@@ -19,6 +20,8 @@ export function DeleteAccount() {
   const openButton = useRef<HTMLButtonElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const wasOpen = useRef(false);
+  const formRef = useRef<HTMLFormElement>(null);
+  useFocusFirstError(formRef, state, Object.keys(state.errors).length > 0);
 
   // Focus moves into the step when it opens, and back to the button when it closes.
   useEffect(() => {
@@ -40,14 +43,15 @@ export function DeleteAccount() {
     }
   };
 
+  const ready = isDeleteConfirmed(word, d.word);
+
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (pending || !ready) return;
     const data = new FormData();
     data.set("confirm", word);
     startTransition(() => formAction(data));
   };
-
-  const ready = isDeleteConfirmed(word, d.word);
 
   return (
     <div className="flex flex-col gap-4">
@@ -61,7 +65,7 @@ export function DeleteAccount() {
       ) : (
         <div role="group" aria-labelledby="delete-confirm-title" onKeyDown={onKeyDown} className="flex max-w-md flex-col gap-4 rounded-lg border border-bad/30 bg-bad-soft/40 p-4">
           <h3 id="delete-confirm-title" className="text-sm font-semibold text-bad">{d.confirmTitle}</h3>
-          <form onSubmit={submit} noValidate className="flex flex-col gap-4">
+          <form ref={formRef} onSubmit={submit} noValidate className="flex flex-col gap-4">
             <TextField
               inputRef={input}
               name="confirm"
@@ -76,11 +80,12 @@ export function DeleteAccount() {
             />
             {state.errors.form ? <FormMessage tone="bad">{state.errors.form}</FormMessage> : null}
             <div className="flex flex-wrap items-center gap-3">
-              <button type="submit" disabled={pending || !ready} aria-busy={pending} className={ACCOUNT_BUTTON.dangerFilled}>
+              {/* Off until the word is typed. While it sends it is only aria-disabled, so focus stays on it. */}
+              <button type="submit" disabled={!ready} aria-disabled={pending} aria-busy={pending} className={ACCOUNT_BUTTON.dangerFilled}>
                 {pending ? <PendingIcon /> : null}
                 {pending ? d.pending : d.submit}
               </button>
-              <button type="button" onClick={close} disabled={pending} className={ACCOUNT_BUTTON.secondary}>
+              <button type="button" onClick={close} aria-disabled={pending} className={ACCOUNT_BUTTON.secondary}>
                 {d.cancel}
               </button>
             </div>

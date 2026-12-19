@@ -3,6 +3,7 @@
 // Each Continue press checks only the current step with parseProfileForm; the server checks everything again on save.
 import { useActionState, useEffect, useRef, useState, useTransition, type FormEvent, type ReactNode } from "react";
 import { saveProfile, type SaveProfileState } from "@/app/(app)/start/actions";
+import { useFocusFirstError } from "@/components/account/form-focus";
 import { Disclosure } from "@/components/ui/disclosure";
 import { Icon, icons } from "@/components/ui/icons";
 import { Select } from "@/components/ui/select";
@@ -34,6 +35,8 @@ const STEPS = [
 ] as const;
 
 const TOTAL = STEPS.length;
+// While the plan saves, its buttons are aria-disabled, not disabled: a disabled button drops keyboard focus.
+const BUSY = "aria-disabled:cursor-not-allowed aria-disabled:opacity-50";
 const options = (labels: Record<string, string>) => Object.entries(labels).map(([value, label]) => ({ value, label }));
 const COUNTRIES = DESTINATION_COUNTRIES.map((code) => ({ code, name: countryName(code) }));
 
@@ -192,6 +195,9 @@ export function PlanForm({ initial, editing, currencies }: { initial: Values | n
     headingRef.current?.focus({ preventScroll: true });
     headingRef.current?.scrollIntoView({ block: "nearest", behavior: "auto" });
   }, [step]);
+  // Runs after the heading focus above, so a field the server sent back as wrong gets the focus.
+  const formRef = useRef<HTMLFormElement>(null);
+  useFocusFirstError(formRef, state, Object.keys(state.errors).length > 0);
 
   const editedNow = edited.for === state ? edited.fields : [];
   const errors: Record<string, string> = {};
@@ -243,13 +249,14 @@ export function PlanForm({ initial, editing, currencies }: { initial: Values | n
   };
 
   const goBack = () => {
-    if (step === 0) return;
+    if (pending || step === 0) return;
     moveTo(step - 1);
   };
 
   // Pressing Enter on steps 1-4 advances instead of submitting early. Step 5 sends all values to the server.
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (pending) return;
     if (step < TOTAL - 1) {
       goNext();
       return;
@@ -271,7 +278,7 @@ export function PlanForm({ initial, editing, currencies }: { initial: Values | n
   const isLast = step === TOTAL - 1;
 
   return (
-    <form onSubmit={submit} noValidate className="flex flex-col gap-5">
+    <form ref={formRef} onSubmit={submit} noValidate className="flex flex-col gap-5">
       <StepBar step={step} maxReached={maxReached} editing={editing} onJump={moveTo} />
 
       {step === 0 ? (
@@ -351,7 +358,7 @@ export function PlanForm({ initial, editing, currencies }: { initial: Values | n
 
       <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
         {step > 0 ? (
-          <button type="button" onClick={goBack} disabled={pending} className={`${BUTTON.secondary} w-full sm:w-auto`}>
+          <button type="button" onClick={goBack} aria-disabled={pending} className={`${BUTTON.secondary} ${BUSY} w-full sm:w-auto`}>
             <Icon icon={icons.back} size={15} />
             {s.back}
           </button>
@@ -360,7 +367,7 @@ export function PlanForm({ initial, editing, currencies }: { initial: Values | n
         )}
         {isLast ? (
           // Distinct keys stop React from mutating the Step 4 "button" into a "submit" mid-click (which auto-submitted Step 5).
-          <button key="submit" type="submit" disabled={pending} aria-busy={pending} className={`${BUTTON.primary} w-full sm:w-auto`}>
+          <button key="submit" type="submit" aria-disabled={pending} aria-busy={pending} className={`${BUTTON.primary} ${BUSY} w-full sm:w-auto`}>
             {pending ? <Icon icon={icons.working} size={16} /> : null}
             {pending ? s.pending : editing ? s.save : s.submit}
             {pending ? null : <Icon icon={icons.next} size={15} />}

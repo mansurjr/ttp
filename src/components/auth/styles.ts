@@ -9,10 +9,10 @@ export const AUTH_LABEL = "text-[13px] font-semibold text-navy";
 
 export const AUTH_BUTTON = {
   primary:
-    "inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-blue px-5 text-[15px] font-semibold text-white hover:bg-blue/90 disabled:cursor-not-allowed disabled:opacity-55",
+    "inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-blue px-5 text-[15px] font-semibold text-white hover:bg-blue/90 aria-disabled:cursor-not-allowed aria-disabled:opacity-55",
   google:
     "inline-flex h-11 w-full cursor-pointer items-center justify-center gap-3 rounded-full border border-line bg-card px-5 text-sm font-medium text-ink " +
-    "hover:border-blue/40 hover:bg-page",
+    "hover:border-blue/40 hover:bg-page aria-disabled:cursor-not-allowed aria-disabled:opacity-50",
   secondary:
     "inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg! border border-line bg-card px-3.5 text-sm font-medium text-navy " +
     "hover:border-blue hover:text-blue",

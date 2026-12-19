@@ -21,7 +21,16 @@ function GoogleMark() {
 function Submit() {
   const { pending } = useFormStatus();
   return (
-    <button type="submit" disabled={pending} aria-busy={pending} className={AUTH_BUTTON.google}>
+    // aria-disabled, not disabled, so keyboard focus stays on the button while Google opens.
+    <button
+      type="submit"
+      aria-disabled={pending}
+      aria-busy={pending}
+      onClick={(event) => {
+        if (pending) event.preventDefault();
+      }}
+      className={AUTH_BUTTON.google}
+    >
       {pending ? <Icon icon={icons.working} size={18} className="text-muted" /> : <GoogleMark />}
       {pending ? authText.google.pending : authText.google.button}
     </button>

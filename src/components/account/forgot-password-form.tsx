@@ -1,10 +1,11 @@
 "use client";
 // "Forgot your password?" form. After sending, it shows the same message for every email (spec 7.5).
 import Link from "next/link";
-import { useActionState, useState, useTransition, type FormEvent } from "react";
+import { useActionState, useEffect, useRef, useState, useTransition, type FormEvent } from "react";
 import { requestPasswordReset, type ForgotState } from "@/app/(app)/forgot-password/actions";
 import { accountText as a } from "@/content/account";
 import { FormMessage, PendingIcon, TextField } from "./fields";
+import { focusOnShow, useFocusFirstError } from "./form-focus";
 import { ACCOUNT_BUTTON } from "./styles";
 
 export function ForgotPasswordForm({ signInHref }: { signInHref: string }) {
@@ -15,9 +16,17 @@ export function ForgotPasswordForm({ signInHref }: { signInHref: string }) {
   const [editedFor, setEditedFor] = useState<ForgotState | null>(null);
   const [again, setAgain] = useState<ForgotState | null>(null);
   const emailError = editedFor === state ? undefined : state.errors.email;
+  const formRef = useRef<HTMLFormElement>(null);
+  const emailRef = useRef<HTMLInputElement>(null);
+  useFocusFirstError(formRef, state, Object.keys(state.errors).length > 0);
+  // "Send another link" brings the form back: focus goes to the email field, not to the top of the page.
+  useEffect(() => {
+    if (again) emailRef.current?.focus();
+  }, [again]);
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (pending) return;
     const data = new FormData();
     data.set("email", email);
     startTransition(() => formAction(data));
@@ -25,7 +34,7 @@ export function ForgotPasswordForm({ signInHref }: { signInHref: string }) {
 
   if (state.sent && again !== state) {
     return (
-      <div className="flex flex-col gap-4">
+      <div ref={focusOnShow} tabIndex={-1} data-no-focus-ring className="flex flex-col gap-4 outline-none">
         <FormMessage tone="ok">{a.forgot.sent}</FormMessage>
         <p className="text-sm text-muted">{a.forgot.sentNote}</p>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
@@ -37,8 +46,9 @@ export function ForgotPasswordForm({ signInHref }: { signInHref: string }) {
   }
 
   return (
-    <form onSubmit={submit} noValidate aria-labelledby="forgot-title" className="flex flex-col gap-4">
+    <form ref={formRef} onSubmit={submit} noValidate aria-labelledby="forgot-title" className="flex flex-col gap-4">
       <TextField
+        inputRef={emailRef}
         name="email"
         type="email"
         label={a.forgot.email}
@@ -52,7 +62,7 @@ export function ForgotPasswordForm({ signInHref }: { signInHref: string }) {
         error={emailError}
       />
       {state.errors.form ? <FormMessage tone="bad">{state.errors.form}</FormMessage> : null}
-      <button type="submit" disabled={pending} aria-busy={pending} className={`${ACCOUNT_BUTTON.primaryWide} mt-1`}>
+      <button type="submit" aria-disabled={pending} aria-busy={pending} className={`${ACCOUNT_BUTTON.primaryWide} mt-1`}>
         {pending ? <PendingIcon /> : null}
         {pending ? a.forgot.pending : a.forgot.submit}
       </button>

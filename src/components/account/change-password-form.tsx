@@ -2,11 +2,12 @@
 // "Change password" on the Account page: current password, then the new one typed twice.
 // The server checks all of it again (parseChangePassword) and checks the current password with the sign-in server.
 import Link from "next/link";
-import { useActionState, useState, useTransition, type FormEvent } from "react";
+import { useActionState, useRef, useState, useTransition, type FormEvent } from "react";
 import { changePassword, type PasswordState } from "@/app/(app)/account/actions";
 import { PASSWORD_LENGTH } from "@/config/auth";
 import { accountText as a } from "@/content/account";
 import { FormMessage, PasswordField, PendingIcon } from "./fields";
+import { useFocusFirstError } from "./form-focus";
 import { ACCOUNT_BUTTON } from "./styles";
 
 type Field = "current" | "password" | "confirm";
@@ -16,6 +17,8 @@ export function ChangePasswordForm() {
   const [state, formAction] = useActionState<PasswordState, FormData>(changePassword, { errors: {} });
   const [pending, startTransition] = useTransition();
   const [values, setValues] = useState(EMPTY);
+  const formRef = useRef<HTMLFormElement>(null);
+  useFocusFirstError(formRef, state, Object.keys(state.errors).length > 0);
   const [edited, setEdited] = useState<{ for: PasswordState; fields: Field[] }>({ for: state, fields: [] });
   // After a change the fields empty themselves once, for the answer that said "done".
   const [clearedFor, setClearedFor] = useState<PasswordState>(state);
@@ -35,6 +38,7 @@ export function ChangePasswordForm() {
   // Submitted by hand, so React does not empty the fields when the server sends errors back.
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (pending) return;
     const data = new FormData();
     data.set("current", values.current);
     data.set("password", values.password);
@@ -43,7 +47,7 @@ export function ChangePasswordForm() {
   };
 
   return (
-    <form onSubmit={submit} noValidate aria-labelledby="account-password" className="flex max-w-md flex-col gap-4">
+    <form ref={formRef} onSubmit={submit} noValidate aria-labelledby="account-password" className="flex max-w-md flex-col gap-4">
       <PasswordField name="current" label={a.password.current} autoComplete="current-password" value={values.current} onChange={set("current")} error={errorFor("current")} />
       <PasswordField
         name="password"
@@ -58,7 +62,7 @@ export function ChangePasswordForm() {
       {state.errors.form ? <FormMessage tone="bad">{state.errors.form}</FormMessage> : null}
       {showDone ? <FormMessage tone="ok">{a.password.done}</FormMessage> : null}
       <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-        <button type="submit" disabled={pending} aria-busy={pending} className={ACCOUNT_BUTTON.primary}>
+        <button type="submit" aria-disabled={pending} aria-busy={pending} className={ACCOUNT_BUTTON.primary}>
           {pending ? <PendingIcon /> : null}
           {pending ? a.password.pending : a.password.submit}
         </button>
