@@ -44,6 +44,10 @@ export interface AdminUserRow {
   major: string | null;
   plan: PlanState;
   advisorQuestions: number;
+  /**
+   * The latest of the last sign-in, the last page view or action of the loaded window (the last `days` days) and
+   * the last plan save (profiles.updated_at, which follows every save from migration 0011 on).
+   */
   lastActiveAt: string | null;
 }
 

@@ -208,6 +208,14 @@ Both empty or missing = nobody is admin. An email in `ADMIN_GOOGLE_EMAILS` opens
 Google sign-in for that same address and was not first made with a password (someone could have signed up with that
 address before the owner). For such an account use its ID: `select id from auth.users where email = '...';`.
 
+"Last active" in the users table is the latest of the last sign-in, the last page view or action in the last 30 days,
+and the last plan save. For the plan save, apply `0011_profiles_touch.sql` once, the same way as 0009 (auto-deploy
+does not run migrations). It makes `profiles.updated_at` follow every save; before it, that time is the first save.
+
+```sh
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/0011_profiles_touch.sql
+```
+
 Local review without signing in: never put `ADMIN_DEV_PREVIEW` in `.env.local`. That file points at the production
 database, and `npm run dev` listens on the whole network, so anyone on the same Wi-Fi could open the panel. Set it
 for one dev server that listens on this computer only, then open `http://127.0.0.1:3300/admin`:

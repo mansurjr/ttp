@@ -117,6 +117,16 @@ async function main(): Promise<void> {
   await expect("Server logs one welcome email per account", [welcomed, twice], [true, true]);
   await expect("Unknown email kinds are refused", await refused(`insert into public.email_log (user_id, kind, key, status) values ('${a}', 'other', 'other:${a}', 'sent')`), true);
 
+  // "Last active" in the admin panel (0011): a student's plan save moves updated_at, even if they send an old one.
+  const c = "00000000-0000-0000-0000-00000000000c";
+  await db.exec(`insert into auth.users values ('${c}');
+    insert into public.profiles (user_id, first_name, updated_at) values ('${c}', 'Student C', '2000-01-01T00:00:00Z');`);
+  await db.exec(`set role authenticated; select set_config('request.jwt.claim.sub', '${c}', false);
+    update public.profiles set major = 'business', updated_at = '2000-01-01T00:00:00Z' where user_id = '${c}';
+    reset role;`);
+  const touched = await one(`select updated_at > '2001-01-01'::timestamptz as moved from public.profiles where user_id = '${c}'`);
+  await expect("A plan save moves the profile's updated_at", touched.moved, true);
+
   await db.close();
 }
 
