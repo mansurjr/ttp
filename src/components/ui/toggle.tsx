@@ -20,7 +20,7 @@ export function Toggle({ on, disabled, label, text, onChange }: {
       disabled={disabled}
       onClick={() => onChange(!on)}
       // 44 px tall to tap; the negative margin keeps the switch's own height in the layout.
-      className="group -my-3 inline-flex min-h-11 items-center gap-2 text-xs font-medium text-ink disabled:cursor-not-allowed disabled:opacity-50"
+      className="group -my-3 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-ink disabled:cursor-not-allowed disabled:opacity-50"
     >
       <span
         aria-hidden="true"

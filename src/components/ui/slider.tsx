@@ -27,7 +27,7 @@ export function Slider({ label, valueText, value, min, max, step, thumbLabels, t
   return (
     <div className="flex flex-col gap-3" role="group" aria-labelledby={id}>
       <div className="flex items-baseline justify-between gap-3">
-        <span id={id} className="text-xs font-medium text-muted">{label}</span>
+        <span id={id} className="text-sm font-medium text-muted">{label}</span>
         <span className="text-sm font-medium text-navy tabular-nums">{valueText}</span>
       </div>
       <RadixSlider.Root
@@ -53,7 +53,7 @@ export function Slider({ label, valueText, value, min, max, step, thumbLabels, t
           />
         ))}
       </RadixSlider.Root>
-      {hint ? <p className="text-xs text-muted">{hint}</p> : null}
+      {hint ? <p className="text-sm text-muted">{hint}</p> : null}
     </div>
   );
 }

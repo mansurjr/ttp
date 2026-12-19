@@ -127,7 +127,7 @@ const STAT_SIZE = {
   text: "text-sm font-semibold leading-snug",
 } as const;
 
-/** A big number with a small label under it. Use inside a <dl>. The label comes first for screen readers. */
+/** A big number with a label under it (14 px: no reading text below 14 px). Use inside a <dl>. The label comes first for screen readers. */
 export function Stat({ label, value, size = "normal", tone = "text-navy", className = "" }: {
   label: ReactNode;
   value: ReactNode;
@@ -138,7 +138,7 @@ export function Stat({ label, value, size = "normal", tone = "text-navy", classN
   return (
     // column-reverse shows the number first; justify-end keeps it at the top when tiles in a row differ in height.
     <div className={`flex min-w-0 flex-col-reverse justify-end gap-1.5 ${className}`}>
-      <dt className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs font-medium text-muted">{label}</dt>
+      <dt className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm font-medium text-muted">{label}</dt>
       <dd className={`${STAT_SIZE[size]} ${tone}`}>{value}</dd>
     </div>
   );

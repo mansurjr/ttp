@@ -24,7 +24,7 @@ export function Sheet({ trigger, title, description, closeLabel, footer, childre
           <div className="flex items-start justify-between gap-3 border-b border-line px-5 pt-5 pb-4">
             <div>
               <Dialog.Title className="font-display text-lg font-semibold text-navy">{title}</Dialog.Title>
-              <Dialog.Description className="mt-0.5 text-xs text-muted">{description}</Dialog.Description>
+              <Dialog.Description className="mt-0.5 text-sm text-muted">{description}</Dialog.Description>
             </div>
             <Dialog.Close aria-label={closeLabel} className="-m-1 flex size-11 shrink-0 items-center justify-center rounded-full text-muted hover:bg-page hover:text-navy">
               <Icon icon={icons.close} size={18} />

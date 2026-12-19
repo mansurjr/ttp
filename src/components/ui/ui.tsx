@@ -16,7 +16,7 @@ const TONES: Record<Tone, { text: string; dot: string }> = {
 /** A quiet status label: a small colored dot and colored text, no pill (color always comes with text). */
 export function Badge({ tone, children }: { tone: Tone; children: ReactNode }) {
   return (
-    <span className={`inline-flex items-center gap-1.5 text-xs font-medium ${TONES[tone].text}`}>
+    <span className={`inline-flex items-center gap-1.5 text-sm font-medium ${TONES[tone].text}`}>
       <span aria-hidden="true" className={`h-1.5 w-1.5 shrink-0 rounded-full ${TONES[tone].dot}`} />
       {children}
     </span>

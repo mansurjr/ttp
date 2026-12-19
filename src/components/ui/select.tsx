@@ -25,7 +25,7 @@ export function Select({ label, value, options, onChange, className = "", placeh
   const selected = options.find((option) => option.value === value);
   return (
     <div className={`flex flex-col gap-1.5 ${className}`}>
-      <label htmlFor={id} className="text-xs font-medium text-muted">{label}</label>
+      <label htmlFor={id} className="text-sm font-medium text-muted">{label}</label>
       <RadixSelect.Root value={value} onValueChange={onChange}>
         <RadixSelect.Trigger
           id={id}
@@ -71,7 +71,7 @@ export function Select({ label, value, options, onChange, className = "", placeh
           </RadixSelect.Content>
         </RadixSelect.Portal>
       </RadixSelect.Root>
-      {error ? <p id={`${id}-error`} role="alert" className="text-xs text-bad">{error}</p> : null}
+      {error ? <p id={`${id}-error`} role="alert" className="text-sm text-bad">{error}</p> : null}
     </div>
   );
 }

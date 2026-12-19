@@ -15,7 +15,7 @@ const EDGE = 16; // keep this far from the screen edge
 const PHONE_QUERY = "(width < 40rem)"; // Tailwind max-sm
 
 const BUBBLE =
-  "pointer-events-none z-[60] rounded-xl bg-navy-solid px-3 py-2 text-left font-sans text-xs font-normal normal-case leading-5 tracking-normal text-white shadow-lg ring-1 ring-white/10 motion-safe:animate-fade-in";
+  "pointer-events-none z-[60] rounded-xl bg-navy-solid px-3 py-2 text-left font-sans text-sm font-normal normal-case leading-5 tracking-normal text-white shadow-lg ring-1 ring-white/10 motion-safe:animate-fade-in";
 
 export function InfoTip({ text, align = "start" }: { text: string; align?: Align }) {
   const wrapper = useRef<HTMLSpanElement>(null);
