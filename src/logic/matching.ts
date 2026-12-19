@@ -126,11 +126,12 @@ export function classifyProgram(student: StudentProfile, program: ProgramFacts, 
   }
 
   // ---- Result ----
-  if (notFit.length) return { list: "not_fit", blockers: notFit, warnings };
-  // A country the student did not choose (and did not avoid) stays out of the three lists.
-  // The Opportunity Engine tests it as a "new country" path (spec 4.1, 2.4).
-  if (student.wantedCountries.length && !student.wantedCountries.includes(program.countryCode)) {
-    return { list: "not_chosen", blockers: notYet, warnings };
+  // A country the student did not choose (and did not avoid) stays out of all three lists, even when
+  // something else blocks it. The Opportunity Engine tests it as a "new country" path (spec 4.1, 2.4).
+  const avoided = notFit.some((b) => b.code === "country_avoided");
+  if (!avoided && student.wantedCountries.length && !student.wantedCountries.includes(program.countryCode)) {
+    return { list: "not_chosen", blockers: [...notFit, ...notYet], warnings };
   }
+  if (notFit.length) return { list: "not_fit", blockers: notFit, warnings };
   return { list: notYet.length ? "not_yet" : "match", blockers: notYet, warnings };
 }

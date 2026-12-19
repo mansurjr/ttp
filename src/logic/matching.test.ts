@@ -61,6 +61,10 @@ describe("The demo student (spec 9.2)", () => {
     expect(classifyProgram(demo, kfupm, TODAY).list).toBe("not_chosen");
   });
 
+  it("keeps a country the student did not choose out of Not a Fit too, even when its deadline passed", () => {
+    expect(classifyProgram(demo, kfupm, "2027-03-01").list).toBe("not_chosen");
+  });
+
   it("treats every country as chosen when the student chose none", () => {
     expect(classifyProgram({ ...demo, wantedCountries: [] }, kfupm, TODAY).list).toBe("match");
   });
