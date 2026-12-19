@@ -1,13 +1,15 @@
 # The app on the server, port 3100. nginx serves it over HTTPS (deploy/nginx-toptierprep.conf).
-# Secrets come from /opt/toptierprep/app.env (not in git).
+# Secrets come from /opt/toptierprep/app.env (not in git). Build and start with:
+#   docker compose --env-file /opt/toptierprep/app.env -f deploy/docker-compose.app.yml up -d --build
+# --env-file is needed: build args are read from it, env_file only reaches the running container.
 services:
   web:
     build:
       context: ..
       dockerfile: deploy/Dockerfile
       args:
-        NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL}
-        NEXT_PUBLIC_SUPABASE_ANON_KEY: ${NEXT_PUBLIC_SUPABASE_ANON_KEY}
+        NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL:?set NEXT_PUBLIC_SUPABASE_URL in app.env}
+        NEXT_PUBLIC_SUPABASE_ANON_KEY: ${NEXT_PUBLIC_SUPABASE_ANON_KEY:?set NEXT_PUBLIC_SUPABASE_ANON_KEY in app.env}
     image: toptierprep-web:latest
     restart: unless-stopped
     env_file: /opt/toptierprep/app.env
