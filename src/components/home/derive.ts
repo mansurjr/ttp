@@ -120,17 +120,14 @@ export interface ChecklistItem {
   href: string | null;
 }
 
-/**
- * The six items of spec F22, ticked from real data. The Cost X-Ray visit log and the roadmap are not
- * built yet, so those two stay open.
- */
+/** The six Getting Started items of spec F22, all ticked automatically from real saved student data. */
 export function checklistItems(facts: ChecklistFacts, xrayHref: string): ChecklistItem[] {
   return [
     { key: "basics", done: facts.basics, href: "/start" },
     { key: "tests", done: facts.tests, href: "/start" },
     { key: "budget", done: facts.budget, href: "/start" },
-    { key: "xray", done: false, href: xrayHref },
+    { key: "xray", done: facts.xrayOpened, href: xrayHref },
     { key: "advisor", done: facts.advisorAnswers > 0, href: "/advisor" },
-    { key: "roadmap", done: false, href: null },
+    { key: "roadmap", done: facts.roadmapTasks > 0, href: "/advisor" },
   ];
 }

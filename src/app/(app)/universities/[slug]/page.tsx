@@ -42,6 +42,8 @@ export default async function UniversityPage({ params }: { params: Promise<{ slu
   const data = await loadUniversityPage(parsed.data);
   if (!data) notFound();
   await trackPageView("university_viewed", { slug: parsed.data });
+  // Record Cost X-Ray view for signed-in students so "Open your first Cost X-Ray" checks off on Home.
+  if (data.card) await trackPageView("cost_xray_opened", { slug: parsed.data });
 
   const { record, card, student, isChecked, programTotal } = data;
   const compare = await loadCompare(record);

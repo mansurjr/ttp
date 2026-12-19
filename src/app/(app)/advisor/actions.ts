@@ -1,5 +1,6 @@
 "use server";
 // Advisor thread and task actions (spec F9). Every call verifies ownership via session + RLS and enforces burst limits.
+import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import type { SavedMessage } from "@/components/advisor/types";
 import { checkRateLimit, RATE_LIMITS } from "@/lib/rate-limit";
@@ -60,5 +61,6 @@ export async function addSuggestedTask(input: unknown): Promise<{ ok: true } | {
     console.error("[advisor] could not save a task:", error.code ?? "unknown");
     return { ok: false };
   }
+  revalidatePath("/dashboard");
   return { ok: true };
 }

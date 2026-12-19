@@ -359,13 +359,22 @@ export function PlanForm({ initial, editing, currencies }: { initial: Values | n
           <span className="hidden sm:block" />
         )}
         {isLast ? (
-          <button type="submit" disabled={pending} aria-busy={pending} className={`${BUTTON.primary} w-full sm:w-auto`}>
+          // Distinct keys stop React from mutating the Step 4 "button" into a "submit" mid-click (which auto-submitted Step 5).
+          <button key="submit" type="submit" disabled={pending} aria-busy={pending} className={`${BUTTON.primary} w-full sm:w-auto`}>
             {pending ? <Icon icon={icons.working} size={16} /> : null}
             {pending ? s.pending : editing ? s.save : s.submit}
             {pending ? null : <Icon icon={icons.next} size={15} />}
           </button>
         ) : (
-          <button type="button" onClick={goNext} className={`${BUTTON.primary} w-full sm:w-auto`}>
+          <button
+            key="next"
+            type="button"
+            onClick={(event) => {
+              event.preventDefault();
+              goNext();
+            }}
+            className={`${BUTTON.primary} w-full sm:w-auto`}
+          >
             {s.next}
             <Icon icon={icons.next} size={15} />
           </button>
