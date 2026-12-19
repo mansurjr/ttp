@@ -49,3 +49,11 @@ export async function loadInsights(): Promise<Insights> {
     days: INSIGHTS_DAYS,
   });
 }
+
+/** Names for the viewed-university slugs, so the chart shows "MIT" and not a slug. */
+export async function loadUniversityNames(slugs: string[]): Promise<Record<string, string>> {
+  if (!slugs.length) return {};
+  const { data, error } = await createAdminClient().from("universities").select("slug, name").in("slug", slugs);
+  if (error) throw new Error(`Insights read failed: ${error.message}`);
+  return Object.fromEntries((data ?? []).map((u) => [u.slug, u.name]));
+}

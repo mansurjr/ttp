@@ -74,7 +74,8 @@ export function buildInsights(input: { events: InsightEvent[]; profiles: Insight
   const citizenships = new Map<string, number>();
   const budgets = new Map<string, number>();
   let notGiven = 0;
-  for (const p of profiles) {
+  // Demo copies hold the fictional demo student's answers, so they say nothing about real interests.
+  for (const p of profiles.filter((x) => !x.isDemo)) {
     for (const c of new Set(p.wantedCountries)) add(countries, c);
     add(majors, p.major);
     add(citizenships, p.citizenship);

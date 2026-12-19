@@ -2,6 +2,7 @@
 // the visitor is an HMAC of the session user id with a server secret, so it cannot be turned back into the id.
 import "server-only";
 import { createHmac } from "node:crypto";
+import { after } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
@@ -25,4 +26,25 @@ export async function track(event: UsageEvent, detail: Detail | null = null): Pr
   } catch {
     // Tracking is best effort.
   }
+}
+
+/**
+ * For pages: the session is read now, because a page may not read cookies inside after(), and the row is
+ * written after the response is sent, so the page never waits for it. Never throws.
+ */
+export async function trackPageView(event: UsageEvent, detail: Detail | null = null): Promise<void> {
+  let visitor: string | null = null;
+  try {
+    const { data } = await (await createClient()).auth.getUser();
+    visitor = data.user ? visitorHash(data.user.id) : null;
+  } catch {
+    // Tracking is best effort.
+  }
+  after(async () => {
+    try {
+      await createAdminClient().from("usage_events").insert({ event, visitor, detail });
+    } catch {
+      // Tracking is best effort.
+    }
+  });
 }

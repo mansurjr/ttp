@@ -44,6 +44,16 @@ describe("Interests (privacy: groups under 3 students are hidden)", () => {
     expect(result.interests.countries.hiddenGroups).toBe(1); // AE has 1 student
   });
 
+  it("leaves out demo copies: they hold the fictional demo student's answers, not a real student's", () => {
+    const demo = () => profile({ isDemo: true, citizenship: "UZ", major: "computer_science", wantedCountries: ["US"] });
+    const real = () => profile({ citizenship: "KZ", major: "business", wantedCountries: ["GB"] });
+    const result = buildInsights({ events: [], profiles: [demo(), demo(), demo(), demo(), real(), real(), real()], today: TODAY, days: 7 });
+    expect(result.interests.citizenships.items).toEqual([{ key: "KZ", count: 3 }]);
+    expect(result.interests.majors.items).toEqual([{ key: "business", count: 3 }]);
+    expect(result.interests.countries.items).toEqual([{ key: "GB", count: 3 }]);
+    expect(result.interests.budgets.items).toEqual([{ key: "Under $5,000", count: 3 }]);
+  });
+
   it("puts family budgets into USD ranges, never treating a missing budget as 0", () => {
     const profiles = [
       profile({ budgetUsd: 2000 }), profile({ budgetUsd: 3000 }), profile({ budgetUsd: 4500 }),
