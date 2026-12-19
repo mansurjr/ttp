@@ -9,7 +9,7 @@ import { safeNextPath } from "@/logic/auth-form";
 
 export const metadata: Metadata = { title: a.meta.signIn };
 
-const ADDRESS_ERRORS: Record<string, string> = { oauth: a.errors.oauth, google_off: a.errors.googleOff };
+const ADDRESS_ERRORS: Record<string, string> = { oauth: a.errors.oauth, google_off: a.errors.googleOff, confirm: a.errors.confirm };
 
 export default async function SignInPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const params = await searchParams;

@@ -25,6 +25,8 @@ export async function GET(request: NextRequest) {
     const target = new URL(next, origin);
     if (!error) return NextResponse.redirect(target.origin === new URL(origin).origin ? target : new URL(AFTER_SIGN_IN, origin));
   }
+  // A reset link that failed: the reset page explains it and offers a new link.
+  if (next.startsWith("/reset-password")) return NextResponse.redirect(new URL("/reset-password", origin));
   // Google said no, the code expired, or the link was opened twice. The sign-in page explains it in plain words.
   const back = new URL("/signin", origin);
   back.searchParams.set("error", "oauth");
