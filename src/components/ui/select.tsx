@@ -37,7 +37,7 @@ export function Select({ label, value, options, onChange, className = "", placeh
           {/* The chosen label is passed in, so it shows in the server HTML before the list mounts. */}
           <span className="truncate"><RadixSelect.Value placeholder={placeholder}>{selected?.label}</RadixSelect.Value></span>
           <RadixSelect.Icon asChild>
-            <span className="inline-flex text-muted transition-transform duration-220 ease-[cubic-bezier(0.22,1,0.36,1)] group-data-[state=open]:rotate-180">
+            <span className="inline-flex text-muted group-data-[state=open]:rotate-180">
               <Icon icon={icons.expand} size={16} />
             </span>
           </RadixSelect.Icon>
