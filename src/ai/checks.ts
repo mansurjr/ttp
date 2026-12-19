@@ -2,7 +2,7 @@
 // Code calculates, AI explains (spec 1.6 rule 1): the AI must not write prices, dates, percentages or links,
 // because the app draws those from the database (spec 6.2 "key safety idea", 6.4 rule 3).
 import {
-  AdvisorAnswerSchema, MAX_FOLLOW_UPS, ProfileReportSchema, REPORT_NEXT_STEPS,
+  AdvisorAnswerSchema, MAX_CARDS, MAX_FOLLOW_UPS, ProfileReportSchema, REPORT_NEXT_STEPS,
 } from "./schemas";
 import type { z } from "zod";
 
@@ -121,10 +121,7 @@ export function keepSeenIds(ids: readonly string[], seen: ReadonlySet<string>): 
 
 // ---- Format ----
 
-/** Models sometimes wrap JSON in a code fence even with structured outputs. */
-function readJson(raw: string | null | undefined): unknown {
-  if (!raw) return null;
-  const text = raw.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
+function tryJson(text: string): unknown {
   try {
     return JSON.parse(text);
   } catch {
@@ -132,9 +129,39 @@ function readJson(raw: string | null | undefined): unknown {
   }
 }
 
+/**
+ * Models sometimes wrap JSON in a code fence even with structured outputs, and without the schema (tool turns)
+ * some write a line before or after it. The object from the first "{" to the last "}" is tried then.
+ * The shape is still checked by the Zod schema.
+ */
+function readJson(raw: string | null | undefined): unknown {
+  if (!raw) return null;
+  const text = raw.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
+  const whole = tryJson(text);
+  if (whole != null) return whole;
+  const start = text.indexOf("{");
+  const end = text.lastIndexOf("}");
+  return start >= 0 && end > start ? tryJson(text.slice(start, end + 1)) : null;
+}
+
 /** null = wrong format: the caller tries once more, then shows a friendly error (spec 6.5). */
 export function parseAdvisorAnswer(raw: string | null | undefined): AdvisorAnswer | null {
   const parsed = AdvisorAnswerSchema.safeParse(readJson(raw));
+  return parsed.success ? parsed.data : null;
+}
+
+/**
+ * A plain-text reply (no JSON in it) as an answer. Free models sometimes answer in words on a turn that may still
+ * call tools, where no schema can be forced. The text is the message, the cards are the universities the tools
+ * looked at one by one (code picks them, from tool results), and nothing else. The caller runs the same checks on it
+ * and uses it only when the JSON retry cannot run in time or fails (spec 6.5). null = empty, or broken JSON.
+ */
+export function proseAnswer(raw: string | null | undefined, focusIds: readonly string[]): AdvisorAnswer | null {
+  const text = (raw ?? "").trim();
+  if (!text || text.includes("{")) return null;
+  // The chat shows plain text, so bold marks and heading marks would show as symbols.
+  const message = text.replace(/\*\*(.+?)\*\*/g, "$1").replace(/^#{1,6}\s+/gm, "");
+  const parsed = AdvisorAnswerSchema.safeParse({ message, university_ids: focusIds.slice(0, MAX_CARDS), warnings: [], follow_up_questions: [], suggested_tasks: [] });
   return parsed.success ? parsed.data : null;
 }
 
@@ -191,14 +218,41 @@ export function checkAdvisorAnswer(
   };
 }
 
+// ---- A reply that only announces a lookup ----
+
+// "Let me pull up your result", "I will check the costs": the model says what it will do instead of doing it, and
+// the student gets no answer (seen with free models, spec 8.4 test 9). The verb must follow right after, so
+// "let me explain" or "let me know if I should check" is not an announcement.
+const LOOKUP =
+  /\b(?:let me|i will|i['’]ll|i am going to|i['’]m going to|i need to)\s+(?:now\s+|first\s+|quickly\s+|also\s+)?(?:check|look|pull|fetch|get|find|search|see|review|open|load|read|gather)\b/i;
+/** A message longer than this is a real answer, even with such a phrase in it. */
+const LOOKUP_MAX_CHARS = 240;
+
+/**
+ * true = a short message, with no tasks, that only says the model will look something up. Cards may come with it:
+ * the caller decides whether they are enough to show.
+ */
+export function announcesLookup(answer: AdvisorAnswer): boolean {
+  const message = answer.message.trim();
+  if (!message || message.length > LOOKUP_MAX_CHARS || answer.suggested_tasks.length) return false;
+  return LOOKUP.test(message);
+}
+
 // ---- Profile report ----
+
+// A "fact" only restates the profile ("You have SAT 1480."). A point that judges it is the AI's opinion and must be
+// labelled as one (spec 6.4 rule 5, F8), so these words turn a "fact" into an "opinion". Never the other way.
+const JUDGMENT =
+  /\b(?:strong(?:er|est)?|weak(?:er|est)?|high(?:er|est)?(?!\s+school)|low(?:er|est)?|good|great|excellent|impressive|outstanding|competitive|solid|promising|fits?|suits?|(?<!as\s)well|very|too|enough|limited|best|ideal|perfect|ready)\b/i;
+
+const labelled = (item: ReportItem): ReportItem => (item.type === "fact" && JUDGMENT.test(item.text) ? { ...item, type: "opinion" } : item);
 
 export function checkProfileReport(
   report: ProfileReport,
   ctx: { filled: ReadonlySet<string>; missing: readonly string[]; fallbackSteps: readonly string[] },
 ): { report: ProfileReport; textHasFacts: boolean } {
   // Spec 6.5: a point must be based on a field the student really filled in. Missing data is not a weakness.
-  const keep = (items: readonly ReportItem[]) => items.filter((item) => ctx.filled.has(item.based_on) && !hasWrittenFacts(item.text));
+  const keep = (items: readonly ReportItem[]) => items.filter((item) => ctx.filled.has(item.based_on) && !hasWrittenFacts(item.text)).map(labelled);
   const steps = clean(report.next_steps);
   for (const step of ctx.fallbackSteps) {
     if (steps.length >= REPORT_NEXT_STEPS) break;

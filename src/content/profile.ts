@@ -65,7 +65,7 @@ export const profileText = {
     upToDate: "Up to date",
     rebuilt: "Rebuilt from your new plan",
     savedExample: "Saved example",
-    savedExampleTip: "The AI is busy. This report was saved earlier for the demo student. It is not live.",
+    savedExampleTip: "The AI is busy right now, so this is a saved example made earlier for the demo student. It is not a live report. Your matches and costs still work.",
     busy: "The AI report is busy. Your matches and costs still work. Try again.",
     limit: "You have used all AI requests for today. Your matches and costs still work. Come back tomorrow.",
     noStudent: "Start with the demo student or build your plan first.",

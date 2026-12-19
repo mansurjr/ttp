@@ -124,12 +124,7 @@ export function ReportPanel({ initial }: { initial: ReportState }) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <SectionTitle id="profile-report" title={r.title} tip={r.tip} />
-          {ready?.origin === "example" ? (
-            <span className="inline-flex items-center gap-1.5">
-              <Badge tone="warn">{r.savedExample}</Badge>
-              <InfoTip text={r.savedExampleTip} />
-            </span>
-          ) : null}
+          {ready?.origin === "example" ? <Badge tone="warn">{r.savedExample}</Badge> : null}
         </div>
         <div className="flex items-center gap-3">
           {note && !pending ? (
@@ -144,6 +139,19 @@ export function ReportPanel({ initial }: { initial: ReportState }) {
           </button>
         </div>
       </div>
+
+      {/* Spec 6.7: the saved example says plainly that it is not live, and the student can try the AI again. */}
+      {ready?.origin === "example" ? (
+        <div role="status" className="flex flex-col gap-3 rounded-xl bg-warn-soft px-4 py-3 text-sm text-warn sm:flex-row sm:items-center sm:justify-between">
+          <p className="flex gap-2">
+            <Icon icon={icons.warning} size={16} className="mt-0.5 shrink-0" />
+            <span>{r.savedExampleTip}</span>
+          </p>
+          <button type="button" onClick={refresh} disabled={pending} className={BUTTON.primarySmall}>
+            {r.retry}
+          </button>
+        </div>
+      ) : null}
 
       {ready ? (
         <div className={`transition-opacity duration-200 ${pending ? "opacity-60" : "opacity-100"}`}>

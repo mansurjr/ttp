@@ -8,7 +8,7 @@ import type { AdvisorEvent } from "@/components/advisor/types";
 import { ADVISOR } from "@/ai/config";
 import { AI_LIMITS } from "@/config/settings";
 import { advisorText } from "@/content/advisor";
-import { addAiTokens, answerView, claimAiUse, loadAdvisorContext, releaseAiUse, savedExampleView } from "@/services/advisor-tools";
+import { addAiTokens, advisorAnswerLog, answerView, claimAiUse, loadAdvisorContext, releaseAiUse, savedExampleView } from "@/services/advisor-tools";
 import { track } from "@/services/tracking";
 
 const Body = z.object({
@@ -54,6 +54,7 @@ export async function POST(request: Request): Promise<Response> {
       : single({ type: "error", message: e.busy, example }, 503);
   }
   void track("advisor_question");
+  const logAnswer = await advisorAnswerLog(student.profileId);
 
   const encoder = new TextEncoder();
   const stream = new ReadableStream<Uint8Array>({
@@ -87,6 +88,7 @@ export async function POST(request: Request): Promise<Response> {
         if (answer && (answer.message || answer.cards.length)) {
           send({ type: "step", text: advisorText.steps.checking });
           send({ type: "answer", answer });
+          await logAnswer();
         } else {
           send({ type: "error", message: e.busy, example });
         }

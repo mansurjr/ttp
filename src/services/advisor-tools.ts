@@ -150,6 +150,23 @@ export async function addAiTokens(profileId: string, tokens: number): Promise<vo
   }
 }
 
+/**
+ * Records that the advisor answered this student: one conversations row (who and when, no chat text), which ticks
+ * Home's "Ask the advisor one question" (spec F22). The session client (RLS: own rows) is opened now, while the
+ * request is in scope; the returned function writes the row once the answer is sent. Best effort: never throws.
+ */
+export async function advisorAnswerLog(profileId: string): Promise<() => Promise<void>> {
+  const db = await createClient();
+  return async () => {
+    try {
+      const { error } = await db.from("conversations").insert({ profile_id: profileId });
+      if (error) console.error("[advisor] could not record the answer:", error.code ?? "unknown");
+    } catch {
+      // Only the Home checklist reads it.
+    }
+  };
+}
+
 // ---- Saved example (spec 6.7) ----
 
 /** The hand-written demo answer, with cards drawn from the database for this student. Demo student only. */

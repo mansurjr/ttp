@@ -12,10 +12,11 @@ for**, with a source for every fact and a plan for what to do next.
 - **Next Best Move**: the one change (a score, a country, a start year) that opens the most real options.
 - **University Explorer**: 2,400+ universities with filters. Five are checked by hand; the rest come from
   official US government data (College Scorecard).
-- **AI advisor (in progress)**: will answer questions using only our checked data.
+- **AI advisor and AI profile report**: answer questions using only our checked data. Every price and date on
+  the answer cards comes from the database, not from the AI.
 
-Code calculates every number. The planned AI advisor will only explain those numbers, never calculate them. The
-app never shows an admission chance.
+Code calculates every number. The AI only explains those numbers, never calculates them. The app never shows an
+admission chance.
 
 ## Tech stack
 
@@ -33,6 +34,15 @@ npm run dev                  # http://localhost:3000
 ```
 
 Open the app and press **Try with a demo student**, or **Build My Admissions Plan** to enter your own profile.
+
+### AI models
+
+The AI goes through OpenRouter. `AI_MODEL_ADVISOR` and `AI_MODEL_FAST` are tried first. `AI_MODEL_FALLBACK` is an
+optional comma-separated list of models tried next, in order, when the first one cannot answer (no credit, rate
+limit, outage, timeout or model not available). A wrong request is not sent again to another model. A model that
+just had no credit or a rate limit is tried last for the next few minutes (seconds for a rate limit).
+`npx tsx --conditions=react-server scripts/ai/eval-advisor.ts` checks the advisor against spec 8.4 tests 9 to 11
+(`--model <id>` tests one model, `--fallback <ids>` tests the chain, `--verbose` times each call).
 
 ## Useful commands
 

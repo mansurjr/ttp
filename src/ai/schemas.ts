@@ -6,6 +6,8 @@ import { z } from "zod";
 
 export const MAX_FOLLOW_UPS = 3; // spec 6.5: "up to 3"
 export const MAX_SUGGESTED_TASKS = 5;
+/** The prompt asks for at most this many university cards in one answer. */
+export const MAX_CARDS = 5;
 
 const SuggestedTaskSchema = z.object({
   title: z.string().trim().min(1).max(200),

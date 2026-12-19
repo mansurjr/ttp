@@ -7,14 +7,13 @@ import { checkProfileReport, type ProfileReport } from "@/ai/checks";
 import { REPORT } from "@/ai/config";
 import { filledFields, missingInformation, stableJson, toAiProfile, type ProfileRows } from "@/ai/profile";
 import { SAVED_REPORT_EXAMPLE } from "@/ai/saved-example";
-import { PROFILE_FIELDS, ProfileReportSchema } from "@/ai/schemas";
+import { reportInput } from "@/ai/report-data";
+import { ProfileReportSchema } from "@/ai/schemas";
 import { aiConfigured, writeProfileReport } from "@/ai/service";
 import type { AiProfile } from "@/ai/tool-context";
-import { GROUP_MEANING } from "@/ai/tool-runs";
 import type { ReportState } from "@/components/profile/types";
 import { profileText } from "@/content/profile";
 import { createClient } from "@/lib/supabase/server";
-import { fundingGroup } from "@/logic/opportunities";
 import { addAiTokens, claimAiUse, loadProfileRows, releaseAiUse } from "./advisor-tools";
 import { evaluateAll, getStudent, type Student } from "./student";
 import { track } from "./tracking";
@@ -26,30 +25,8 @@ export function profileHash(profile: AiProfile): string {
 
 /** What the AI gets: the profile, which fields are filled or empty, and results already computed by src/logic. */
 async function reportData(student: Student, profile: AiProfile) {
-  const filled = filledFields(profile);
   const { items } = await evaluateAll(student.input);
-  const counts = { match: 0, not_yet: 0, not_fit: 0, not_chosen: 0 };
-  for (const { card } of items) counts[card.list] += 1;
-  return {
-    filled,
-    data: {
-      profile,
-      filled_fields: filled,
-      missing_fields: PROFILE_FIELDS.filter((f) => !filled.includes(f)),
-      missing_fields_labels: missingInformation(profile),
-      // Words and scores only: the report must not write money amounts (spec 6.4 rule 3).
-      results: {
-        universities_by_list: counts,
-        matches: items.filter((i) => i.card.list === "match").map(({ record, card }) => ({
-          name: record.university.name,
-          level: card.level.level,
-          match_score_fit_not_chance: card.match.shown,
-          money_score: card.money.score,
-          funding: GROUP_MEANING[fundingGroup(card)],
-        })),
-      },
-    },
-  };
+  return reportInput(profile, items);
 }
 
 /** Code knows which fields are filled, so a saved or example report is checked again for today's profile. */

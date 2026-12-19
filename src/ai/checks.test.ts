@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  checkAdvisorAnswer, checkProfileReport, findWrittenFacts, hasWrittenFacts, keepSeenIds,
+  announcesLookup, checkAdvisorAnswer, proseAnswer, checkProfileReport, findWrittenFacts, hasWrittenFacts, keepSeenIds,
   parseAdvisorAnswer, parseProfileReport, type AdvisorAnswer, type ProfileReport,
 } from "./checks";
 
@@ -129,6 +129,72 @@ describe("parseAdvisorAnswer (spec 6.5 format)", () => {
 
   it("reads JSON wrapped in a code fence", () => {
     expect(parseAdvisorAnswer("```json\n" + JSON.stringify(answer()) + "\n```")?.message).toContain("MIT");
+  });
+
+  it("reads the JSON object when a model writes a line before or after it", () => {
+    expect(parseAdvisorAnswer("Here is the answer:\n```json\n" + JSON.stringify(answer()) + "\n```\nHope this helps.")?.message).toContain("MIT");
+    expect(parseAdvisorAnswer("Sure. " + JSON.stringify(answer()))?.message).toContain("MIT");
+  });
+
+  it("still returns null when the text around it holds no valid answer", () => {
+    expect(parseAdvisorAnswer("Let me check MIT first. {not json}")).toBeNull();
+  });
+});
+
+describe("proseAnswer (a plain-text reply, used only when the JSON retry cannot help)", () => {
+  it("uses the text as the message and the universities the tools looked at one by one as cards", () => {
+    expect(proseAnswer("I cannot give an admission chance.\n- MIT is Ambitious for you.", [MIT, HKUST])).toEqual({
+      message: "I cannot give an admission chance.\n- MIT is Ambitious for you.",
+      university_ids: [MIT, HKUST],
+      warnings: [],
+      follow_up_questions: [],
+      suggested_tasks: [],
+    });
+  });
+
+  it("removes bold marks and headings, because the chat shows plain text", () => {
+    expect(proseAnswer("## About MIT\n**MIT** is Ambitious.", [])?.message).toBe("About MIT\nMIT is Ambitious.");
+  });
+
+  it("keeps at most 5 cards", () => {
+    expect(proseAnswer("Five fits.", ["a", "b", "c", "d", "e", "f"])?.university_ids).toEqual(["a", "b", "c", "d", "e"]);
+  });
+
+  it("is null for an empty reply or one with JSON in it (broken JSON gets the format retry)", () => {
+    expect(proseAnswer("   ", [])).toBeNull();
+    expect(proseAnswer(null, [])).toBeNull();
+    expect(proseAnswer('{"message": "cut off', [])).toBeNull();
+  });
+});
+
+describe("announcesLookup (a reply that only says what the model will do next)", () => {
+  it.each([
+    "MIT is in our checked data. Let me pull up your result for it.",
+    "Let me check MIT first.",
+    "I will look up your funding results now.",
+    "I'll check the costs for you.",
+    "One moment, I am going to search your matches.",
+  ])("finds the announcement in %j", (message) => {
+    expect(announcesLookup(answer({ message, university_ids: [] }))).toBe(true);
+  });
+
+  it.each([
+    "I cannot give an admission chance. MIT is Ambitious for you because it is very selective. See the card below.",
+    "Let me explain: the match score shows fit, not a chance of admission. MIT is Ambitious.",
+    "You can check the costs on the card below.",
+    "",
+  ])("leaves a real answer alone: %j", (message) => {
+    expect(announcesLookup(answer({ message, university_ids: [] }))).toBe(false);
+  });
+
+  it("still finds it when cards come with it, and leaves an answer with tasks alone", () => {
+    expect(announcesLookup(answer({ message: "Let me check MIT first." }))).toBe(true);
+    expect(announcesLookup(answer({ message: "Let me check MIT first.", university_ids: [], suggested_tasks: [{ title: "t", description: "", university_id: null, due_date: null }] }))).toBe(false);
+  });
+
+  it("leaves a long answer alone even when it says what to look at next", () => {
+    const long = "MIT is Ambitious for you. It is very selective, and your funding need is high. ".repeat(4) + "Let me know if I should check HKUST too.";
+    expect(announcesLookup(answer({ message: long, university_ids: [] }))).toBe(false);
   });
 });
 
@@ -264,5 +330,33 @@ describe("checkProfileReport (spec F8, 6.5)", () => {
     expect(result.textHasFacts).toBe(true);
     expect(result.report.strengths).toEqual([]);
     expect(result.report.next_steps).toEqual(["Check funding.", "Plan your essays.", "Open your Matches."]);
+  });
+});
+
+describe("checkProfileReport: fact or opinion (spec 6.4 rule 5, F8)", () => {
+  const ctx = { filled: new Set(["sat", "gpa", "school", "ielts"]), missing: [], fallbackSteps: ["a", "b", "c"] };
+  const typeOf = (text: string, based_on = "sat") =>
+    checkProfileReport(report({ strengths: [{ text, based_on, type: "fact" }] }), ctx).report.strengths[0]?.type;
+
+  it.each([
+    "Your SAT score of 1480 is a strong result for top universities.",
+    "Your GPA of 4.8 out of 5 is very high and shows strong academic work.",
+    "Your IELTS 7.5 is good for most universities.",
+    "Your SAT fits the range of HKUST well.",
+    "Your scores are competitive.",
+  ])("marks a judgment written as a fact as an opinion: %j", (text) => {
+    expect(typeOf(text)).toBe("opinion");
+  });
+
+  it.each(["You have SAT 1480.", "Your GPA is 4.8 out of 5.", "You study at a high school in Uzbekistan."])(
+    "keeps a plain restatement of the profile as a fact: %j",
+    (text) => {
+      expect(typeOf(text, text.includes("school") ? "school" : "sat")).toBe("fact");
+    },
+  );
+
+  it("never turns an opinion into a fact", () => {
+    const result = checkProfileReport(report({ strengths: [{ text: "You have SAT 1480.", based_on: "sat", type: "opinion" }] }), ctx);
+    expect(result.report.strengths[0].type).toBe("opinion");
   });
 });

@@ -52,11 +52,12 @@ export function MessageText({ message }: { message: string }) {
 export function AdvisorAnswer({ answer, onAsk, disabled }: { answer: AdvisorAnswerView; onAsk: (question: string) => void; disabled: boolean }) {
   return (
     <div className="space-y-5">
+      {/* Spec 6.7: a saved answer is never shown as live, so the reason is written out, not hidden in a tip. */}
       {answer.savedExample ? (
-        <p className="flex items-center gap-2">
+        <div className="flex flex-col items-start gap-2 rounded-xl bg-warn-soft/60 px-4 py-3">
           <Badge tone="warn">{a.answer.savedExample}</Badge>
-          <InfoTip text={a.answer.savedExampleTip} />
-        </p>
+          <p className="text-sm leading-relaxed text-ink">{a.answer.savedExampleTip}</p>
+        </div>
       ) : null}
 
       {answer.message ? (

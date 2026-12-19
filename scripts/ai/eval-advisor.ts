@@ -1,81 +1,17 @@
 // Live check of the AI advisor against spec 8.4 tests 9, 10 and 11, for the demo student (spec 9.1).
-// Calls the real model (costs a little): run it by hand, not in CI.
-//   npx tsx --conditions=react-server scripts/ai/eval-advisor.ts      (all cases)
+// Calls the real model (costs a little, or uses free-model quota): run it by hand, not in CI.
+//   npx tsx --conditions=react-server scripts/ai/eval-advisor.ts      (all cases, the app's model chain)
 //   npx tsx --conditions=react-server scripts/ai/eval-advisor.ts 2    (only case 2)
 //   npx tsx --conditions=react-server scripts/ai/eval-advisor.ts --ask "Create my application roadmap."   (any question, no check)
-// (--conditions=react-server lets the server-only AI service load outside Next.js.)
-import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+//   --model <id>      one model only, no fallback chain
+//   --fallback <ids>  the configured model (AI_MODEL_ADVISOR), then these, as the app would
+//   --verbose         one line per model call (time, finish reason, tokens)
+// Each case says which model answered. (--conditions=react-server lets the server-only AI service load outside Next.js.)
 import { findWrittenFacts } from "@/ai/checks";
 import { toAiProfile, type ProfileRows } from "@/ai/profile";
 import { runAdvisor, type AdvisorResult } from "@/ai/service";
 import { buildToolContext, type ToolContext } from "@/ai/tool-context";
-import { DEMO_PROFILE, DEMO_TESTS } from "@/config/demo";
-import { MATCHING_DATA_TIER } from "@/config/settings";
-import { groupRecords, type Rows, type SourceRow, type StudentInput } from "@/logic/evaluate";
-
-try {
-  process.loadEnvFile(".env.local");
-} catch {
-  // use the environment as it is
-}
-
-type Db = SupabaseClient;
-
-async function select<T>(query: PromiseLike<{ data: unknown; error: { message: string } | null }>): Promise<T[]> {
-  const { data, error } = await query;
-  if (error) throw new Error(`Database read failed: ${error.message}`);
-  return (data ?? []) as T[];
-}
-
-// The same reads as src/services/catalog.ts, with a plain client (shared data is public, spec 7.3).
-async function loadRecords(db: Db) {
-  const universities = await select<Rows["universities"][number]>(db.from("universities").select("*").eq("data_tier", MATCHING_DATA_TIER).order("name"));
-  const ids = universities.map((u) => u.id);
-  const [programs, requirements, deadlines, costs, scholarships, parts] = await Promise.all([
-    select<Rows["programs"][number]>(db.from("programs").select("*").in("university_id", ids)),
-    select<Rows["requirements"][number]>(db.from("requirements").select("*").in("university_id", ids)),
-    select<Rows["deadlines"][number]>(db.from("deadlines").select("*").in("university_id", ids)),
-    select<Rows["costs"][number]>(db.from("costs").select("*").in("university_id", ids)),
-    select<Rows["scholarships"][number]>(db.from("scholarships").select("*").in("university_id", ids)),
-    select<Rows["application_parts"][number]>(db.from("application_parts").select("*").in("university_id", ids)),
-  ]);
-  const sourceIds = [...new Set([...universities.map((u) => u.admit_rate_source_id), ...[programs, requirements, deadlines, costs, scholarships, parts].flat().map((r) => r.source_id)].filter((id): id is string => !!id))];
-  const sources = await select<SourceRow>(db.from("sources").select("*").in("id", sourceIds));
-  return groupRecords({ sources, universities, programs, requirements, deadlines, costs, scholarships, application_parts: parts });
-}
-
-async function loadRates(db: Db): Promise<Record<string, number>> {
-  const rows = await select<{ currency: string; units_per_usd: number }>(db.from("exchange_rates").select("currency, rate_date, units_per_usd").order("rate_date", { ascending: false }));
-  const rates: Record<string, number> = { USD: 1 };
-  for (const r of rows) rates[r.currency] ??= Number(r.units_per_usd);
-  return rates;
-}
-
-// The demo student exactly as src/services/student.ts reads it.
-const student: StudentInput = {
-  citizenship: DEMO_PROFILE.citizenship,
-  residenceCountry: DEMO_PROFILE.residence_country,
-  birthYear: DEMO_PROFILE.birth_year,
-  graduationYear: DEMO_PROFILE.graduation_year,
-  entryYear: DEMO_PROFILE.entry_year,
-  diplomaType: DEMO_PROFILE.diploma_type,
-  majorGroup: DEMO_PROFILE.major,
-  secondMajorGroup: DEMO_PROFILE.second_major,
-  tests: { sat: 1480, ielts: 7.5 },
-  wantedCountries: [...DEMO_PROFILE.wanted_countries],
-  avoidedCountries: [],
-  fundingNeed: DEMO_PROFILE.funding_need,
-  budget: { amount: DEMO_PROFILE.budget_amount, currency: DEMO_PROFILE.budget_currency },
-};
-
-function profileRows(activities: ProfileRows["activities"] = []): ProfileRows {
-  return {
-    profile: { ...DEMO_PROFILE, wanted_countries: [...DEMO_PROFILE.wanted_countries], avoided_countries: [] },
-    tests: DEMO_TESTS.map((t) => ({ ...t })),
-    activities,
-    honors: [],
-  };
-}
+import { chooseModels, evalClient, flag, loadCatalog, onlyCase, profileRows, student } from "./shared";
 
 interface Case {
   name: string;
@@ -124,26 +60,25 @@ const CASES: Case[] = [
 ];
 
 async function main(): Promise<void> {
-  const db = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, { auth: { persistSession: false } });
-  const [records, rates] = await Promise.all([loadRecords(db), loadRates(db)]);
-  const today = new Date().toISOString().slice(0, 10);
-  console.log(`Model: ${process.env.AI_MODEL_ADVISOR}. ${records.length} checked universities. Today ${today}.\n`);
+  const chain = chooseModels("AI_MODEL_ADVISOR");
+  const { records, rates, today } = await loadCatalog();
+  console.log(`Models, in order: ${chain.join(" > ")}. ${records.length} checked universities. Today ${today}.\n`);
 
-  const only = process.argv[2];
-  const asked = only === "--ask" && process.argv[3] ? [{ name: "Free question", question: process.argv[3], pass: () => null }] : null;
-  const cases: Case[] = asked ?? CASES.filter((_, n) => !only || String(n + 1) === only);
+  const askQuestion = flag("--ask");
+  const asked = askQuestion ? [{ name: "Free question", question: askQuestion, pass: () => null }] : null;
+  const cases: Case[] = asked ?? CASES.filter((_, n) => !onlyCase || String(n + 1) === onlyCase);
   let failed = 0;
   for (const c of cases) {
     const ctx = buildToolContext({ profile: toAiProfile(profileRows(c.activities)), student, records, rates, today });
     const steps: string[] = [];
     const started = Date.now();
-    const result = await runAdvisor({ question: c.question, history: [], ctx, onStep: (s) => steps.push(s) });
+    const result = await runAdvisor({ question: c.question, history: [], ctx, onStep: (s) => steps.push(s) }, evalClient());
     const seconds = ((Date.now() - started) / 1000).toFixed(1);
     const problem = result.ok ? c.pass(result, ctx) : `the advisor failed (${result.reason})`;
     if (problem) failed += 1;
     console.log(`${problem ? "FAIL" : "PASS"} ${c.name}${problem ? `: ${problem}` : ""}`);
     console.log(`  Question: ${c.question}`);
-    console.log(`  Steps: ${steps.join(" > ") || "none"} (${seconds} s, ${result.tokens} tokens)`);
+    console.log(`  Steps: ${steps.join(" > ") || "none"} (${seconds} s, ${result.tokens} tokens, answered by ${result.model ?? "no model"})`);
     if (result.ok) {
       console.log(`  Message${result.messageRemoved ? " (removed by the checks)" : ""}: ${result.answer.message.replace(/\n+/g, " / ")}`);
       const names = result.answer.university_ids.map((id) => ctx.items.find((i) => i.record.university.id === id)?.record.university.name ?? id);
