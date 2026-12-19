@@ -13,14 +13,14 @@ export interface Student {
   input: StudentInput;
 }
 
-interface ProfileRow {
+export interface ProfileRow {
   id: string; first_name: string | null; citizenship: string | null; residence_country: string | null;
   birth_year: number | null; graduation_year: number | null; entry_year: number | null;
   diploma_type: StudentInput["diplomaType"]; major: string | null; second_major: string | null;
   budget_amount: number | null; budget_currency: string | null; funding_need: StudentInput["fundingNeed"] | null;
   wanted_countries: string[]; avoided_countries: string[]; is_demo_copy: boolean;
 }
-interface TestRow { test_type: string; status: string; overall: number | null; score_scale: string | null }
+export interface TestRow { test_type: string; status: string; overall: number | null; score_scale: string | null }
 
 export async function getStudent(): Promise<Student | null> {
   const db = await createClient();
@@ -29,7 +29,11 @@ export async function getStudent(): Promise<Student | null> {
   const { data: profile } = await db.from("profiles").select("*").eq("user_id", auth.user.id).maybeSingle<ProfileRow>();
   if (!profile) return null;
   const { data: tests } = await db.from("test_scores").select("test_type, status, overall, score_scale").eq("profile_id", profile.id).returns<TestRow[]>();
+  return toStudent(profile, tests);
+}
 
+/** The matching input from the profile and test rows. Also used by the reminder job (src/services/reminders.ts). */
+export function toStudent(profile: ProfileRow, tests: TestRow[] | null): Student {
   // "Not taken yet" stays missing, never 0 (spec F3).
   const taken = (type: string) => tests?.find((x) => x.test_type === type && x.status === "taken" && x.overall != null);
   const toefl = taken("toefl");
