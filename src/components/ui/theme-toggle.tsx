@@ -1,19 +1,44 @@
 "use client";
 
-import { useCallback } from "react";
+import { useCallback, useSyncExternalStore } from "react";
 import { Icon, icons } from "@/components/ui/icons";
 import { t } from "@/content/en";
 
-/** Switches between Light and Night theme at once, with a short color fade (user rule: no moving animations). */
+const DARK_QUERY = "(prefers-color-scheme: dark)";
+
+// The theme in use: the visitor's own choice, or else the device setting.
+function activeTheme(): "light" | "dark" {
+  const chosen = document.documentElement.dataset.theme;
+  if (chosen === "light" || chosen === "dark") return chosen;
+  return window.matchMedia(DARK_QUERY).matches ? "dark" : "light";
+}
+
+// Re-read the theme when this or another toggle changes it, or when the device setting changes.
+function subscribe(onChange: () => void) {
+  const media = window.matchMedia(DARK_QUERY);
+  const observer = new MutationObserver(onChange);
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  media.addEventListener("change", onChange);
+  return () => {
+    observer.disconnect();
+    media.removeEventListener("change", onChange);
+  };
+}
+
+const nightOn = () => activeTheme() === "dark";
+// The server cannot know the theme, so the pressed state is left out until the page runs in the browser.
+const unknownOnServer = () => null;
+
+/**
+ * Switches between Light and Night theme at once, with a short color fade (user rule: no moving animations).
+ * A toggle button: screen readers hear "Night theme" and whether it is pressed.
+ */
 export function ThemeToggle({ className = "" }: { className?: string }) {
+  const night = useSyncExternalStore<boolean | null>(subscribe, nightOn, unknownOnServer);
+
   const toggle = useCallback(() => {
     const root = document.documentElement;
-    // Resolve active theme from explicit attribute or OS preference, then flip it.
-    const chosen = root.dataset.theme;
-    const current = chosen === "light" || chosen === "dark"
-      ? chosen
-      : window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-    const next = current === "dark" ? "light" : "dark";
+    const next = activeTheme() === "dark" ? "light" : "dark";
 
     // Apply theme immediately and persist to localStorage when storage is allowed.
     const commit = () => {
@@ -38,8 +63,9 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
     <button
       type="button"
       onClick={toggle}
-      aria-label={t.theme.label}
-      title={t.theme.label}
+      aria-label={t.theme.night}
+      aria-pressed={night ?? undefined}
+      title={night === null ? t.theme.label : night ? t.theme.toLight : t.theme.toNight}
       // 44 px on touch screens, the compact 36 px on a laptop.
       className={`group relative inline-flex size-11 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-line bg-card text-navy hover:border-blue hover:text-blue hover:shadow-[0_6px_18px_-8px_color-mix(in_oklab,var(--blue)_55%,transparent)] lg:size-9 ${className}`}
     >

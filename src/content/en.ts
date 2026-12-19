@@ -16,8 +16,10 @@ export const t = {
   },
   theme: {
     label: "Toggle light or night theme",
-    toNight: "Switch to night mode",
-    toLight: "Switch to light mode",
+    // The toggle's name; screen readers add "pressed" when Night is on.
+    night: "Night theme",
+    toNight: "Switch to night theme",
+    toLight: "Switch to light theme",
   },
   marketing: {
     menu: "Site menu",
