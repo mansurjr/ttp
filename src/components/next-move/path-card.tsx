@@ -9,7 +9,7 @@ import { t } from "@/content/en";
 import { nm } from "@/content/next-move";
 import { date, deadlineTime } from "@/lib/format";
 import type { Change, OpenedProgram, OpportunityPath, PathDeadline } from "@/logic/opportunities";
-import { actionText, confirmedText, fundingText, nothingText, nowTarget, type PathContext } from "./describe";
+import { actionText, confirmedText, fundingText, nowTarget, type PathContext } from "./describe";
 import { GROUP_TONE } from "./tones";
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
@@ -133,9 +133,6 @@ export function PathCard({ path, best = false, ctx }: { path: OpportunityPath; b
           {tooLate.map((o) => <p key={o.slug}>{nm.tooLateDetail(o.name, o.deadline?.daysLeft ?? 0)}</p>)}
         </div>
       ) : null}
-
-      {/* Spec 2.4: a path that opens nothing says so honestly. */}
-      {path.opensNothing ? <p className="text-sm text-muted">{nothingText(change)}</p> : null}
 
       {path.blockedByCountry.length || path.newNotYet.length ? (
         <ul className="space-y-1 text-sm text-muted">

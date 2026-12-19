@@ -112,7 +112,7 @@ export interface OpportunityPath {
   groups: Record<FundingGroup, number>;
   /** The earliest deadline among the opened programs. */
   deadline: PathDeadline | null;
-  /** Honest "opens no new program in our data" (spec 2.4). */
+  /** True when the change opens no program now or for a later start year (spec 2.4). */
   opensNothing: boolean;
 }
 

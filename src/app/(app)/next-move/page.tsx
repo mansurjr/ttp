@@ -1,6 +1,7 @@
 // Next Best Move (spec 2.4, F29): which single change opens the most real options.
 // All numbers come from the Opportunity Engine (src/logic/opportunities.ts); this page only lays out cards.
 import type { Metadata } from "next";
+import { pathsWithGain } from "@/components/next-move/describe";
 import { PathCard } from "@/components/next-move/path-card";
 import { SituationToday } from "@/components/next-move/situation-today";
 import { StartDemoPrompt } from "@/components/ui/start-demo-prompt";
@@ -22,9 +23,10 @@ export default async function NextMovePage() {
 
   const { student, result, countryNames } = data;
   const ctx = { wanted: student.input.wantedCountries.map((code) => countryNames[code] ?? code) };
+  const paths = pathsWithGain(result.paths);
   // The first path is the best one only if it opens a program for this start year.
-  const best = result.paths[0]?.opened.length ? result.paths[0] : null;
-  const rest = result.paths.filter((p) => p !== best);
+  const best = paths[0]?.opened.length ? paths[0] : null;
+  const rest = paths.filter((p) => p !== best);
 
   return (
     <div className="space-y-10">
@@ -40,7 +42,7 @@ export default async function NextMovePage() {
             <PathCard path={best} best ctx={ctx} />
           ) : (
             <Panel>
-              <p className="text-sm text-ink">{result.paths.length ? nm.noBest : nm.noPaths}</p>
+              <p className="text-sm text-ink">{paths.length ? nm.noBest : nm.noPaths}</p>
             </Panel>
           )}
 

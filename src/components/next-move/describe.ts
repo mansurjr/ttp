@@ -1,11 +1,19 @@
 // Turns engine results into card text (spec 2.4 screen). No math here: the numbers come from src/logic.
 import { nm } from "@/content/next-move";
 import { money } from "@/lib/format";
-import type { Change, ConfirmedFact, FundingOption } from "@/logic/opportunities";
+import type { Change, ConfirmedFact, FundingOption, OpportunityPath } from "@/logic/opportunities";
 
 export interface PathContext {
   /** Names of the countries the student chose, in their order. */
   wanted: string[];
+}
+
+/**
+ * Only cards that open something, now or for a later start year, are shown.
+ * Spec 2.4 shows "opens nothing" cards too; the user asked to hide them (user decision, 19 Dec 2026).
+ */
+export function pathsWithGain(paths: OpportunityPath[]): OpportunityPath[] {
+  return paths.filter((p) => !p.opensNothing);
 }
 
 export function actionText(change: Change): string {
@@ -25,17 +33,6 @@ export function nowTarget(change: Change, ctx: PathContext): { label: string; no
     case "country": return { label: nm.field.countries, now: ctx.wanted.length ? ctx.wanted.join(", ") : nm.anyCountry, target: `+ ${change.name}` };
     case "year": return { label: nm.field.year, now: String(change.from), target: String(change.to) };
     case "major": return { label: nm.field.major, now: nm.major(change.from), target: nm.major(change.to) };
-  }
-}
-
-/** Honest text for a path that opens nothing (spec 2.4). */
-export function nothingText(change: Change): string {
-  switch (change.kind) {
-    case "sat": return nm.nothing.sat(change.to - change.from);
-    case "ielts": return nm.nothing.ielts((change.to - change.from).toFixed(1));
-    case "country": return nm.nothing.country(change.name);
-    case "year": return nm.nothing.year(change.to);
-    case "major": return nm.nothing.major(nm.major(change.to));
   }
 }
 

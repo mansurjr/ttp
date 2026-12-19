@@ -65,8 +65,9 @@ export const nm = {
   tuitionWaivedOtherCosts: "Tuition waived. Other costs not confirmed.",
   sections: { scores: "Scores", countries: "Countries", timing: "Timing", program: "Program" },
   best: "Your best next move",
-  noBest: "No single change opens a new program in our data right now. The cards below show what each change would do.",
-  noPaths: "We found no changes to test for your profile.",
+  // Shown when no card opens a program for this start year. Cards that open nothing are hidden (user decision, 19 Dec 2026).
+  noBest: "No single change opens a new program for this start year yet. The cards below show what could open later.",
+  noPaths: "No single change opens a new program right now. Your Matches are the best place to start.",
   empty: "We have no checked universities to test yet. Please come back later.",
   action: {
     sat: (to: number) => `Raise your SAT to ${to}`,
@@ -90,13 +91,6 @@ export const nm = {
   deadlineNotConfirmed: "Deadline not confirmed",
   tooLate: "Not enough time for this start year. Possible for the next one.",
   tooLateDetail: (name: string, days: number) => `${name}: the deadline is in ${days} days. That is not enough time for a new score.`,
-  nothing: {
-    sat: (points: number) => `Raising your SAT by ${points} points opens no new program in our data.`,
-    ielts: (points: string) => `Raising your IELTS by ${points} opens no new program in our data.`,
-    country: (name: string) => `Adding ${name} opens no new program in our data.`,
-    year: (year: number) => `Starting in ${year} opens no new program in our data.`,
-    major: (major: string) => `Changing your major to ${major} opens no new program in our data.`,
-  },
   blockedByCountry: (name: string, country: string) =>
     `${name} would meet this rule, but it is in a country you have not chosen yet (${country}). See the Countries paths.`,
   newNotYet: (name: string, reason: string) => `${name} moves into Not Yet: ${reason}.`,
