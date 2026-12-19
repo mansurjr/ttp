@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { MailUser } from "./email-trust";
+import type { EmailLogEntry } from "./reminders";
 import { welcomeDecision, welcomeKey } from "./welcome";
 
 const NOW = new Date("2026-12-20T10:10:00Z");
@@ -19,7 +20,9 @@ const LINKED: MailUser = {
 // First Google sign-in: Google checked the address.
 const GOOGLE: MailUser = { ...LINKED, confirmationSentAt: null, checkedByProvider: ["aziza@example.com"] };
 
-const decide = (user: MailUser, logged = false, now = NOW) => welcomeDecision({ user, now, logged, newAccountHours: HOURS });
+const decide = (user: MailUser, logged: EmailLogEntry | null = null, now = NOW) =>
+  welcomeDecision({ user, now, logged, maxAttempts: 3, newAccountHours: HOURS });
+const row = (over: Partial<EmailLogEntry> = {}): EmailLogEntry => ({ key: "welcome:user-a", status: "sent", attempts: 1, errorCode: null, ...over });
 
 describe("welcomeKey", () => {
   it("is one key per account", () => {
@@ -40,8 +43,26 @@ describe("welcomeDecision", () => {
   });
 
   it("is sent once: an account already in the log never gets a second one", () => {
-    expect(decide(LINKED, true)).toEqual({ send: false, reason: "already_logged" });
-    expect(decide(GOOGLE, true)).toEqual({ send: false, reason: "already_logged" });
+    expect(decide(LINKED, row())).toEqual({ send: false, reason: "already_logged" });
+    expect(decide(GOOGLE, row())).toEqual({ send: false, reason: "already_logged" });
+  });
+
+  it("is not sent while another sign-in is sending it, or after a send that may have gone out", () => {
+    expect(decide(LINKED, row({ status: "failed", attempts: 0, errorCode: "in_progress" }))).toEqual({ send: false, reason: "already_logged" });
+    expect(decide(LINKED, row({ status: "failed", attempts: 1, errorCode: "in_progress" }))).toEqual({ send: false, reason: "already_logged" });
+  });
+
+  it("a failure that may pass is tried again, up to 3 times; a permanent refusal is not", () => {
+    expect(decide(LINKED, row({ status: "failed", attempts: 1, errorCode: "ETIMEDOUT" }))).toEqual({ send: true });
+    expect(decide(LINKED, row({ status: "failed", attempts: 2, errorCode: "EAUTH" }))).toEqual({ send: true });
+    expect(decide(LINKED, row({ status: "skipped", attempts: 0 }))).toEqual({ send: true });
+    expect(decide(LINKED, row({ status: "failed", attempts: 3, errorCode: "ETIMEDOUT" }))).toEqual({ send: false, reason: "already_logged" });
+    expect(decide(LINKED, row({ status: "failed", attempts: 1, errorCode: "smtp_550" }))).toEqual({ send: false, reason: "already_logged" });
+  });
+
+  it("a retry still needs a new account: after 24 hours a failed welcome is given up", () => {
+    const failed = row({ status: "failed", attempts: 1, errorCode: "ETIMEDOUT" });
+    expect(decide(LINKED, failed, new Date("2026-12-21T10:06:00Z"))).toEqual({ send: false, reason: "not_new" });
   });
 
   it("guests never get it", () => {
@@ -58,7 +79,7 @@ describe("welcomeDecision", () => {
     const old: MailUser = { ...GOOGLE, emailConfirmedAt: "2026-11-01T09:00:00Z" };
     expect(decide(old)).toEqual({ send: false, reason: "not_new" });
     // Exactly 24 hours is still new; one minute later is not.
-    expect(decide(LINKED, false, new Date("2026-12-21T10:05:00Z"))).toEqual({ send: true });
-    expect(decide(LINKED, false, new Date("2026-12-21T10:06:00Z"))).toEqual({ send: false, reason: "not_new" });
+    expect(decide(LINKED, null, new Date("2026-12-21T10:05:00Z"))).toEqual({ send: true });
+    expect(decide(LINKED, null, new Date("2026-12-21T10:06:00Z"))).toEqual({ send: false, reason: "not_new" });
   });
 });

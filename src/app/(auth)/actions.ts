@@ -3,11 +3,13 @@
 // Errors from the sign-in server are mapped to plain messages; its own text never reaches the page (spec 7.5).
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { siteOrigin } from "@/app/(app)/account/guards";
 import { AFTER_SIGN_IN, AUTH_RATE_LIMIT, AUTH_RATE_LIMIT_PER_EMAIL, AUTH_RATE_LIMIT_PER_VISITOR } from "@/config/auth";
 import { authText } from "@/content/auth";
 import { googleSignInReady } from "@/lib/supabase/auth-settings";
 import { createClient } from "@/lib/supabase/server";
 import { authErrorKey, authPageFrom, originFromHeaders, parseSignIn, parseSignUp, safeNextPath, takeAttempts, visitorAddress } from "@/logic/auth-form";
+import { welcomeAfterResponse, welcomeMayBeOwed } from "@/services/welcome";
 
 export interface AuthFormState {
   errors: Record<string, string>;
@@ -72,8 +74,10 @@ export async function signIn(_prev: AuthFormState, formData: FormData): Promise<
   if (!(await allowTry("signin", parsed.data.email))) return { errors: { form: e.tooManyTries } };
 
   const db = await createClient();
-  const { error } = await db.auth.signInWithPassword(parsed.data);
+  const { data, error } = await db.auth.signInWithPassword(parsed.data);
   if (error) return failure(error);
+  // A new account whose welcome could not be sent before (for example while SMTP was being set up) gets another try.
+  if (data.user && welcomeMayBeOwed(data.user, new Date())) welcomeAfterResponse(data.user.id, await siteOrigin());
   redirect(safeNextPath(values.next));
 }
 

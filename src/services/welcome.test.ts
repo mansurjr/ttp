@@ -17,6 +17,8 @@ const db = {
   profileName: null as string | null,
   /** Error code for the claim, e.g. a refused kind before migration 0010. */
   claimError: null as string | null,
+  /** Runs once, just before the next email_log write: another sign-in changing the row in between. */
+  beforeWrite: null as (() => void) | null,
   calls: 0,
 };
 
@@ -24,9 +26,14 @@ function query(table: string) {
   db.calls += 1;
   let mode: "read" | "claim" | "update" = "read";
   let row: Record<string, unknown> = {};
-  let key: unknown = null;
+  const where: Record<string, unknown> = {};
   const answer = () => {
     if (table === "profiles") return { data: { first_name: db.profileName }, error: null };
+    if (mode !== "read" && db.beforeWrite) {
+      const change = db.beforeWrite;
+      db.beforeWrite = null;
+      change();
+    }
     if (mode === "claim") {
       if (db.claimError) return { data: null, error: { code: db.claimError } };
       // ON CONFLICT DO NOTHING: a key already in the log gives no row back.
@@ -34,17 +41,25 @@ function query(table: string) {
       db.log.set(String(row.key), { ...row });
       return { data: [{ key: row.key }], error: null };
     }
+    const key = String(where.key);
+    const current = db.log.get(key);
     if (mode === "update") {
-      db.log.set(String(key), { ...db.log.get(String(key)), ...row });
-      return { data: null, error: null };
+      // Like the database's WHERE: only a row that still holds every filtered value changes.
+      if (!current || !Object.entries(where).every(([column, value]) => (current[column] ?? null) === value)) return { data: [], error: null };
+      db.log.set(key, { ...current, ...row });
+      return { data: [{ key }], error: null };
     }
-    return { data: db.log.has(String(key)) ? { key } : null, error: null };
+    return { data: current ? { ...current } : null, error: null };
   };
   const q: Record<string, unknown> = {};
   q.select = () => q;
   q.maybeSingle = () => q;
   q.eq = (column: string, value: unknown) => {
-    if (column === "key") key = value;
+    where[column] = value;
+    return q;
+  };
+  q.is = (column: string, value: unknown) => {
+    where[column] = value;
     return q;
   };
   q.upsert = (values: Record<string, unknown>, options: { onConflict?: string; ignoreDuplicates?: boolean }) => {
@@ -82,7 +97,7 @@ vi.mock("@/lib/email/send", () => ({
 const auth = { signupsChecked: true };
 vi.mock("@/lib/email/signup-check", () => ({ signupsConfirmEmail: async () => auth.signupsChecked }));
 
-const { sendWelcomeEmail, welcomeAfterResponse } = await import("./welcome");
+const { sendWelcomeEmail, welcomeAfterResponse, welcomeMayBeOwed } = await import("./welcome");
 
 const NOW = new Date("2026-12-20T10:10:00Z");
 const SITE = "https://ttprep.si";
@@ -113,6 +128,7 @@ beforeEach(() => {
   db.log = new Map();
   db.profileName = null;
   db.claimError = null;
+  db.beforeWrite = null;
   db.calls = 0;
   mail.setup = SMTP_ON;
   mail.results = [];
@@ -161,7 +177,7 @@ describe("sendWelcomeEmail", () => {
   });
 
   it("never sends when the key is already claimed, even if it failed before", async () => {
-    db.log.set(KEY, { key: KEY, status: "failed", error_code: "in_progress" });
+    db.log.set(KEY, { key: KEY, status: "failed", attempts: 0, error_code: "in_progress" });
     expect(await send()).toBe("already_logged");
     expect(mail.sent).toEqual([]);
   });
@@ -201,12 +217,59 @@ describe("sendWelcomeEmail", () => {
     expect(mail.sent).toEqual([]);
   });
 
-  it("logs a failed send with its code and does not try again", async () => {
+  it("logs a permanent refusal with its code and does not try again", async () => {
     mail.results = [{ status: "failed", skipped: false, errorCode: "smtp_550", fatal: false }];
     expect(await send()).toBe("failed");
     expect(db.log.get(KEY)).toEqual(expect.objectContaining({ status: "failed", attempts: 1, error_code: "smtp_550" }));
     expect(await send()).toBe("already_logged");
     expect(mail.sent).toHaveLength(1);
+  });
+
+  it("tries a failure that may pass again on a later sign-in, and counts the attempts", async () => {
+    mail.results = [{ status: "failed", skipped: false, errorCode: "ETIMEDOUT", fatal: true }];
+    expect(await send()).toBe("failed");
+    expect(db.log.get(KEY)).toEqual(expect.objectContaining({ status: "failed", attempts: 1, error_code: "ETIMEDOUT" }));
+    expect(await send()).toBe("sent");
+    expect(db.log.get(KEY)).toEqual(expect.objectContaining({ status: "sent", attempts: 2, error_code: null, provider_message_id: "<w1@ttprep.si>" }));
+    expect(await send()).toBe("already_logged");
+    expect(mail.sent).toHaveLength(2);
+  });
+
+  it("gives up after 3 failed tries", async () => {
+    const timeout: SendResult = { status: "failed", skipped: false, errorCode: "ETIMEDOUT", fatal: true };
+    mail.results = [timeout, timeout, timeout];
+    for (let i = 0; i < 3; i += 1) expect(await send()).toBe("failed");
+    expect(db.log.get(KEY)).toEqual(expect.objectContaining({ status: "failed", attempts: 3 }));
+    expect(await send()).toBe("already_logged");
+    expect(mail.sent).toHaveLength(3);
+  });
+
+  it("does not try again when another sign-in took the failed row after it was read", async () => {
+    db.log.set(KEY, { key: KEY, status: "failed", attempts: 1, error_code: "ETIMEDOUT" });
+    db.beforeWrite = () => db.log.set(KEY, { key: KEY, status: "failed", attempts: 1, error_code: "in_progress" });
+    expect(await send()).toBe("already_logged");
+    expect(mail.sent).toEqual([]);
+    expect(db.log.get(KEY)).toEqual(expect.objectContaining({ error_code: "in_progress" }));
+  });
+
+  it("two sign-ins at once after a failure still send one email", async () => {
+    db.log.set(KEY, { key: KEY, status: "failed", attempts: 1, error_code: "ETIMEDOUT" });
+    const outcomes = await Promise.all([send(), send()]);
+    expect(outcomes.sort()).toEqual(["already_logged", "sent"]);
+    expect(mail.sent).toHaveLength(1);
+  });
+});
+
+describe("welcomeMayBeOwed", () => {
+  it("is true only with SMTP on, for a real account proven in the last day", () => {
+    expect(welcomeMayBeOwed(CONFIRMED, NOW)).toBe(true);
+    expect(welcomeMayBeOwed(GOOGLE, NOW)).toBe(true);
+    expect(welcomeMayBeOwed({ ...CONFIRMED, email_confirmed_at: "2026-10-01T08:00:00Z" }, NOW)).toBe(false);
+    expect(welcomeMayBeOwed({ ...CONFIRMED, is_anonymous: true }, NOW)).toBe(false);
+    expect(welcomeMayBeOwed({ ...CONFIRMED, confirmation_sent_at: null }, NOW)).toBe(false);
+    mail.setup = { ok: false, reason: "off", problems: [] };
+    expect(welcomeMayBeOwed(CONFIRMED, NOW)).toBe(false);
+    expect(db.calls).toBe(0);
   });
 });
 

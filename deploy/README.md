@@ -45,9 +45,10 @@ Without `SMTP_HOST` nothing is sent either: due reminders are logged as `skipped
 
 The welcome email follows the same address rule. It goes out once per account (key `welcome:<user id>` in
 `email_log`), only within 24 hours of the confirmation, and is queued from `/auth/confirm` (password sign-ups and guests
-that sign up, after they open the link) and `/auth/callback` (Google). It needs migration
-`0010_welcome_email.sql`: without it every welcome is refused by the database (check violation `23514`), nothing is
-sent and the only trace is a `[welcome] not sent` line in the app log.
+that sign up, after they open the link) and `/auth/callback` (Google). A send that fails for a reason that may pass
+(for example a wrong SMTP password) is tried again on a later sign-in within those 24 hours, at most 3 times in all.
+It needs migration `0010_welcome_email.sql`: without it every welcome is refused by the database (check violation
+`23514`), nothing is sent and the only trace is a `[welcome] not sent` line in the app log.
 
 ### Order of the steps
 
