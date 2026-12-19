@@ -2,6 +2,8 @@
 // All money is in whole US cents (spec 4.5: never floating-point money).
 // Ranges: every number has a low and a high side, because sources often give ranges (spec F6).
 
+import { DEFAULT_DEGREE_YEARS } from "@/config/settings";
+
 export type Cents = number;
 export interface Range {
   low: Cents;
@@ -152,7 +154,7 @@ export function yearlyGap(input: { costs: CostLine[]; blocks: FundingBlock[]; ye
 }
 
 /** The three numbers of the Cost X-Ray card (spec F6), for year 1. */
-export function costXray(input: { costs: CostLine[]; blocks: FundingBlock[] }): {
+export function costXray(input: { costs: CostLine[]; blocks: FundingBlock[]; degreeYears?: number }): {
   gapToday: Range;
   gapIfFunded: Range | { decidedByUniversity: true };
   confirmedGap: Range | null;
@@ -164,8 +166,8 @@ export function costXray(input: { costs: CostLine[]; blocks: FundingBlock[] }): 
   const assumed = blocks.filter((b) => b.status === "assumed");
   const confirmed = blocks.filter((b) => b.status === "confirmed");
 
-  // "Gap if funded" is FutureProof's Best case for year 1 (spec 2.5): the same code, so the numbers agree.
-  const bestCase = applyPreset({ blocks, costs: input.costs, years: 1 }, "best");
+  // "Gap if funded" is FutureProof's Best case, chosen over the whole degree, shown for year 1 (spec 2.5).
+  const bestCase = applyPreset({ blocks, costs: input.costs, years: input.degreeYears ?? DEFAULT_DEGREE_YEARS }, "best");
 
   return {
     gapToday: gapFor(assumed),

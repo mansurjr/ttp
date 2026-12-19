@@ -1,5 +1,6 @@
 // Turns the database rows of one university + the student into a match card (spec F5, F6, F7, 4.x).
 // Pure code: the rows come from src/services, the math comes from the other logic modules.
+import { DEFAULT_DEGREE_YEARS } from "@/config/settings";
 import { checkAward, type AwardCheck } from "./eligibility";
 import {
   LIVING_COSTS, applyPreset, costXray, toUsdCents, yearlyGap,
@@ -240,7 +241,7 @@ export function evaluateUniversity(student: StudentInput, record: UniversityReco
   let possibleFunding = 0;
   const available = blocks.filter((b) => b.status !== "unavailable");
   const fullNeed = available.find((b) => b.amount.kind === "full_need");
-  const best = applyPreset({ blocks: available, costs: costLines, years: 1 }, "best").filter((b) => b.switchedOn && b.status !== "assumed");
+  const best = applyPreset({ blocks: available, costs: costLines, years: DEFAULT_DEGREE_YEARS }, "best").filter((b) => b.switchedOn && b.status !== "assumed");
 
   if (costLines.length) {
     const xray = costXray({ costs: costLines, blocks });

@@ -7,6 +7,9 @@ export const FUNDING_CERTAINTY = { policy: 0.9, competitive: 0.5, unclear: 0.2, 
 // Money score is capped and labelled "Provisional" when the full cost is not confirmed.
 export const PROVISIONAL_MONEY_SCORE = 80;
 
+// Degree length when the program does not say (spec 2.5 year-by-year view).
+export const DEFAULT_DEGREE_YEARS = 4;
+
 export const DATA_CONFIDENCE = { high: 0.8, medium: 0.5 } as const;
 
 // Studies part of the match score (spec 4.2). "Inside the range" goes in a straight line from 70 to 100.

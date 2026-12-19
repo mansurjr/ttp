@@ -38,6 +38,14 @@ describe("Cost X-Ray (spec F6)", () => {
     expect(result.gapIfFunded).toEqual({ low: usd(9000), high: usd(9000) }); // with b it would be $14,000
   });
 
+  it("chooses the Best case over the whole degree, like FutureProof, then shows year 1 (spec 2.5, 4.6 step 6)", () => {
+    // A: $20,000 paid once. B: $15,000 every year. Over 4 years B leaves the smaller total gap.
+    const a = tuitionAward(20000, { id: "a", renewal: "one_time", cannotCombineWith: ["b"] });
+    const b = tuitionAward(15000, { id: "b", cannotCombineWith: ["a"] });
+    const result = costXray({ costs: [tuition(20000), living(12000)], blocks: [family(3000), a, b], degreeYears: 4 });
+    expect(result.gapIfFunded).toEqual({ low: usd(14000), high: usd(14000) }); // year 1 with B
+  });
+
   it("never shows a gap below 0", () => {
     const result = costXray({ costs: [tuition(20000), living(12000)], blocks: [family(40000)] });
     expect(result.gapToday).toEqual({ low: 0, high: 0 });
