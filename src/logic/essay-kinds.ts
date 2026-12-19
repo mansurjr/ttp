@@ -40,6 +40,17 @@ export function kindForPart(part: string, countryCode: string | null): EssayKind
   return countryCode === UCAS_COUNTRY ? "ucas" : "personal_statement";
 }
 
+/**
+ * The kinds a student may give an essay for this part. Our data has one "personal_statement" part, which some
+ * universities call a statement of purpose (KFUPM, spec 5.6), so the student may choose that name. Own essays
+ * (no part) may be any kind.
+ */
+export function kindAllowedForPart(partKind: EssayKind | null, kind: EssayKind): boolean {
+  if (!partKind) return true;
+  if (partKind === "personal_statement") return kind === "personal_statement" || kind === "statement_of_purpose";
+  return kind === partKind;
+}
+
 /** A UCAS statement has 3 answers. Every other kind has one. */
 export function answerCount(kind: EssayKind): number {
   return kind === "ucas" ? UCAS_RULES.answers : 1;

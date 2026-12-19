@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { DeadlineRow, PartRow, SourceRow } from "./evaluate";
-import { buildEssayList, listSummary, nextDeadline, resolveLimit, type SavedEssay, type StudioUniversity } from "./studio-list";
+import { buildEssayList, listSummary, nextDeadline, publishedLimit, resolveLimit, type SavedEssay, type StudioUniversity } from "./studio-list";
 
 const source = (id: string, url: string): SourceRow => ({ id, url, page_title: null, academic_year: "2026-27", status: "verified", checked_on: "2026-12-18", checked_by: "team", note: null });
 const part = (p: Partial<PartRow> & Pick<PartRow, "id" | "university_id" | "part">): PartRow => ({ status: "required", count: null, limit_value: null, limit_unit: null, required_topics: null, source_id: null, ...p });
@@ -68,6 +68,9 @@ describe("buildEssayList (spec 2.6 Part 1)", () => {
     expect(group.rows[0].limit).toEqual({ value: 800, unit: "words", origin: "student" });
     expect(group.rows[0].publishedLimit).toBeNull();
     expect(resolveLimit({ value: 650, unit: "words", origin: "published" }, { limitValue: 900, limitUnit: "words" })?.value).toBe(650);
+    expect(publishedLimit("supplemental", { limit_value: 250, limit_unit: "words" })).toEqual({ value: 250, unit: "words", origin: "published" });
+    expect(publishedLimit("personal_statement", { limit_value: null, limit_unit: null })).toBeNull();
+    expect(publishedLimit("ucas", null)).toEqual({ value: 4000, unit: "characters", origin: "form" });
   });
 
   it("gives a part with no published count one row, plus every slot the student added", () => {
@@ -87,10 +90,12 @@ describe("buildEssayList (spec 2.6 Part 1)", () => {
   });
 
   it("makes a UK personal statement a UCAS statement with the UCAS rules", () => {
-    const uk: StudioUniversity = { ...nyuad, id: "u-uk", slug: "uk", name: "A UK university", countryCode: "GB", parts: [part({ id: "p-uk", university_id: "u-uk", part: "personal_statement" })], deadlines: [] };
+    const uk: StudioUniversity = { ...nyuad, id: "u-uk", slug: "uk", name: "A UK university", countryCode: "GB", reason: "path", parts: [part({ id: "p-uk", university_id: "u-uk", part: "personal_statement" })], deadlines: [] };
     const [group] = buildEssayList({ universities: [uk], essays: [], entryYear: 2027, today });
     expect(group.rows[0]).toMatchObject({ kind: "ucas", answers: 3, limit: { value: 4000, unit: "characters" } });
     expect(group.rows[0].source?.url).toBe("https://ucas.com/node/457586");
+    // A university opened by a chosen Next Best Move path keeps why it is on the list.
+    expect(group.university?.reason).toBe("path");
   });
 });
 

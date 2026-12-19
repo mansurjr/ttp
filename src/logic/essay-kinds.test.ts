@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { UCAS_RULES, answerCount, isEssayPart, kindForPart } from "./essay-kinds";
+import { UCAS_RULES, answerCount, isEssayPart, kindAllowedForPart, kindForPart } from "./essay-kinds";
 
 describe("kindForPart", () => {
   it("maps the essay parts of 'What you must send' to a kind", () => {
@@ -16,6 +16,16 @@ describe("kindForPart", () => {
     expect(kindForPart("resume", "AE")).toBeNull();
     expect(kindForPart("recommendation", "US")).toBeNull();
     expect(isEssayPart("video")).toBe(false);
+  });
+});
+
+describe("kindAllowedForPart", () => {
+  it("lets a personal statement be called a statement of purpose, and keeps other parts as they are", () => {
+    expect(kindAllowedForPart("personal_statement", "statement_of_purpose")).toBe(true);
+    expect(kindAllowedForPart("personal_statement", "supplemental")).toBe(false);
+    expect(kindAllowedForPart("short_answer", "short_answer")).toBe(true);
+    expect(kindAllowedForPart("ucas", "personal_statement")).toBe(false);
+    expect(kindAllowedForPart(null, "scholarship")).toBe(true);
   });
 });
 

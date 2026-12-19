@@ -111,6 +111,14 @@ export const studioText = {
   },
 
   answer: (number: number) => `Answer ${number}`,
+
+  /** The error of a Studio service (StudioError in src/services/essays-draft.ts), for the { success, data, error } answer. */
+  errors: {
+    no_student: "Please sign in and build your plan first.",
+    invalid: "Some fields are not valid. Check them and try again.",
+    not_found: "We could not find this essay.",
+    failed: "Something went wrong. Your text is still here. Try again.",
+  },
 } as const;
 
 /** The message of one instant check (spec 2.6 Step 1 examples). */

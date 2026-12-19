@@ -15,8 +15,8 @@ export interface StudioUniversity {
   slug: string;
   name: string;
   countryCode: string | null;
-  /** Why it is on the list: in Matches, saved by the student, or it already has an essay. */
-  reason: "match" | "saved" | "has_essay";
+  /** Why it is on the list: in Matches, saved by the student, opened by a path the student chose, or it has an essay. */
+  reason: "match" | "saved" | "path" | "has_essay";
   parts: readonly PartRow[];
   deadlines: readonly DeadlineRow[];
   sources: Readonly<Record<string, SourceRow>>;
@@ -119,7 +119,8 @@ export function resolveLimit(published: ResolvedLimit | null, essay: Pick<SavedE
   return null;
 }
 
-function publishedLimit(kind: EssayKind, part: PartRow | null): ResolvedLimit | null {
+/** The limit from our data: the UCAS rules for a UCAS statement, else the part's published limit, else null. */
+export function publishedLimit(kind: EssayKind, part: Pick<PartRow, "limit_value" | "limit_unit"> | null): ResolvedLimit | null {
   if (kind === "ucas") return { value: UCAS_RULES.totalMaxCharacters, unit: "characters", origin: "form" };
   if (part?.limit_value != null && (part.limit_unit === "words" || part.limit_unit === "characters")) return { value: part.limit_value, unit: part.limit_unit, origin: "published" };
   return null;
