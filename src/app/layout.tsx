@@ -27,7 +27,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={`${figtree.variable} ${bricolage.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
         <header className="border-b border-line bg-card">
-          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
+          <div className="mx-auto flex max-w-[1400px] flex-wrap items-center justify-between gap-3 px-4 py-3">
             <Link href="/" className="flex items-center gap-2" aria-label="TopTierPrep AI home">
               {/* eslint-disable-next-line @next/next/no-img-element -- small official SVG logo */}
               <img src="/brand/toptier-logo.svg" alt="TopTierPrep" width={85} height={34} />
@@ -43,9 +43,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </nav>
           </div>
         </header>
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">{children}</main>
+        <main className="mx-auto w-full max-w-[1400px] flex-1 px-4 py-8">{children}</main>
         <footer className="border-t border-line bg-navy py-6">
-          <div className="mx-auto flex max-w-6xl flex-col items-center gap-3 px-4">
+          <div className="mx-auto flex max-w-[1400px] flex-col items-center gap-3 px-4">
             {/* eslint-disable-next-line @next/next/no-img-element -- small official SVG logo */}
             <img src="/brand/toptier-logo-white.svg" alt="TopTierPrep" width={65} height={26} />
             <p className="text-center text-xs tracking-wide text-white/80">{t.slogan}</p>
