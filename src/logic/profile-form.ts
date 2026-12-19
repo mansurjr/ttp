@@ -3,8 +3,9 @@
 // TOEFL is saved with its scale (new 1-6 scale since 21 January 2026).
 import { z } from "zod";
 import { MAJOR_GROUPS } from "@/config/majors";
-import { BUDGET_CURRENCIES, CURRENCIES_WITHOUT_RATE, SUPPORTED_CITIZENSHIPS } from "@/config/scope";
+import { BUDGET_CURRENCIES, CURRENCIES_WITHOUT_RATE } from "@/config/scope";
 import { startText } from "@/content/start";
+import { isCountryCode } from "./countries";
 
 const e = startText.errors;
 const majorValues = MAJOR_GROUPS.map((m) => m.value) as [string, ...string[]];
@@ -16,8 +17,10 @@ const year = (min: number, max: number, message: string) => z.coerce.number({ me
 const schema = z
   .object({
     firstName: optional(z.string().trim().max(40)),
-    citizenship: z.preprocess(blankToUndefined, z.string({ message: e.citizenshipRequired })),
-    residenceCountry: optional(country),
+    // Any country in the ISO list (user decision, 19 Dec 2026); spec 1.5 had five.
+    citizenship: z.preprocess(blankToUndefined, z.string({ message: e.citizenshipRequired }).refine(isCountryCode, e.countryInvalid)),
+    // Blank means "the same as my citizenship" (see toProfileRows).
+    residenceCountry: optional(z.string().refine(isCountryCode, e.countryInvalid)),
     graduationYear: optional(year(2020, 2032, e.yearRange)),
     entryYear: z.preprocess(blankToUndefined, year(2026, 2030, e.entryYearRequired)),
     gpaValue: optional(z.coerce.number().positive(e.gpaRange)),
@@ -37,9 +40,6 @@ const schema = z
     avoidedCountries: z.array(country).default([]),
   })
   .superRefine((d, ctx) => {
-    if (d.citizenship === "OTHER") ctx.addIssue({ code: "custom", path: ["citizenship"], message: e.citizenshipOther });
-    else if (!(SUPPORTED_CITIZENSHIPS as readonly string[]).includes(d.citizenship)) ctx.addIssue({ code: "custom", path: ["citizenship"], message: e.citizenshipRequired });
-
     if (d.gpaValue != null && !d.gpaScale) ctx.addIssue({ code: "custom", path: ["gpaScale"], message: e.gpaScaleRequired });
 
     if (d.satStatus === "taken") {
@@ -85,7 +85,8 @@ export function toProfileRows(d: ProfileForm) {
   const profile = {
     first_name: d.firstName ?? null,
     citizenship: d.citizenship,
-    residence_country: d.residenceCountry ?? null,
+    // Residence rules (must_live_outside) need it, so a blank answer means the citizenship country.
+    residence_country: d.residenceCountry ?? d.citizenship,
     graduation_year: d.graduationYear ?? null,
     entry_year: d.entryYear,
     gpa_value: d.gpaValue ?? null,

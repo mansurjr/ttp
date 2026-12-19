@@ -6,14 +6,12 @@ import { DailyArea, RankedBars, type BarItem } from "@/components/insights/chart
 import { EmptyArt, PageHeader, Panel, Stat, TILE } from "@/components/ui/surface";
 import { MAJOR_GROUPS } from "@/config/majors";
 import { insightsText as it } from "@/content/insights";
-import { startText } from "@/content/start";
+import { countryName } from "@/logic/countries";
 import type { Group } from "@/logic/insights";
 import { loadInsights, loadUniversityNames } from "@/services/insights";
 
 export const metadata: Metadata = { title: it.metaTitle };
 
-const regionNames = new Intl.DisplayNames(["en"], { type: "region" });
-const countryName = (code: string) => startText.countries[code] ?? startText.citizenships[code] ?? regionNames.of(code) ?? code;
 const majorName = (value: string) => MAJOR_GROUPS.find((m) => m.value === value)?.label ?? value;
 
 /**

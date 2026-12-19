@@ -22,6 +22,7 @@ export async function loadFormValues(): Promise<FormValues | null> {
   return {
     firstName: text(p.first_name),
     citizenship: text(p.citizenship),
+    residenceCountry: text(p.residence_country),
     entryYear: text(p.entry_year),
     majorGroup: text(p.major),
     diplomaType: text(p.diploma_type),

@@ -8,21 +8,23 @@ import { Icon, icons } from "@/components/ui/icons";
 import { Select } from "@/components/ui/select";
 import { BUTTON, Panel } from "@/components/ui/surface";
 import { MAJOR_GROUPS } from "@/config/majors";
-import { BUDGET_CURRENCIES, DESTINATION_COUNTRIES, ENTRY_YEARS, HOME_CURRENCY, isSupportedCitizenship } from "@/config/scope";
+import { BUDGET_CURRENCIES, DESTINATION_COUNTRIES, ENTRY_YEARS, HOME_CURRENCY } from "@/config/scope";
 import { startText as s } from "@/content/start";
+import { countryName } from "@/logic/countries";
 import { ChoiceGroup, CountryChips, TextField } from "./controls";
+import { CountrySelect } from "./country-select";
 
 type Values = Record<string, string | string[]>;
 
 const DEFAULTS: Values = {
-  firstName: "", citizenship: "", entryYear: String(ENTRY_YEARS[0]), majorGroup: "", diplomaType: "",
+  firstName: "", citizenship: "", residenceCountry: "", entryYear: String(ENTRY_YEARS[0]), majorGroup: "", diplomaType: "",
   gpaValue: "", gpaScale: "", satStatus: "not_taken", satScore: "", englishTest: "ielts", englishStatus: "not_taken",
   englishScore: "", budgetAmount: "", budgetCurrency: "USD", fundingNeed: "", wantedCountries: [], avoidedCountries: [],
 };
 const LISTS = ["wantedCountries", "avoidedCountries"];
 
 const options = (labels: Record<string, string>) => Object.entries(labels).map(([value, label]) => ({ value, label }));
-const COUNTRIES = DESTINATION_COUNTRIES.map((code) => ({ code, name: s.countries[code] ?? code }));
+const COUNTRIES = DESTINATION_COUNTRIES.map((code) => ({ code, name: countryName(code) }));
 
 function Step({ n, title, children }: { n: number; title: string; children: ReactNode }) {
   return (
@@ -41,6 +43,8 @@ export function PlanForm({ initial, editing }: { initial: Values | null; editing
   const [pending, startTransition] = useTransition();
   const [values, setValues] = useState<Values>({ ...DEFAULTS, ...initial });
   const [currencyTouched, setCurrencyTouched] = useState(Boolean(initial?.budgetCurrency));
+  // "Where do you live?" follows the citizenship until the student changes it.
+  const [residenceTouched, setResidenceTouched] = useState(Boolean(initial?.residenceCountry) && initial?.residenceCountry !== initial?.citizenship);
   const errors = state.errors;
 
   const str = (key: string) => String(values[key] ?? "");
@@ -51,8 +55,9 @@ export function PlanForm({ initial, editing }: { initial: Values | null; editing
     setValues((v) => ({
       ...v,
       citizenship: code,
+      ...(residenceTouched ? {} : { residenceCountry: code }),
       // The home currency is only a starting point; a currency the student picked stays.
-      ...(!currencyTouched && isSupportedCitizenship(code) ? { budgetCurrency: HOME_CURRENCY[code] } : {}),
+      ...(!currencyTouched ? { budgetCurrency: HOME_CURRENCY[code] ?? "USD" } : {}),
     }));
   };
 
@@ -67,19 +72,20 @@ export function PlanForm({ initial, editing }: { initial: Values | null; editing
     startTransition(() => formAction(data));
   };
 
-  const other = str("citizenship") === "OTHER";
   const englishTest = str("englishTest");
 
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-5">
       <Step n={1} title={s.steps.country.title}>
-        <ChoiceGroup hideLabel label={s.steps.country.title} value={str("citizenship")} options={options(s.citizenships)} onChange={chooseCitizenship} error={other ? undefined : errors.citizenship} />
-        {other ? (
-          <p role="note" className="flex items-start gap-2 rounded-xl bg-info-soft px-4 py-3 text-sm text-info">
-            <Icon icon={icons.info} size={16} className="mt-0.5" />
-            {s.errors.citizenshipOther}
-          </p>
-        ) : null}
+        <div className="grid gap-4 sm:grid-cols-2">
+          <CountrySelect label={s.fields.citizenship} value={str("citizenship")} onChange={chooseCitizenship} error={errors.citizenship} />
+          <CountrySelect
+            label={s.fields.residence}
+            value={str("residenceCountry")}
+            onChange={(code) => { setResidenceTouched(true); set("residenceCountry")(code); }}
+            error={errors.residenceCountry}
+          />
+        </div>
       </Step>
 
       <Step n={2} title={s.steps.studies.title}>
@@ -135,7 +141,7 @@ export function PlanForm({ initial, editing }: { initial: Values | null; editing
       </Step>
 
       <div className="flex sm:justify-end">
-        <button type="submit" disabled={pending || other} className={`${BUTTON.primary} w-full sm:w-auto`}>
+        <button type="submit" disabled={pending} className={`${BUTTON.primary} w-full sm:w-auto`}>
           {pending ? <Icon icon={icons.working} size={16} /> : null}
           {pending ? s.pending : editing ? s.save : s.submit}
           {pending ? null : <Icon icon={icons.next} size={15} />}

@@ -4,6 +4,7 @@ import { AWARD_TONE, Badge } from "@/components/ui/ui";
 import { t } from "@/content/en";
 import { ut } from "@/content/universities";
 import { date } from "@/lib/format";
+import { countryName } from "@/logic/countries";
 import type { CostRow, ScholarshipRow, UniversityCard, UniversityRecord } from "@/logic/evaluate";
 import { Empty, Section } from "./facts";
 import { label, originalAmount, originalRange } from "./format";
@@ -63,7 +64,7 @@ function amountText(s: ScholarshipRow): string {
 
 function openToText(s: ScholarshipRow): string {
   if (s.citizenship_rule === "all") return p.openTo.all;
-  if (s.citizenship_rule === "listed") return p.openTo.listed((s.eligible_citizenships ?? []).join(", ") || p.notConfirmed);
+  if (s.citizenship_rule === "listed") return p.openTo.listed((s.eligible_citizenships ?? []).map(countryName).join(", ") || p.notConfirmed);
   return p.openTo.not_confirmed;
 }
 

@@ -31,9 +31,23 @@ describe("parseProfileForm", () => {
     expect(result.ok).toBe(true);
   });
 
-  it("asks students from other countries to wait: the MVP is for Central Asia (spec 1.5)", () => {
-    const result = parseProfileForm({ ...valid, citizenship: "OTHER" });
-    expect(result).toMatchObject({ ok: false, errors: { citizenship: expect.stringContaining("Central Asia") } });
+  it("accepts students from any country (user decision, 19 Dec 2026)", () => {
+    for (const citizenship of ["BR", "NG", "IN", "VN", "UZ"]) expect(parseProfileForm({ ...valid, citizenship }).ok).toBe(true);
+  });
+
+  it("rejects a citizenship or residence that is not an ISO country code", () => {
+    for (const citizenship of ["OTHER", "XX", "br", "BRA"]) {
+      expect(parseProfileForm({ ...valid, citizenship })).toMatchObject({ ok: false, errors: { citizenship: expect.any(String) } });
+    }
+    expect(parseProfileForm({ ...valid, residenceCountry: "ZZ" })).toMatchObject({ ok: false, errors: { residenceCountry: expect.any(String) } });
+  });
+
+  it("saves the residence country, or the citizenship when it is left blank", () => {
+    const own = parseProfileForm({ ...valid, citizenship: "BR", residenceCountry: "PT" });
+    const blank = parseProfileForm({ ...valid, citizenship: "BR", residenceCountry: "" });
+    if (!own.ok || !blank.ok) throw new Error("expected valid forms");
+    expect(toProfileRows(own.data).profile.residence_country).toBe("PT");
+    expect(toProfileRows(blank.data).profile.residence_country).toBe("BR");
   });
 
   it("needs the start year and the citizenship (spec F3 required fields)", () => {

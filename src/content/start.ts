@@ -9,14 +9,12 @@ export const startText = {
     budget: { title: "Your family budget" },
     countries: { title: "Where do you want to study?" },
   },
-  // Fixed names, not Intl.DisplayNames: Node and browsers name some regions differently ("Hong Kong SAR China").
-  countries: {
-    US: "United States", GB: "United Kingdom", CA: "Canada", DE: "Germany", NL: "Netherlands", IT: "Italy",
-    TR: "Turkey", KR: "South Korea", JP: "Japan", CN: "China", HK: "Hong Kong", SG: "Singapore",
-    MY: "Malaysia", AE: "United Arab Emirates", SA: "Saudi Arabia", AU: "Australia",
-  } as Record<string, string>,
-  citizenships: { UZ: "Uzbekistan", KZ: "Kazakhstan", KG: "Kyrgyzstan", TJ: "Tajikistan", TM: "Turkmenistan", OTHER: "Other country" } as Record<string, string>,
+  // Country names live in src/content/countries.ts, one list for every page.
   fields: {
+    citizenship: "Citizenship",
+    residence: "Where do you live?",
+    countryPlaceholder: "Type to search",
+    noCountry: "No country found. Check the spelling.",
     firstName: "First name (optional)",
     entryYear: "Year you want to start",
     major: "What you want to study",
@@ -48,7 +46,7 @@ export const startText = {
   pending: "Building your plan...",
   errors: {
     citizenshipRequired: "Choose your citizenship.",
-    citizenshipOther: "TopTierPrep AI works for students from Central Asia first. We will add your country soon. You can still explore universities.",
+    countryInvalid: "Choose a country from the list.",
     entryYearRequired: "Choose the year you want to start.",
     yearRange: "Choose a year from the list.",
     majorRequired: "Choose the subject you want to study.",
