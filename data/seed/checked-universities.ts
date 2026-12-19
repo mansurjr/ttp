@@ -74,6 +74,7 @@ export const SOURCES: Record<string, CheckedSource> = {
   nyuad_aid: { url: "https://nyuad.nyu.edu/en/apply/undergraduate/scholarships-and-financial-aid/apply-for-financial-aid.html", title: "NYU Abu Dhabi: apply for financial aid", year: "2027-28", status: "verified", checkedOn: "2026-12-19", checkedBy: AGENT, note: "\"accepts applications for financial aid from all students, regardless of citizenship\". All grants for non-Emiratis are need-based. Full-need coverage is NOT stated" },
   nyuad_apply: { url: "https://nyuad.nyu.edu/en/apply/undergraduate/apply.html", title: "NYU Abu Dhabi: how to apply", year: "2027-28", status: "verified", checkedOn: "2026-12-19", checkedBy: AGENT, note: "\"test-optional through the 2027-2028 application cycle\"" },
   nyuad_essay: { url: "https://meet.nyu.edu/advice/application-tips/your-guide-to-the-nyu-supplemental-essay/", title: "NYU supplemental essay guide", year: "2026-27", status: "verified", checkedOn: "2026-12-18", checkedBy: SPEC },
+  common_app_limits: { url: "https://www.commonapp.org/", title: "Common App personal essay limit", year: "2026-27", status: "unverified", checkedOn: "2026-12-18", checkedBy: SPEC, note: "250 to 650 words, from other sources (spec 5.6). Check the limit in the application" },
   nyuad_home: { url: "https://nyuad.nyu.edu/", title: "NYU Abu Dhabi", year: null, status: "not_confirmed", checkedOn: "2026-12-19", checkedBy: "script", note: "Program list not checked yet" },
 
   mbzuai_admission: { url: "https://mbzuai.ac.ae/study/ug-admission-process/", title: "MBZUAI undergraduate admission process", year: "2027", status: "verified", checkedOn: "2026-12-17", checkedBy: SPEC, note: "On 19 Dec the site returned HTTP 403 to automatic checks. Open it in a browser to re-check" },
@@ -146,7 +147,7 @@ export const CHECKED_UNIVERSITIES: CheckedUniversity[] = [
       { key: "nyuad_need", name: "NYU Abu Dhabi need-based financial aid", type: "need_based", covers: [], renewal: "unknown", certainty: "competitive", citizenship: "all", applicationNeeded: true, source: "nyuad_aid" },
     ],
     parts: [
-      { part: "personal_statement", status: "required", limit: 650, unit: "words", source: "nyuad_apply" },
+      { part: "personal_statement", status: "required", limit: 650, unit: "words", source: "common_app_limits" },
       { part: "supplemental", status: "optional", limit: 250, unit: "words", source: "nyuad_essay" },
     ],
   },
