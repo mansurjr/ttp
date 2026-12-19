@@ -1,0 +1,77 @@
+// The logged-in student. The ID always comes from the session, never from the request (spec 6.3).
+import "server-only";
+import { createClient } from "@/lib/supabase/server";
+import { evaluateUniversity, type StudentInput, type UniversityCard, type UniversityRecord } from "@/logic/evaluate";
+import { loadCheckedRecords, loadRates } from "./catalog";
+
+export interface Student {
+  profileId: string;
+  firstName: string | null;
+  isDemo: boolean;
+  input: StudentInput;
+}
+
+interface ProfileRow {
+  id: string; first_name: string | null; citizenship: string | null; residence_country: string | null;
+  birth_year: number | null; graduation_year: number | null; entry_year: number | null;
+  diploma_type: StudentInput["diplomaType"]; major: string | null; second_major: string | null;
+  budget_amount: number | null; budget_currency: string | null; funding_need: StudentInput["fundingNeed"] | null;
+  wanted_countries: string[]; avoided_countries: string[]; is_demo_copy: boolean;
+}
+interface TestRow { test_type: string; status: string; overall: number | null; score_scale: string | null }
+
+export async function getStudent(): Promise<Student | null> {
+  const db = await createClient();
+  const { data: auth } = await db.auth.getUser();
+  if (!auth.user) return null;
+  const { data: profile } = await db.from("profiles").select("*").eq("user_id", auth.user.id).maybeSingle<ProfileRow>();
+  if (!profile) return null;
+  const { data: tests } = await db.from("test_scores").select("test_type, status, overall, score_scale").eq("profile_id", profile.id).returns<TestRow[]>();
+
+  // "Not taken yet" stays missing, never 0 (spec F3).
+  const taken = (type: string) => tests?.find((x) => x.test_type === type && x.status === "taken" && x.overall != null);
+  const toefl = taken("toefl");
+  return {
+    profileId: profile.id,
+    firstName: profile.first_name,
+    isDemo: profile.is_demo_copy,
+    input: {
+      citizenship: profile.citizenship ?? "",
+      residenceCountry: profile.residence_country,
+      birthYear: profile.birth_year,
+      graduationYear: profile.graduation_year,
+      entryYear: profile.entry_year ?? 2027,
+      diplomaType: profile.diploma_type,
+      majorGroup: profile.major,
+      secondMajorGroup: profile.second_major,
+      tests: {
+        ...(taken("sat") ? { sat: Number(taken("sat")!.overall) } : {}),
+        ...(taken("ielts") ? { ielts: Number(taken("ielts")!.overall) } : {}),
+        ...(toefl ? { toefl: { score: Number(toefl.overall), scale: toefl.score_scale === "0-120" ? "0-120" : "1-6" } } : {}),
+      },
+      wantedCountries: profile.wanted_countries ?? [],
+      avoidedCountries: profile.avoided_countries ?? [],
+      fundingNeed: profile.funding_need ?? "nearly_full",
+      budget: { amount: Number(profile.budget_amount ?? 0), currency: profile.budget_currency ?? "USD" },
+    },
+  };
+}
+
+export function todayIso(): string {
+  return new Date().toISOString().slice(0, 10);
+}
+
+export interface EvaluatedUniversity {
+  record: UniversityRecord;
+  card: UniversityCard;
+}
+
+/** Every checked university evaluated for this student, best match first. */
+export async function evaluateAll(input: StudentInput): Promise<{ items: EvaluatedUniversity[]; rateDates: Record<string, string> }> {
+  const [records, { rates, dates }] = await Promise.all([loadCheckedRecords(), loadRates()]);
+  const today = todayIso();
+  const items = records
+    .map((record) => ({ record, card: evaluateUniversity(input, record, rates, today) }))
+    .sort((a, b) => b.card.match.exact - a.card.match.exact);
+  return { items, rateDates: dates };
+}
