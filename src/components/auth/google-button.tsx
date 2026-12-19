@@ -28,10 +28,11 @@ function Submit() {
   );
 }
 
-export function GoogleButton({ next, note }: { next: string; note?: string }) {
+export function GoogleButton({ next, from, note }: { next: string; from: "signin" | "signup"; note?: string }) {
   return (
     <form action={signInWithGoogle} className="flex flex-col gap-2">
       <input type="hidden" name="next" value={next} />
+      <input type="hidden" name="from" value={from} />
       <Submit />
       {note ? <p className="text-xs text-muted">{note}</p> : null}
     </form>

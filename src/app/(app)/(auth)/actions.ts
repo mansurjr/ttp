@@ -7,7 +7,7 @@ import { AFTER_SIGN_IN, AUTH_RATE_LIMIT, AUTH_RATE_LIMIT_PER_EMAIL, AUTH_RATE_LI
 import { authText } from "@/content/auth";
 import { googleSignInReady } from "@/lib/supabase/auth-settings";
 import { createClient } from "@/lib/supabase/server";
-import { authErrorKey, originFromHeaders, parseSignIn, parseSignUp, safeNextPath, takeAttempts, visitorAddress } from "@/logic/auth-form";
+import { authErrorKey, authPageFrom, originFromHeaders, parseSignIn, parseSignUp, safeNextPath, takeAttempts, visitorAddress } from "@/logic/auth-form";
 
 export interface AuthFormState {
   errors: Record<string, string>;
@@ -114,8 +114,11 @@ export async function signUp(_prev: AuthFormState, formData: FormData): Promise<
 /** "Continue with Google": the sign-in server sends the student to Google, then back to /auth/callback. */
 export async function signInWithGoogle(formData: FormData): Promise<void> {
   const next = safeNextPath(formData.get("next"));
-  const back = (error: string) => `/signin?error=${error}${next === AFTER_SIGN_IN ? "" : `&next=${encodeURIComponent(next)}`}`;
-  // Off unless the flag is on AND the sign-in server requires email confirmation (see googleSignInAllowed).
+  // An error goes back to the page the button was on, with a plain message there.
+  const page = authPageFrom(formData.get("from"));
+  const back = (error: string) => `/${page}?error=${error}${next === AFTER_SIGN_IN ? "" : `&next=${encodeURIComponent(next)}`}`;
+  // The button is always shown (user decision, 19 Dec 2026), but Google stays off unless the flag is on
+  // AND the sign-in server requires email confirmation (see googleSignInAllowed).
   if (!(await googleSignInReady())) redirect(back("google_off"));
 
   // The return address is built from the request headers, never from the form.

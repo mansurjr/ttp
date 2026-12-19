@@ -14,14 +14,13 @@ import { AUTH_BUTTON } from "./styles";
 type Mode = "signin" | "signup";
 type Field = "email" | "password" | "firstName";
 
-export function AuthForm({ mode, next, initialError, keepPlan = false, google = false }: {
+export function AuthForm({ mode, next, initialError, keepPlan = false }: {
   mode: Mode;
   next: string;
   /** A message from the address, like a Google sign-in that did not finish. */
   initialError?: string;
   /** The visitor already has an anonymous plan that sign-up keeps. */
   keepPlan?: boolean;
-  google?: boolean;
 }) {
   const signingUp = mode === "signup";
   const text = signingUp ? a.signUp : a.signIn;
@@ -66,16 +65,15 @@ export function AuthForm({ mode, next, initialError, keepPlan = false, google = 
         ) : null}
       </header>
 
-      {google ? (
-        <div className="flex flex-col gap-5">
-          <GoogleButton next={next} note={keepPlan ? a.google.newAccountNote : undefined} />
-          <div className="flex items-center gap-3 text-xs font-medium text-muted" aria-hidden="true">
-            <span className="h-px flex-1 bg-line" />
-            {a.google.or}
-            <span className="h-px flex-1 bg-line" />
-          </div>
+      {/* Always shown (user decision, 19 Dec 2026). Without Google set up, a click shows a plain error here. */}
+      <div className="flex flex-col gap-5">
+        <GoogleButton next={next} from={mode} note={keepPlan ? a.google.newAccountNote : undefined} />
+        <div className="flex items-center gap-3 text-xs font-medium text-muted" aria-hidden="true">
+          <span className="h-px flex-1 bg-line" />
+          {a.google.or}
+          <span className="h-px flex-1 bg-line" />
         </div>
-      ) : null}
+      </div>
 
       <form onSubmit={submit} noValidate aria-labelledby="auth-title" className="flex flex-col gap-4">
         {signingUp ? (

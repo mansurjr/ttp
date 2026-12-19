@@ -4,9 +4,8 @@ import { redirect } from "next/navigation";
 import { AuthForm } from "@/components/auth/auth-form";
 import { authText as a } from "@/content/auth";
 import { getAccount } from "@/lib/supabase/account";
-import { googleSignInReady } from "@/lib/supabase/auth-settings";
 import { createClient } from "@/lib/supabase/server";
-import { safeNextPath } from "@/logic/auth-form";
+import { addressError, safeNextPath } from "@/logic/auth-form";
 
 export const metadata: Metadata = { title: a.meta.signUp };
 
@@ -22,5 +21,5 @@ export default async function SignUpPage({ searchParams }: { searchParams: Promi
     const { data: profile } = await db.from("profiles").select("id").eq("user_id", account.id).maybeSingle();
     keepPlan = profile != null;
   }
-  return <AuthForm mode="signup" next={next} keepPlan={keepPlan} google={await googleSignInReady()} />;
+  return <AuthForm mode="signup" next={next} keepPlan={keepPlan} initialError={addressError(params.error)} />;
 }

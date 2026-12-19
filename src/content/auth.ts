@@ -63,7 +63,7 @@ export const authText = {
     signUpClosed: "New accounts are closed right now. Try again later.",
     oauth: "Google sign-in did not finish. Try again or use your email.",
     confirm: "This confirmation link does not work any more. Sign in, or sign up again to get a new link.",
-    googleOff: "Google sign-in is not ready yet. Use your email.",
+    googleOff: "Google sign-in is not set up yet. Please use your email for now.",
     generic: "Something went wrong. Your data is safe. Try again.",
   },
   account: {

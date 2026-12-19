@@ -2,7 +2,9 @@
 import { describe, expect, it } from "vitest";
 import { authText } from "@/content/auth";
 import {
+  addressError,
   authErrorKey,
+  authPageFrom,
   googleSignInAllowed,
   originFromHeaders,
   parseSignIn,
@@ -307,5 +309,21 @@ describe("googleSignInAllowed", () => {
     expect(googleSignInAllowed({})).toBe(false);
     expect(googleSignInAllowed({ external: { google: true } })).toBe(false);
     expect(googleSignInAllowed({ external: { google: "true" }, mailer_autoconfirm: false })).toBe(false);
+  });
+});
+
+describe("authPageFrom and addressError", () => {
+  it("a Google error goes back to the page it came from; anything else is sign in", () => {
+    expect(authPageFrom("signup")).toBe("signup");
+    expect(authPageFrom("signin")).toBe("signin");
+    expect(authPageFrom("https://evil.example")).toBe("signin");
+    expect(authPageFrom(null)).toBe("signin");
+  });
+
+  it("only known error codes show a message", () => {
+    expect(addressError("google_off")).toBe(authText.errors.googleOff);
+    expect(addressError("oauth")).toBe(authText.errors.oauth);
+    expect(addressError("constructor")).toBeUndefined();
+    expect(addressError(["oauth"])).toBeUndefined();
   });
 });

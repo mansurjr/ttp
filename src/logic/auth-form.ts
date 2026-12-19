@@ -172,3 +172,19 @@ export function googleSignInAllowed(settings: unknown): boolean {
   const parsed = authSettings.safeParse(settings);
   return parsed.success && parsed.data.external.google && !parsed.data.mailer_autoconfirm;
 }
+
+const AUTH_PAGE = z.enum(["signin", "signup"]);
+export type AuthPage = z.infer<typeof AUTH_PAGE>;
+
+/** The page a Google try came from, so an error goes back to that page. Anything else means sign in. */
+export function authPageFrom(value: unknown): AuthPage {
+  const result = AUTH_PAGE.safeParse(value);
+  return result.success ? result.data : "signin";
+}
+
+const ADDRESS_ERRORS: Record<string, string> = { oauth: e.oauth, google_off: e.googleOff, confirm: e.confirm };
+
+/** The message for ?error= on the sign-in pages. Unknown codes show nothing. */
+export function addressError(value: unknown): string | undefined {
+  return typeof value === "string" && Object.hasOwn(ADDRESS_ERRORS, value) ? ADDRESS_ERRORS[value] : undefined;
+}
