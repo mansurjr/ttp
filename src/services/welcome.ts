@@ -80,8 +80,9 @@ export async function sendWelcomeEmail(options: { userId: string; siteUrl: strin
 }
 
 /**
- * Sends the welcome email after the response, so sign-up never waits for it. Call it after a password sign-up
- * (also a guest upgrade), an email confirmation link and a Google sign-in: the checks decide if anything goes out.
+ * Sends the welcome email after the response, so sign-up never waits for it. /auth/confirm queues it (password
+ * sign-ups and guest upgrades, once the link is opened) and so does /auth/callback (Google): the checks decide if
+ * anything goes out. Sign-up itself does not, because the address is not proven there yet.
  * The user id comes from the sign-in server's answer, never from the request. Never throws.
  */
 export function welcomeAfterResponse(userId: string | null | undefined, siteUrl: string | null): void {
