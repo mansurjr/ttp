@@ -13,7 +13,8 @@ export type UsageEvent =
 
 type Detail = Record<string, string | number | boolean | null>;
 
-function visitorHash(userId: string): string {
+/** Also used by the admin panel (src/services/admin.ts) to match a user's own events to them. */
+export function visitorHash(userId: string): string {
   return createHmac("sha256", process.env.SUPABASE_SERVICE_ROLE_KEY ?? "local").update(userId).digest("hex").slice(0, 32);
 }
 

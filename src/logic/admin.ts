@@ -1,0 +1,284 @@
+// Admin panel math (user decision, 20 Dec 2026: users, their countries and analytics; not in spec v4.0).
+// Pure: users, profiles, events and advisor counts in, numbers and rows out. Days are UTC days, like todayIso().
+// Unlike Insights (src/logic/insights.ts) small groups are shown: only admins see this page.
+// Old demo copies (is_demo_copy) hold made-up answers, so they are counted on their own and left out of the
+// country and major numbers.
+
+export type UserKind = "guest" | "google" | "email";
+
+export interface AdminUser {
+  id: string;
+  email: string | null;
+  createdAt: string;
+  lastSignInAt: string | null;
+  kind: UserKind;
+  /** The user's usage_events visitor value (src/services/tracking.ts), so events can be matched to the user. */
+  visitor: string;
+}
+
+export interface AdminProfile {
+  userId: string;
+  profileId: string;
+  citizenship: string | null;
+  residenceCountry: string | null;
+  major: string | null;
+  wantedCountries: string[];
+  isDemo: boolean;
+  updatedAt: string | null;
+}
+
+export interface AdminEvent { event: string; createdAt: string; visitor: string | null; detail: Record<string, unknown> | null }
+
+/** One ai_usage row: advisor questions of one profile on one day. */
+export interface AdvisorUse { profileId: string; date: string; questions: number }
+
+export interface Count { key: string; count: number }
+export interface CountryRow { code: string; citizens: number; residents: number }
+export type PlanState = "yes" | "no" | "demo";
+
+export interface AdminUserRow {
+  id: string;
+  joinedAt: string;
+  kind: UserKind;
+  /** Null for guests: they have no email. */
+  email: string | null;
+  citizenship: string | null;
+  residenceCountry: string | null;
+  major: string | null;
+  plan: PlanState;
+  advisorQuestions: number;
+  lastActiveAt: string | null;
+}
+
+export interface AdminReport {
+  tiles: {
+    allUsers: number;
+    registered: number;
+    guests: number;
+    newToday: number;
+    newRecent: number;
+    activeRecent: number;
+    plansBuilt: number;
+    demoCopies: number;
+    advisorQuestions: number;
+  };
+  countries: { citizenship: Count[]; residence: Count[]; table: CountryRow[]; plans: number; noCountry: number };
+  daily: { date: string; registered: number; guests: number; visitors: number }[];
+  usage: { events: Count[]; universities: Count[]; majors: Count[]; wantedCountries: Count[] };
+  /** Every user, newest first. */
+  users: AdminUserRow[];
+}
+
+export interface AdminSettings { days: number; recentDays: number; topCountries: number; topItems: number }
+
+const DAY_MS = 86_400_000;
+
+/** Supabase writes "…+00:00" or "…Z": compare times as numbers. Null when it is not a date. */
+const ms = (iso: string | null | undefined): number | null => {
+  if (!iso) return null;
+  const value = Date.parse(iso);
+  return Number.isNaN(value) ? null : value;
+};
+const utcDay = (iso: string | null | undefined): string | null => {
+  const value = ms(iso);
+  return value == null ? null : new Date(value).toISOString().slice(0, 10);
+};
+const dayBefore = (today: string, days: number) => new Date(Date.parse(`${today}T00:00:00Z`) - days * DAY_MS).toISOString().slice(0, 10);
+
+/** Guest = anonymous account. Google wins over a password when an account has both. */
+export function userKind(user: { isAnonymous: boolean; providers: readonly string[] }): UserKind {
+  if (user.isAnonymous) return "guest";
+  return user.providers.includes("google") ? "google" : "email";
+}
+
+function add(counts: Map<string, number>, key: string | null | undefined, by = 1): void {
+  if (key) counts.set(key, (counts.get(key) ?? 0) + by);
+}
+
+/** Largest first, ties A to Z, so the order never jumps between loads. */
+function ranked(counts: Map<string, number>, limit = Infinity): Count[] {
+  return [...counts.entries()]
+    .map(([key, count]) => ({ key, count }))
+    .sort((a, b) => b.count - a.count || a.key.localeCompare(b.key))
+    .slice(0, limit);
+}
+
+/** The latest of a set of times, or null when none is a date. */
+function latest(times: (string | null | undefined)[]): string | null {
+  let best: { iso: string; at: number } | null = null;
+  for (const iso of times) {
+    const at = ms(iso);
+    if (iso && at != null && (!best || at > best.at)) best = { iso, at };
+  }
+  return best ? new Date(best.at).toISOString() : null;
+}
+
+export function buildAdminReport(input: {
+  users: AdminUser[];
+  profiles: AdminProfile[];
+  /** usage_events of the last `days` days. */
+  events: AdminEvent[];
+  advisor: AdvisorUse[];
+  today: string;
+  settings: AdminSettings;
+}): AdminReport {
+  const { users, profiles, events, advisor, today, settings } = input;
+  const firstDay = dayBefore(today, settings.days - 1);
+  const recentFrom = dayBefore(today, settings.recentDays - 1);
+
+  // One profile per user (profiles.user_id is unique).
+  const profileOf = new Map(profiles.map((p) => [p.userId, p]));
+  const userOfProfile = new Map(profiles.map((p) => [p.profileId, p.userId]));
+  const real = profiles.filter((p) => !p.isDemo);
+
+  // Advisor questions in the window, per user.
+  const questionsOf = new Map<string, number>();
+  let advisorQuestions = 0;
+  for (const row of advisor) {
+    if (row.date < firstDay || row.date > today || !(row.questions > 0)) continue;
+    advisorQuestions += row.questions;
+    add(questionsOf, userOfProfile.get(row.profileId), row.questions);
+  }
+
+  // Last event per visitor, for "last active".
+  const lastEventOf = new Map<string, string>();
+  for (const e of events) {
+    if (!e.visitor) continue;
+    const seen = lastEventOf.get(e.visitor);
+    if (!seen || (ms(e.createdAt) ?? 0) > (ms(seen) ?? 0)) lastEventOf.set(e.visitor, e.createdAt);
+  }
+
+  const rows: AdminUserRow[] = users
+    .map((u) => {
+      const profile = profileOf.get(u.id);
+      // A demo copy's answers were made up: they do not describe this user.
+      const own = profile && !profile.isDemo ? profile : null;
+      return {
+        id: u.id,
+        joinedAt: u.createdAt,
+        kind: u.kind,
+        email: u.kind === "guest" ? null : u.email,
+        citizenship: own?.citizenship ?? null,
+        residenceCountry: own?.residenceCountry ?? null,
+        major: own?.major ?? null,
+        plan: own ? "yes" : profile ? "demo" : "no",
+        advisorQuestions: questionsOf.get(u.id) ?? 0,
+        lastActiveAt: latest([u.lastSignInAt, lastEventOf.get(u.visitor), profile?.updatedAt]),
+      } satisfies AdminUserRow;
+    })
+    .sort((a, b) => (ms(b.joinedAt) ?? 0) - (ms(a.joinedAt) ?? 0) || a.id.localeCompare(b.id));
+
+  // Countries and majors: own plans only.
+  const citizenship = new Map<string, number>();
+  const residence = new Map<string, number>();
+  const majors = new Map<string, number>();
+  const wanted = new Map<string, number>();
+  let noCountry = 0;
+  for (const p of real) {
+    add(citizenship, p.citizenship);
+    add(residence, p.residenceCountry);
+    add(majors, p.major);
+    for (const code of new Set(p.wantedCountries)) add(wanted, code);
+    if (!p.citizenship) noCountry++;
+  }
+  const codes = new Set([...citizenship.keys(), ...residence.keys()]);
+  const table = [...codes]
+    .map((code) => ({ code, citizens: citizenship.get(code) ?? 0, residents: residence.get(code) ?? 0 }))
+    .sort((a, b) => b.citizens - a.citizens || b.residents - a.residents || a.code.localeCompare(b.code));
+
+  // Growth: new accounts and unique visitors per day, every day of the window, also the empty ones.
+  const registeredPerDay = new Map<string, number>();
+  const guestsPerDay = new Map<string, number>();
+  for (const u of users) add(u.kind === "guest" ? guestsPerDay : registeredPerDay, utcDay(u.createdAt));
+  const visitorsPerDay = new Map<string, Set<string>>();
+  for (const e of events) {
+    const day = utcDay(e.createdAt);
+    if (!e.visitor || !day) continue;
+    const set = visitorsPerDay.get(day) ?? new Set<string>();
+    set.add(e.visitor);
+    visitorsPerDay.set(day, set);
+  }
+  const daily = Array.from({ length: settings.days }, (_, i) => {
+    const date = dayBefore(today, settings.days - 1 - i);
+    return { date, registered: registeredPerDay.get(date) ?? 0, guests: guestsPerDay.get(date) ?? 0, visitors: visitorsPerDay.get(date)?.size ?? 0 };
+  });
+
+  // Usage in the window.
+  const inWindow = events.filter((e) => {
+    const day = utcDay(e.createdAt);
+    return day != null && day >= firstDay && day <= today;
+  });
+  const eventCounts = new Map<string, number>();
+  const universityViews = new Map<string, number>();
+  for (const e of inWindow) {
+    add(eventCounts, e.event);
+    if (e.event === "university_viewed" && typeof e.detail?.slug === "string") add(universityViews, e.detail.slug);
+  }
+
+  const joinedDay = (u: AdminUser) => utcDay(u.createdAt);
+  const activeDay = (r: AdminUserRow) => utcDay(r.lastActiveAt);
+  const guests = users.filter((u) => u.kind === "guest").length;
+
+  return {
+    tiles: {
+      allUsers: users.length,
+      registered: users.length - guests,
+      guests,
+      newToday: users.filter((u) => joinedDay(u) === today).length,
+      newRecent: users.filter((u) => (joinedDay(u) ?? "") >= recentFrom).length,
+      activeRecent: rows.filter((r) => (activeDay(r) ?? "") >= recentFrom).length,
+      plansBuilt: real.length,
+      demoCopies: profiles.length - real.length,
+      advisorQuestions,
+    },
+    countries: {
+      citizenship: ranked(citizenship, settings.topCountries),
+      residence: ranked(residence, settings.topCountries),
+      table,
+      plans: real.length,
+      noCountry,
+    },
+    daily,
+    usage: {
+      events: ranked(eventCounts, settings.topItems),
+      universities: ranked(universityViews, settings.topItems),
+      majors: ranked(majors, settings.topItems),
+      wantedCountries: ranked(wanted, settings.topItems),
+    },
+    users: rows,
+  };
+}
+
+export type UserFilter = "all" | "registered" | "guests";
+
+/** The users table filter and email search (in the browser, over the loaded rows). */
+export function filterUsers<T extends { kind: UserKind; email: string | null }>(rows: readonly T[], filter: UserFilter, query: string): T[] {
+  const q = query.trim().toLowerCase();
+  return rows.filter((row) => {
+    if (filter === "registered" && row.kind === "guest") return false;
+    if (filter === "guests" && row.kind !== "guest") return false;
+    return !q || (row.email?.toLowerCase().includes(q) ?? false);
+  });
+}
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const two = (n: number) => String(n).padStart(2, "0");
+
+/**
+ * "2026-12-20T09:05:00Z" -> "20 Dec 2026, 09:05" (UTC). Written out by hand, not with Intl: Node and browsers
+ * may format dates a little differently, and the table is drawn on both. Null when it is not a date.
+ */
+export function utcTime(iso: string | null | undefined): string | null {
+  const value = ms(iso);
+  if (value == null) return null;
+  const d = new Date(value);
+  return `${utcDate(d.toISOString())}, ${two(d.getUTCHours())}:${two(d.getUTCMinutes())}`;
+}
+
+/** "2026-12-20" or a full time -> "20 Dec 2026" (UTC). Null when it is not a date. */
+export function utcDate(iso: string | null | undefined): string | null {
+  const value = ms(iso && /^\d{4}-\d{2}-\d{2}$/.test(iso) ? `${iso}T00:00:00Z` : iso);
+  if (value == null) return null;
+  const d = new Date(value);
+  return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+}
