@@ -4,8 +4,9 @@ import { DEMO_PROFILE, DEMO_TESTS } from "@/config/demo";
 import { createClient } from "@/lib/supabase/server";
 import { evaluateUniversity, toCostLines, type CostRow, type StudentInput, type UniversityCard, type UniversityRecord } from "@/logic/evaluate";
 import type { CostLine } from "@/logic/funding";
-import { loadRates, loadRecordBySlug } from "./catalog";
-import { todayIso, type Student } from "./student";
+import { findOpportunities, type OpportunityResult } from "@/logic/opportunities";
+import { loadCheckedRecords, loadRates, loadRecordBySlug } from "./catalog";
+import { todayIso, type EvaluatedUniversity, type Student } from "./student";
 
 /** The university of the landing page example (spec F1, 9.2: the demo opens HKUST). */
 const LANDING_EXAMPLE_SLUG = "hkust";
@@ -87,4 +88,31 @@ export async function loadChecklistFacts(student: Student): Promise<ChecklistFac
   } catch {
     return { basics, ...fromInput };
   }
+}
+
+export interface HomeData {
+  /** Every checked university evaluated for this student, best match first (same order as evaluateAll). */
+  items: EvaluatedUniversity[];
+  facts: ChecklistFacts;
+  /** The Opportunity Engine result (spec 2.4), or null when it could not run. Home still shows the rest. */
+  opportunities: OpportunityResult | null;
+}
+
+/**
+ * Everything Home needs (spec F22), with one read of the university data. The engine runs on the same
+ * records as the Next Best Move page, so Home names the same best path. Nothing is written here.
+ */
+export async function loadHome(student: Student): Promise<HomeData> {
+  const [records, { rates }, facts] = await Promise.all([loadCheckedRecords(), loadRates(), loadChecklistFacts(student)]);
+  const today = todayIso();
+  const items = records
+    .map((record) => ({ record, card: evaluateUniversity(student.input, record, rates, today) }))
+    .sort((a, b) => b.card.match.exact - a.card.match.exact);
+  let opportunities: OpportunityResult | null = null;
+  try {
+    opportunities = findOpportunities({ student: student.input, records, rates, today });
+  } catch {
+    opportunities = null;
+  }
+  return { items, facts, opportunities };
 }

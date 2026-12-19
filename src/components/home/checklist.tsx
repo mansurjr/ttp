@@ -1,32 +1,26 @@
 // "Getting started" (spec F22). Code ticks each item from real data, no AI.
-import { Icon, icons } from "@/components/ui/icons";
 import Link from "next/link";
-import { Badge, Card } from "@/components/ui/ui";
+import { Icon, icons } from "@/components/ui/icons";
 import { homeText } from "@/content/home";
-import type { ChecklistFacts } from "@/services/home";
+import type { ChecklistItem } from "./derive";
 
 const text = homeText.checklist;
 
-export function Checklist({ facts, firstXrayHref }: { facts: ChecklistFacts; firstXrayHref: string | null }) {
-  // Items 4 to 6 need the Cost X-Ray visit log, the advisor and the roadmap, so they stay open for now.
-  const items: { key: keyof typeof text.items; done: boolean; href?: string }[] = [
-    { key: "basics", done: facts.basics },
-    { key: "tests", done: facts.tests },
-    { key: "budget", done: facts.budget },
-    { key: "xray", done: false, href: firstXrayHref ?? undefined },
-    { key: "advisor", done: false },
-    { key: "roadmap", done: false },
-  ];
+export function Checklist({ items, className = "" }: { items: ChecklistItem[]; className?: string }) {
   const done = items.filter((item) => item.done).length;
 
   return (
-    <Card>
+    <section aria-labelledby="home-checklist" className={`rounded-3xl border border-line bg-card p-6 shadow-sm ${className}`}>
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-base font-semibold text-navy">{text.title}</h2>
-        <span className="text-sm font-medium text-blue">{text.counter(done, items.length)}</span>
+        <h2 id="home-checklist" className="font-display text-lg font-semibold text-navy">{text.title}</h2>
+        {/* A plain span cannot carry an aria-label, so screen readers get the long form as text. */}
+        <span className="text-sm font-semibold text-blue">
+          <span aria-hidden="true">{text.counter(done, items.length)}</span>
+          <span className="sr-only">{text.counterLabel(done, items.length)}</span>
+        </span>
       </div>
       <div
-        className="mt-3 h-2 overflow-hidden rounded-full bg-off-soft"
+        className="mt-3 h-1.5 overflow-hidden rounded-full bg-off-soft"
         role="progressbar"
         aria-valuemin={0}
         aria-valuemax={items.length}
@@ -35,26 +29,33 @@ export function Checklist({ facts, firstXrayHref }: { facts: ChecklistFacts; fir
       >
         <div className="h-full rounded-full bg-blue" style={{ width: `${(done / items.length) * 100}%` }} />
       </div>
-      <ol className="mt-4 space-y-2">
+
+      <ol className="mt-4 divide-y divide-line">
         {items.map((item) => (
-          <li key={item.key} className="flex items-center justify-between gap-3 rounded-lg border border-line px-3 py-2.5">
-            <span className="flex min-w-0 items-center gap-3">
-              <span
-                aria-hidden="true"
-                className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-xs ${item.done ? "bg-ok text-white" : "border border-line text-transparent"}`}
-              >
-                <Icon icon={icons.done} size={12} />
-              </span>
-              {item.href && !item.done ? (
-                <Link href={item.href} className="text-sm text-blue hover:underline">{text.items[item.key]}</Link>
-              ) : (
-                <span className={`text-sm ${item.done ? "text-muted" : "text-ink"}`}>{text.items[item.key]}</span>
-              )}
+          <li key={item.key} className="flex items-center gap-3 py-3.5">
+            <span
+              aria-hidden="true"
+              className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${item.done ? "bg-ok text-white" : "border-2 border-line"}`}
+            >
+              {item.done ? <Icon icon={icons.done} size={14} /> : null}
             </span>
-            <Badge tone={item.done ? "ok" : "off"}>{item.done ? text.done : text.todo}</Badge>
+            <span className={`min-w-0 flex-1 text-sm ${item.done ? "text-muted" : "text-ink"}`}>{text.items[item.key]}</span>
+            {item.done ? (
+              <span className="shrink-0 text-xs font-medium text-muted">{text.done}</span>
+            ) : item.href ? (
+              <Link
+                href={item.href}
+                aria-label={`${text.start}: ${text.items[item.key]}`}
+                className="shrink-0 bg-blue px-3.5 py-1.5 text-xs text-white"
+              >
+                {text.start}
+              </Link>
+            ) : (
+              <span className="shrink-0 text-xs font-medium text-off">{text.soon}</span>
+            )}
           </li>
         ))}
       </ol>
-    </Card>
+    </section>
   );
 }

@@ -1,21 +1,22 @@
 "use client";
 // Error state for Home (spec 3.3). No stack traces or database text reach the student (spec 7.5).
-import { Card } from "@/components/ui/ui";
+import { Icon, icons } from "@/components/ui/icons";
 import { t } from "@/content/en";
 import { homeText } from "@/content/home";
 
 export default function DashboardError({ retry }: { error: unknown; retry: () => void }) {
   return (
-    <Card className="mx-auto max-w-lg text-center">
-      <h1 className="text-lg font-semibold text-navy">{homeText.error.title}</h1>
-      <p className="mt-2 text-sm text-muted" role="alert">{t.errors.generic}</p>
-      <button
-        type="button"
-        onClick={() => retry()}
-        className="mt-4 inline-flex items-center justify-center rounded-lg bg-blue px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue"
-      >
+    <section className="mx-auto flex max-w-lg flex-col items-center gap-4 rounded-3xl border border-line bg-card px-6 py-12 text-center shadow-sm">
+      <span aria-hidden="true" className="flex h-12 w-12 items-center justify-center rounded-full bg-warn-soft text-warn">
+        <Icon icon={icons.warning} size={24} />
+      </span>
+      <div className="space-y-2">
+        <h1 className="font-display text-2xl font-semibold text-navy">{homeText.error.title}</h1>
+        <p className="text-sm text-muted" role="alert">{t.errors.generic}</p>
+      </div>
+      <button type="button" onClick={() => retry()} className="bg-blue px-6 py-2.5 text-sm text-white">
         {homeText.error.retry}
       </button>
-    </Card>
+    </section>
   );
 }

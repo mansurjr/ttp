@@ -45,26 +45,50 @@ export const landingText = {
     insurance: "Insurance",
     other: "Other costs",
   } as Record<string, string>,
-  prepTitle: "Need a higher score first?",
-  prepText: "Raise your SAT or IELTS with TopTierPrep courses.",
-  prepLinks: [
-    { label: "SAT Prep", href: "https://toptierprep.com" },
-    { label: "IELTS Prep", href: "https://toptierprep.com" },
-  ],
 };
 
 export const homeText = {
-  title: "Home",
-  hello: (name: string | null) => (name ? `Hello, ${name}` : "Hello"),
-  question: "What should you do now? Start with your matches.",
-  continueButton: "Continue",
-  demoNote: "The student is fictional. The universities, prices and dates are real.",
+  metaTitle: "Home | TopTierPrep AI",
+  greeting: {
+    morning: "Good morning",
+    afternoon: "Good afternoon",
+    evening: "Good evening",
+    line: (part: string, name: string | null) => (name ? `${part}, ${name}` : part),
+    demoName: "Demo student",
+  },
+  editPlan: "Edit my plan",
+  buildPlan: "Build my plan",
+  openMatches: "Open my matches",
   signOut: "Sign out",
+  signingOut: "Signing out...",
+  plan: {
+    title: "Your plan",
+    matches: {
+      title: "Matches",
+      notYet: (n: number) => `${n} in Not Yet`,
+      button: "Open matches",
+    },
+    cost: {
+      title: "Real cost",
+      gapAt: (name: string) => `Gap today at ${name}`,
+      noMatches: "No matches yet",
+      button: "Open Cost X-Ray",
+      fallbackButton: "Open matches",
+    },
+    move: {
+      title: "Next best move",
+      opens: (n: number) => (n === 1 ? "new match" : "new matches"),
+      none: "No single change opens a new match yet.",
+      button: "See your path",
+    },
+  },
   checklist: {
     title: "Getting started",
-    counter: (done: number, total: number) => `${done}/${total} done`,
+    counter: (done: number, total: number) => `${done}/${total}`,
+    counterLabel: (done: number, total: number) => `${done} of ${total} done`,
     done: "Done",
-    todo: "To do",
+    start: "Start",
+    soon: "Soon",
     items: {
       basics: "Add your basics",
       tests: "Add your test scores (or choose \"Not taken yet\")",
@@ -74,44 +98,23 @@ export const homeText = {
       roadmap: "Create your roadmap",
     },
   },
-  countdown: {
-    title: "Nearest deadline",
-    days: (days: number) => `${days} ${days === 1 ? "day" : "days"} left`,
-    closes: (name: string, days: number) =>
-      days === 0 ? `${name} closes today` : `${name} closes in ${days} ${days === 1 ? "day" : "days"}`,
-    round: (round: string, date: string) => `${round} deadline: ${date}`,
+  deadlines: {
+    title: "Deadlines",
+    empty: "No deadlines ahead",
+    daysLeft: (days: number) => (days === 0 ? "Today" : days === 1 ? "1 day left" : `${days} days left`),
     checkTime: "Check the time on the official page.",
-    yearNotConfirmed: "Date from the last cycle. This year's date is not confirmed.",
-    none: "No open deadline among your matches. Not confirmed.",
+    lastCycleHelp: "Date from the last cycle. This year's date is not confirmed.",
   },
   rounds: {
     priority: "Priority round",
     regular: "Regular round",
+    early_decision_2: "Early Decision II",
     rolling_final: "Final round",
     sat_track: "SAT track",
   } as Record<string, string>,
-  summary: {
-    title: "Your summary",
-    label: "Written by code from your matches. Not AI.",
-    fit: (matches: number, total: number, notYet: number) =>
-      `${matches} of ${total} checked universities fit your profile now` +
-      (notYet ? `, and ${notYet} more ${notYet === 1 ? "is" : "are"} Not Yet: one step could open ${notYet === 1 ? "it" : "them"}.` : "."),
-    gap: (withGap: number, matches: number, notConfirmed: number) =>
-      `${withGap} of your ${matches} ${matches === 1 ? "match leaves" : "matches leave"} a money gap today, before any funding` +
-      (notConfirmed ? `, and ${notConfirmed} ${notConfirmed === 1 ? "has" : "have"} costs that are not confirmed.` : "."),
-    noMatches: "No university fits your profile yet. Open Matches to see what would unlock one.",
-  },
-  top: {
-    title: "Top 3 matches",
-    seeAll: "See all matches",
-    match: "Match",
-    gapToday: "Gap today",
-    atLeast: "at least",
-    lowData: "Low data",
-    empty: "No matches yet. Open Matches to see the Not Yet list and what would unlock it.",
-  },
   error: {
     title: "Home could not load",
     retry: "Try again",
   },
+  loading: "Loading your Home",
 };

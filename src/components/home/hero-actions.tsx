@@ -23,13 +23,12 @@ export async function HeroActions() {
     );
   }
 
-  // Onboarding is not built yet, so the main button also opens the demo student for now.
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-col gap-3 sm:flex-row">
-        <form action={startDemo}>
-          <PendingButton pendingText={text.starting}>{text.mainButton}</PendingButton>
-        </form>
+        <Link href="/start" className="inline-flex w-full items-center justify-center rounded-lg bg-blue px-5 py-3 text-sm font-semibold text-white hover:bg-blue/90 sm:w-auto">
+          {text.mainButton}
+        </Link>
         <form action={startDemo}>
           <PendingButton pendingText={text.starting} variant="secondary">
             {text.demoButton}
