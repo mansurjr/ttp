@@ -26,18 +26,25 @@ cp .env.example .env.local        # then fill in the values (ask the team)
 npm run dev                       # http://localhost:3000
 ```
 
-The database runs on the server `ttp_old` (self-hosted Supabase in `/opt/toptierprep/supabase`).
-All its ports listen on 127.0.0.1 only. From your PC, open an SSH tunnel first:
+The database is self-hosted Supabase on the team server (`/opt/toptierprep/supabase`). The API gateway and the
+database pool are reachable from outside, protected by passwords; ask the team for the address and the keys.
+In `.env.local`:
+- `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`: the Supabase API
+- `SUPABASE_SERVICE_ROLE_KEY`: server only, never in the browser
+- `DATABASE_URL`: only for `npm run db:load` (`?sslmode=disable`, the self-hosted pool has no TLS)
+
+Supabase Studio (dashboard) is on the same address as the API. Its login is in the server's `.env`
+(DASHBOARD_USERNAME / DASHBOARD_PASSWORD). Until HTTPS is on, it travels over plain HTTP: do not use it on public Wi-Fi.
+
+## Deploy (team server)
 
 ```sh
-ssh -N -L 8100:127.0.0.1:8100 -L 54322:127.0.0.1:54322 ttp_old
+cd /opt/toptierprep/app && git pull
+docker compose --env-file /opt/toptierprep/app.env -f deploy/docker-compose.app.yml up -d --build
 ```
 
-Then in `.env.local`:
-- `NEXT_PUBLIC_SUPABASE_URL=http://localhost:8100` (until the HTTPS subdomain is ready)
-- `DATABASE_URL=postgresql://postgres.toptierprep:<POSTGRES_PASSWORD>@127.0.0.1:54322/postgres`
-
-Supabase Studio (dashboard): http://localhost:8100 through the same tunnel. The login is in the server's `.env` (DASHBOARD_USERNAME / DASHBOARD_PASSWORD).
+nginx serves the app and the API with HTTPS (`deploy/nginx-toptierprep.conf`, certificates by certbot).
+New migrations: run each file in `supabase/migrations/` with `psql` in the `db` container, then reload the API schema.
 
 ## Data
 
