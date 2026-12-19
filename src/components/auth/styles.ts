@@ -5,7 +5,7 @@ export const AUTH_INPUT =
   "h-11 w-full rounded-[14px] border-[1.5px] border-line bg-card px-3.5 text-sm text-ink outline-none placeholder:text-muted/70 " +
   "hover:border-blue/40 focus:border-blue focus:ring-3 focus:ring-info-soft aria-invalid:border-bad";
 
-export const AUTH_LABEL = "text-[13px] font-semibold text-navy";
+export const AUTH_LABEL = "text-sm font-semibold text-navy";
 
 export const AUTH_BUTTON = {
   primary:

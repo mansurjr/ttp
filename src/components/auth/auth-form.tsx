@@ -73,7 +73,7 @@ export function AuthForm({ mode, next, initialError, keepPlan = false }: {
       {/* Always shown (user decision, 19 Dec 2026). Without Google set up, a click shows a plain error here. */}
       <div className="flex flex-col gap-4">
         <GoogleButton next={next} from={mode} note={keepPlan ? a.google.newAccountNote : undefined} />
-        <div className="flex items-center gap-2.5 text-xs text-muted" aria-hidden="true">
+        <div className="flex items-center gap-2.5 text-sm text-muted" aria-hidden="true">
           <span className="h-px flex-1 bg-line" />
           {a.google.or}
           <span className="h-px flex-1 bg-line" />
@@ -99,7 +99,7 @@ export function AuthForm({ mode, next, initialError, keepPlan = false }: {
           label={a.fields.password}
           labelAction={
             signingUp ? undefined : (
-              <Link href="/forgot-password" className="text-xs font-semibold text-blue hover:underline">
+              <Link href="/forgot-password" className="text-sm font-semibold text-blue hover:underline">
                 {a.signIn.forgotPassword}
               </Link>
             )
@@ -112,7 +112,7 @@ export function AuthForm({ mode, next, initialError, keepPlan = false }: {
         />
 
         {state.errors.form ? (
-          <p role="alert" className="flex items-start gap-2 rounded-[14px] border border-bad/25 bg-bad-soft px-3.5 py-2.5 text-[13px] font-semibold text-bad">
+          <p role="alert" className="flex items-start gap-2 rounded-[14px] border border-bad/25 bg-bad-soft px-3.5 py-2.5 text-sm font-semibold text-bad">
             <Icon icon={icons.warning} size={16} className="mt-0.5" />
             {state.errors.form}
           </p>
@@ -125,7 +125,7 @@ export function AuthForm({ mode, next, initialError, keepPlan = false }: {
         </button>
       </form>
 
-      <p className="text-center text-[13px] text-muted">
+      <p className="text-center text-sm text-muted">
         {text.switchPrompt}{" "}
         <Link href={switchHref} className="font-semibold text-blue underline-offset-4 hover:underline">{text.switchLink}</Link>
       </p>

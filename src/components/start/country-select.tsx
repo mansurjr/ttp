@@ -64,7 +64,7 @@ export function CountrySelect({ label, value, onChange, error }: {
 
   return (
     <div className="relative flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-xs font-medium text-muted">{label}</label>
+      <label htmlFor={id} className="text-sm font-medium text-muted">{label}</label>
       <div className="relative">
         <Icon icon={icons.search} size={18} className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-muted" />
         <input

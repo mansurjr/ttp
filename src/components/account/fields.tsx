@@ -9,7 +9,7 @@ import { ACCOUNT_INPUT } from "./styles";
 
 // role="alert": the error is read out when it appears, as on the sign-in pages.
 function FieldError({ id, error }: { id: string; error?: string }) {
-  return error ? <p id={id} role="alert" className="text-xs font-medium text-bad">{error}</p> : null;
+  return error ? <p id={id} role="alert" className="text-sm font-medium text-bad">{error}</p> : null;
 }
 
 interface FieldProps {
@@ -34,7 +34,7 @@ export function TextField({ name, label, value, onChange, error, hint, autoCompl
   const id = useId();
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-xs font-medium text-muted">{label}</label>
+      <label htmlFor={id} className="text-sm font-medium text-muted">{label}</label>
       <input
         ref={inputRef}
         id={id}
@@ -50,7 +50,7 @@ export function TextField({ name, label, value, onChange, error, hint, autoCompl
         aria-describedby={describedBy(id, error, hint)}
         className={ACCOUNT_INPUT}
       />
-      {hint && !error ? <p id={`${id}-hint`} className="text-xs text-muted">{hint}</p> : null}
+      {hint && !error ? <p id={`${id}-hint`} className="text-sm text-muted">{hint}</p> : null}
       <FieldError id={`${id}-error`} error={error} />
     </div>
   );
@@ -62,7 +62,7 @@ export function PasswordField({ name, label, value, onChange, error, hint, autoC
   const [visible, setVisible] = useState(false);
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-xs font-medium text-muted">{label}</label>
+      <label htmlFor={id} className="text-sm font-medium text-muted">{label}</label>
       <div className="relative">
         <input
           ref={inputRef}
@@ -89,7 +89,7 @@ export function PasswordField({ name, label, value, onChange, error, hint, autoC
           <Icon icon={visible ? ViewOffSlashIcon : ViewIcon} size={18} />
         </button>
       </div>
-      {hint && !error ? <p id={`${id}-hint`} className="text-xs text-muted">{hint}</p> : null}
+      {hint && !error ? <p id={`${id}-hint`} className="text-sm text-muted">{hint}</p> : null}
       <FieldError id={`${id}-error`} error={error} />
     </div>
   );

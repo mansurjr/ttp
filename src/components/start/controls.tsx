@@ -10,7 +10,7 @@ const CHOICE_OFF = "border-line bg-card text-ink hover:border-blue/40 hover:text
 const CHOICE_ON = "border-blue bg-info-soft text-blue";
 
 export function FieldError({ id, error }: { id: string; error?: string }) {
-  return error ? <p id={id} role="alert" className="text-xs text-bad">{error}</p> : null;
+  return error ? <p id={id} role="alert" className="text-sm text-bad">{error}</p> : null;
 }
 
 export interface Choice {
@@ -30,7 +30,7 @@ export function ChoiceGroup({ label, value, options, onChange, error, hideLabel 
   const id = useId();
   return (
     <div className="flex flex-col gap-2">
-      <span id={`${id}-label`} className={hideLabel ? "sr-only" : "text-xs font-medium text-muted"}>{label}</span>
+      <span id={`${id}-label`} className={hideLabel ? "sr-only" : "text-sm font-medium text-muted"}>{label}</span>
       <RadioGroup.Root
         value={value}
         onValueChange={onChange}
@@ -69,7 +69,7 @@ export function CountryChips({ label, values, options, onChange, error }: {
   const id = useId();
   return (
     <div className="flex flex-col gap-2">
-      <span id={`${id}-label`} className="text-xs font-medium text-muted">{label}</span>
+      <span id={`${id}-label`} className="text-sm font-medium text-muted">{label}</span>
       <div role="group" aria-labelledby={`${id}-label`} className="flex flex-wrap gap-2">
         {options.map((country) => {
           const on = values.includes(country.code);
@@ -105,7 +105,7 @@ export function TextField({ label, value, onChange, error, inputMode = "text", p
   const id = useId();
   return (
     <div className={`flex flex-col gap-1.5 ${className}`}>
-      <label htmlFor={id} className="text-xs font-medium text-muted">{label}</label>
+      <label htmlFor={id} className="text-sm font-medium text-muted">{label}</label>
       <div className="relative">
         <input
           id={id}

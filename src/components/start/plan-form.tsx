@@ -95,7 +95,7 @@ function StepBar({ step, maxReached, editing, onJump }: {
     <nav aria-label={s.stepsLabel} className="flex flex-col gap-3">
       <div className="flex items-baseline justify-between gap-3">
         <span className="text-sm font-semibold text-navy">{s.progress(step + 1, TOTAL)}</span>
-        <span className="text-xs font-medium text-muted">{STEPS[step].shortTitle}</span>
+        <span className="text-sm font-medium text-muted">{STEPS[step].shortTitle}</span>
       </div>
       <div
         role="progressbar"
@@ -120,13 +120,13 @@ function StepBar({ step, maxReached, editing, onJump }: {
                 disabled={!reachable}
                 aria-current={active ? "step" : undefined}
                 onClick={() => onJump(i)}
-                className={`flex w-full items-center gap-1.5 rounded-lg px-1 py-1 text-left text-xs font-medium outline-none disabled:opacity-55 ${
+                className={`flex w-full items-center gap-1.5 rounded-lg px-1 py-1 text-left text-sm font-medium outline-none disabled:opacity-55 ${
                   active ? "text-blue" : reachable ? "cursor-pointer text-muted hover:text-navy" : "text-muted"
                 }`}
               >
                 <span
                   aria-hidden="true"
-                  className={`flex size-5 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold ${
+                  className={`flex size-6 shrink-0 items-center justify-center rounded-full text-sm font-semibold ${
                     active ? "bg-blue text-white" : i < step ? "bg-info-soft text-blue" : "bg-surface text-muted"
                   }`}
                 >

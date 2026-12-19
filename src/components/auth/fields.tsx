@@ -9,7 +9,7 @@ import { authText } from "@/content/auth";
 import { AUTH_INPUT, AUTH_LABEL } from "./styles";
 
 function FieldError({ id, error }: { id: string; error?: string }) {
-  return error ? <p id={id} role="alert" className="text-xs font-medium text-bad">{error}</p> : null;
+  return error ? <p id={id} role="alert" className="text-sm font-medium text-bad">{error}</p> : null;
 }
 
 interface FieldProps {
@@ -45,7 +45,7 @@ export function AuthTextField({ name, label, value, onChange, error, hint, autoC
         aria-describedby={described}
         className={AUTH_INPUT}
       />
-      {hint && !error ? <p id={`${id}-hint`} className="text-xs text-muted">{hint}</p> : null}
+      {hint && !error ? <p id={`${id}-hint`} className="text-sm text-muted">{hint}</p> : null}
       <FieldError id={`${id}-error`} error={error} />
     </div>
   );
@@ -87,7 +87,7 @@ export function PasswordField({ name, label, labelAction, value, onChange, error
           <Icon icon={visible ? ViewOffSlashIcon : ViewIcon} size={18} />
         </button>
       </div>
-      {hint && !error ? <p id={`${id}-hint`} className="text-xs text-muted">{hint}</p> : null}
+      {hint && !error ? <p id={`${id}-hint`} className="text-sm text-muted">{hint}</p> : null}
       <FieldError id={`${id}-error`} error={error} />
     </div>
   );

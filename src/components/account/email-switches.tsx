@@ -51,7 +51,7 @@ export function EmailSwitches({ initial, canTurnOn }: { initial: Record<EmailSet
           <li key={setting} className="flex flex-col gap-2 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
             <p className="min-w-0 text-sm font-semibold text-ink">{label}</p>
             <div className="flex shrink-0 items-center gap-3">
-              <span aria-live="polite" className={`text-xs font-medium ${note?.setting === setting && note.tone === "bad" ? "text-bad" : "text-muted"}`}>
+              <span aria-live="polite" className={`text-sm font-medium ${note?.setting === setting && note.tone === "bad" ? "text-bad" : "text-muted"}`}>
                 {status}
               </span>
               <Toggle on={on} label={label} text={on ? a.on : a.off} disabled={locked} onChange={(next) => change(setting, next)} />

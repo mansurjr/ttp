@@ -43,7 +43,7 @@ export function GoogleButton({ next, from, note }: { next: string; from: "signin
       <input type="hidden" name="next" value={next} />
       <input type="hidden" name="from" value={from} />
       <Submit />
-      {note ? <p className="text-xs text-muted">{note}</p> : null}
+      {note ? <p className="text-sm text-muted">{note}</p> : null}
     </form>
   );
 }
