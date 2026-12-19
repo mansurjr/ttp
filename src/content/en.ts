@@ -13,6 +13,7 @@ export const t = {
     profile: "My Profile",
     insights: "Insights",
     label: "Main menu",
+    skip: "Skip to content",
   },
   theme: {
     label: "Toggle light or night theme",
