@@ -31,7 +31,7 @@ export function Checklist({ items, className = "" }: { items: ChecklistItem[]; c
         aria-valuenow={done}
         aria-label={text.title}
       >
-        <div className="h-full rounded-full bg-blue" style={{ width: `${(done / items.length) * 100}%` }} />
+        <div className="h-full rounded-full bg-blue transition-[width] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]" style={{ width: `${(done / items.length) * 100}%` }} />
       </div>
 
       <ol className="mt-4 divide-y divide-line">

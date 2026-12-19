@@ -29,7 +29,7 @@ export function Disclosure({ summary, children, defaultOpen = false, plain = fal
         <span>{summary}</span>
         <span
           aria-hidden="true"
-          className={`${plain ? "" : "text-muted"} ${open ? "rotate-180" : ""}`}
+          className={`inline-flex transition-transform duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] ${plain ? "" : "text-muted"} ${open ? "rotate-180" : ""}`}
         >
           <Icon icon={icons.expand} size={16} />
         </span>
@@ -37,7 +37,7 @@ export function Disclosure({ summary, children, defaultOpen = false, plain = fal
       {/* inert, not only aria-hidden: links inside a closed section must not be reachable with Tab. */}
       <div
         id={id}
-        className={`grid transition-opacity duration-200 ease-out ${open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}
+        className={`grid transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}
         inert={!open}
       >
         <div className="overflow-hidden">{children}</div>

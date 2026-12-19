@@ -172,6 +172,7 @@ export const marketingLanding = {
     detailsButton: "See details",
     cards: [
       {
+        slug: "massachusetts-institute-of-technology",
         name: "Massachusetts Institute of Technology",
         place: "Cambridge, United States",
         score: "75",
@@ -182,6 +183,7 @@ export const marketingLanding = {
         ],
       },
       {
+        slug: "mbzuai",
         name: "Mohamed bin Zayed University of Artificial Intelligence",
         place: "Abu Dhabi, United Arab Emirates",
         score: "82",
@@ -237,8 +239,22 @@ export const marketingLanding = {
     lead: "Every price shows what it covers. Show it to your parents and decide together.",
     photoAlt: "Parents and their teenage daughter sitting together at a dark wood table in the evening, reviewing a color-coded university budget sheet next to a laptop and calculator.",
     chips: [
-      { label: "English now", active: true },
-      { label: "More languages next", active: false },
+      {
+        id: "en",
+        label: "English now",
+        active: true,
+        detail: "Available today: every page, Cost X-Ray line, and AI advisor answer works in English.",
+        linkLabel: "Open a real Cost X-Ray",
+        linkHref: "/universities/hkust",
+      },
+      {
+        id: "next",
+        label: "More languages next",
+        active: false,
+        detail: "Uzbek and Russian are planned next so parents can review every cost line together.",
+        linkLabel: "Read the language FAQ",
+        linkHref: "#faq-q7",
+      },
     ],
   },
   places: {

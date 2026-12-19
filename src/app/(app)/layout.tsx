@@ -2,7 +2,7 @@
 // The landing page at / has its own lighter frame in (marketing).
 import Link from "next/link";
 import { Suspense } from "react";
-import { AccountArea, AccountAreaSkeleton } from "@/components/auth/account-area";
+import { AccountArea } from "@/components/auth/account-area";
 import { icons } from "@/components/ui/icons";
 import { NavLinks, type NavItem } from "@/components/ui/nav-links";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
@@ -34,8 +34,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           <NavLinks items={NAV} label={t.nav.label} className="order-last lg:order-none lg:min-w-0 lg:flex-1 lg:justify-end-safe" />
           <div className="ml-auto flex shrink-0 items-center gap-2 lg:ml-0">
             <ThemeToggle />
-            {/* Reads the session, so it streams in without holding back the page. */}
-            <Suspense fallback={<AccountAreaSkeleton />}>
+            {/* Signed-out visitors see "Sign in"; signed-in users manage their account and sign out on My Profile. */}
+            <Suspense fallback={null}>
               <AccountArea />
             </Suspense>
           </div>

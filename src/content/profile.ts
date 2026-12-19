@@ -3,6 +3,7 @@ export const profileText = {
   metaTitle: "My Profile | TopTierPrep AI",
   title: "My Profile",
   editPlan: "Edit my plan",
+  accountTitle: "Account",
   facts: {
     title: "Your plan",
     citizenship: "Citizenship",

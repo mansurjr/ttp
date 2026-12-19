@@ -1,14 +1,10 @@
-// The right end of the header: "Sign in" for visitors and anonymous guests, the account menu otherwise.
+// The right end of the header: "Sign in" for visitors and anonymous guests.
+// Signed-in users already have My Profile in the navigation, where Account and Sign out live.
 import { getAccount } from "@/lib/supabase/account";
-import { AccountMenu, SignInLink } from "./account-menu";
+import { SignInLink } from "./account-menu";
 
 export async function AccountArea() {
   const account = await getAccount();
   if (!account || account.anonymous || !account.email) return <SignInLink />;
-  return <AccountMenu email={account.email} firstName={account.firstName} />;
-}
-
-/** Same size as the "Sign in" button, while the session is read. */
-export function AccountAreaSkeleton() {
-  return <div aria-hidden="true" className="h-9 w-[4.75rem] rounded-lg bg-line" />;
+  return null;
 }

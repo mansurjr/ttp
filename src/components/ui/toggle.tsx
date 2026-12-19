@@ -1,5 +1,5 @@
 "use client";
-// Custom switch instead of a browser checkbox. The knob jumps to its side (no sliding motion); the track color fades.
+// Custom switch instead of a browser checkbox. Both knob slide and track color animate smoothly.
 // State is always shown with text next to it (spec 3.2: never color alone).
 
 export function Toggle({ on, disabled, label, text, onChange }: {
@@ -23,10 +23,10 @@ export function Toggle({ on, disabled, label, text, onChange }: {
     >
       <span
         aria-hidden="true"
-        className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors duration-150 ${on ? "bg-blue" : "bg-line"}`}
+        className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${on ? "bg-blue" : "bg-line"}`}
       >
         <span
-          className={`absolute left-0.5 h-4 w-4 rounded-full bg-white shadow-sm ${on ? "translate-x-4" : "translate-x-0"}`}
+          className={`absolute left-0.5 h-4 w-4 rounded-full bg-white shadow-sm transition-transform duration-220 ease-[cubic-bezier(0.22,1,0.36,1)] ${on ? "translate-x-4" : "translate-x-0"}`}
         />
       </span>
       {text ? <span className={on ? "text-ink" : "text-muted"}>{text}</span> : null}

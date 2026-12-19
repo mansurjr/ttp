@@ -103,7 +103,7 @@ function StepBar({ step, maxReached, editing, onJump }: {
         className="grid grid-cols-5 gap-1.5"
       >
         {STEPS.map((item, i) => (
-          <span key={item.key} className={`h-1.5 rounded-full ${i <= step ? "bg-blue" : "bg-line-strong"}`} />
+          <span key={item.key} className={`h-1.5 rounded-full transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${i <= step ? "bg-blue" : "bg-line-strong"}`} />
         ))}
       </div>
       <ol className="hidden grid-cols-5 gap-1.5 sm:grid">

@@ -23,7 +23,7 @@ export function NavLinks({ items, label, className = "" }: { items: NavItem[]; l
             key={item.href}
             href={item.href}
             aria-current={active ? "page" : undefined}
-            className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 transition-colors ${
+            className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 transition-[background-color,color,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.97] ${
               active ? "bg-info-soft font-medium text-blue" : "text-ink hover:bg-page hover:text-blue"
             }`}
           >

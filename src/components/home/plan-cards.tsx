@@ -46,10 +46,10 @@ function PlanCard({ theme, title, value, line, href, button, className = "" }: {
   const art = ART[theme];
   return (
     <li
-      className={`@container relative flex min-h-60 flex-col overflow-hidden rounded-3xl p-6 shadow-sm ${style.card} ${className}`}
+      className={`group @container relative flex min-h-60 flex-col overflow-hidden rounded-3xl p-6 shadow-sm transition-[transform,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:shadow-[0_22px_40px_-20px_color-mix(in_oklab,var(--navy)_32%,transparent)] ${style.card} ${className}`}
     >
       <span aria-hidden="true" className={ART_BOX}>
-        <span className={`block ${art.tilt}`}>
+        <span className={`block transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-1.5 group-hover:scale-[1.04] ${art.tilt}`}>
           <Image
             src={art.src}
             alt=""

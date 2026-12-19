@@ -47,7 +47,7 @@ export function Slider({ label, valueText, value, min, max, step, thumbLabels, t
             key={i}
             aria-label={thumbLabels[i] ?? label}
             aria-valuetext={thumbValueText(thumb)}
-            className="block size-5 cursor-grab rounded-full border-2 border-blue bg-card shadow-md shadow-navy/15 transition-shadow duration-200 hover:shadow-lg active:cursor-grabbing"
+            className="block size-5 cursor-grab rounded-full border-2 border-blue bg-card shadow-md shadow-navy/15 transition-[transform,box-shadow] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-110 hover:shadow-lg active:scale-105 active:cursor-grabbing"
           />
         ))}
       </RadixSlider.Root>

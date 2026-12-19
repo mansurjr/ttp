@@ -101,17 +101,45 @@
   --landing-cta-line: #22385e;
 }
 
-/* Keep the theme toggle icon and theme-matched screenshots in sync before React mounts (zero hydration mismatch). */
-.theme-icon-sun, .theme-only-dark { display: none; }
-.theme-icon-moon { display: inline-flex; }
+/* Keep the theme toggle icon and theme-matched screenshots in sync before React mounts (zero hydration mismatch).
+   Sun/moon stay mounted and cross-morph smoothly via transform + opacity when switching themes. */
+.theme-only-dark { display: none; }
 .theme-only-light { display: block; }
-:root[data-theme="dark"] .theme-icon-sun { display: inline-flex; }
-:root[data-theme="dark"] .theme-icon-moon, :root[data-theme="dark"] .theme-only-light { display: none; }
+.theme-icon-sun,
+.theme-icon-moon {
+  position: absolute;
+  inset: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 380ms cubic-bezier(0.22, 1, 0.36, 1), opacity 260ms ease;
+}
+.theme-icon-sun { opacity: 0; transform: rotate(90deg) scale(0.35); }
+.theme-icon-moon { opacity: 1; transform: rotate(0deg) scale(1); }
+
+:root[data-theme="dark"] .theme-icon-sun { opacity: 1; transform: rotate(0deg) scale(1); }
+:root[data-theme="dark"] .theme-icon-moon { opacity: 0; transform: rotate(-90deg) scale(0.35); }
+:root[data-theme="dark"] .theme-only-light { display: none; }
 :root[data-theme="dark"] .theme-only-dark { display: block; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .theme-icon-sun { display: inline-flex; }
-  :root:not([data-theme="light"]) .theme-icon-moon, :root:not([data-theme="light"]) .theme-only-light { display: none; }
+  :root:not([data-theme="light"]) .theme-icon-sun { opacity: 1; transform: rotate(0deg) scale(1); }
+  :root:not([data-theme="light"]) .theme-icon-moon { opacity: 0; transform: rotate(-90deg) scale(0.35); }
+  :root:not([data-theme="light"]) .theme-only-light { display: none; }
   :root:not([data-theme="light"]) .theme-only-dark { display: block; }
+}
+
+/* Smooth circular View Transition wipe for ThemeToggle, plus CSS fallback for older browsers. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-new(root) {
+  z-index: 9999;
+}
+.theme-transitioning,
+.theme-transitioning * {
+  transition: background-color 280ms ease, border-color 280ms ease, color 280ms ease, box-shadow 280ms ease !important;
 }
 
 /* Brand blue text on dark surfaces uses --blue-ink (#7db0ff) for AAA contrast, while filled bg-blue stays #0f65df. */
@@ -156,22 +184,47 @@
   --font-display: var(--font-bricolage);
 }
 
-/* Motion: nothing on the page moves (no float, slide, rise, lift, tilt or zoom). The only animations are short
-   opacity fades, at most 200 ms, for things that appear (menus, sheets, new advisor bubbles, page content), and
-   the button press below. Content is visible at rest. The Radix names are kept so the pieces in
-   src/components/ui and the advisor keep working: they now fade instead of sliding or growing. */
+/* Smooth, cohesive motion tokens across the app (respecting prefers-reduced-motion below). */
+:root {
+  interpolate-size: allow-keywords;
+}
+
 @theme {
-  --animate-fade-in: fade-in 200ms ease-out;
-  --animate-collapsible-down: fade-in 180ms ease-out;
-  --animate-collapsible-up: fade-out 150ms ease-in;
-  --animate-pop-in: fade-in 180ms ease-out;
-  --animate-overlay-in: fade-in 200ms ease-out;
-  --animate-overlay-out: fade-out 150ms ease-in;
-  --animate-sheet-in: fade-in 200ms ease-out;
-  --animate-sheet-out: fade-out 150ms ease-in;
+  --animate-fade-in: rise-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-collapsible-down: collapsible-down 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-collapsible-up: collapsible-up 180ms cubic-bezier(0.4, 0, 1, 1) both;
+  --animate-pop-in: pop-in 210ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-overlay-in: fade-in 220ms ease-out both;
+  --animate-overlay-out: fade-out 180ms ease-in both;
+  --animate-sheet-in: sheet-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-sheet-out: sheet-out 220ms cubic-bezier(0.4, 0, 1, 1) both;
 
   @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
   @keyframes fade-out { from { opacity: 1; } to { opacity: 0; } }
+  @keyframes rise-in {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes pop-in {
+    from { opacity: 0; transform: translateY(-4px) scale(0.96); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes collapsible-down {
+    from { opacity: 0; height: 0; transform: translateY(-4px); }
+    to { opacity: 1; height: var(--radix-collapsible-content-height, auto); transform: translateY(0); }
+  }
+  @keyframes collapsible-up {
+    from { opacity: 1; height: var(--radix-collapsible-content-height, auto); transform: translateY(0); }
+    to { opacity: 0; height: 0; transform: translateY(-4px); }
+  }
+  @keyframes sheet-in {
+    from { transform: translateY(100%); opacity: 0.92; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  @keyframes sheet-out {
+    from { transform: translateY(0); opacity: 1; }
+    to { transform: translateY(100%); opacity: 0.92; }
+  }
 }
 
 body {
@@ -180,10 +233,15 @@ body {
   font-family: var(--font-figtree), system-ui, sans-serif;
 }
 
-/* Official TopTierPrep interaction style (TopTierPrep front-end button.tsx and index.css): pill buttons,
-   150 ms color changes, a small press, a 3 px focus ring. Nothing slides or lifts. */
-a, button, summary, input, select {
-  transition: background-color 150ms, border-color 150ms, color 150ms, box-shadow 150ms, opacity 150ms, transform 100ms;
+/* Smooth interactions: pill buttons, fluid color/shadow/border transitions, subtle hover glow and tactile press. */
+a, button, summary, input, select, textarea {
+  transition:
+    background-color 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 180ms ease,
+    transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 :focus-visible:not([data-no-focus-ring]) {
@@ -191,36 +249,61 @@ a, button, summary, input, select {
   box-shadow: 0 0 0 3px color-mix(in oklch, var(--blue) 45%, transparent);
 }
 
-/* Filled buttons and button-like links: pill shape, 80% on hover. */
+/* Filled buttons and button-like links: pill shape, soft tint and subtle glow on hover. */
 :is(a, button)[class*="bg-blue"],
 :is(a, button)[class*="bg-navy"] {
   border-radius: 9999px;
   font-weight: 500;
 }
-:is(a, button)[class*="bg-blue"]:hover { background-color: color-mix(in oklch, var(--blue) 80%, white); }
-:is(a, button)[class*="bg-navy"]:hover { background-color: color-mix(in oklch, var(--navy-solid) 85%, white); }
+:is(a, button)[class*="bg-blue"]:hover {
+  background-color: color-mix(in oklch, var(--blue) 84%, white);
+  box-shadow: 0 8px 20px -10px color-mix(in oklab, var(--blue) 65%, transparent);
+}
+:is(a, button)[class*="bg-navy"]:hover {
+  background-color: color-mix(in oklch, var(--navy-solid) 86%, white);
+  box-shadow: 0 8px 20px -10px color-mix(in oklab, var(--navy-solid) 60%, transparent);
+}
 
 /* Outlined buttons get the same shape. */
 :is(a, button)[class*="border"][class*="px-"]:not([class*="rounded-md"]):not([class*="rounded-full"]) {
   border-radius: 9999px;
 }
 
-/* The one movement we keep: a tiny press on buttons. */
+/* Tactile press feedback on interactive controls. */
 button:active:not(:disabled),
 :is(a)[class*="bg-blue"]:active,
 :is(a)[class*="bg-navy"]:active {
-  transform: scale(0.98);
+  transform: scale(0.97);
 }
 
 button:disabled { opacity: 0.5; pointer-events: none; }
 
-/* Page content fades in (opacity only, 200 ms); cards get a soft shadow on hover and stay in place. */
-main > * { animation: fade-in 200ms ease-out both; }
-section.rounded-xl { transition: box-shadow 150ms; }
-section.rounded-xl:hover { box-shadow: 0 6px 20px -8px color-mix(in oklch, var(--navy) 25%, transparent); }
+/* Page content rises softly into view; panels gain gentle border/shadow elevation on hover. */
+main > * { animation: rise-in 280ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+section.rounded-xl,
+section.rounded-2xl,
+section.rounded-3xl {
+  transition:
+    box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+section.rounded-xl:hover {
+  box-shadow: 0 12px 28px -14px color-mix(in oklab, var(--navy) 26%, transparent);
+}
+section.rounded-2xl:hover {
+  box-shadow:
+    0 2px 6px color-mix(in oklab, var(--navy) 6%, transparent),
+    0 18px 38px -18px color-mix(in oklab, var(--navy) 24%, transparent);
+}
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
 }
 
 /* A row that scrolls sideways on phones (menus, section tabs) instead of wrapping into many lines. */

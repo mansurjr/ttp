@@ -9,7 +9,7 @@ export interface FaqItem {
   a: string;
 }
 
-/** Opens in place with a short opacity fade (no height animation, matching globals.css motion rules). */
+/** Opens and closes smoothly using a CSS grid-rows transition and rotating chevron. */
 export function LandingFaq({ items }: { items: readonly FaqItem[] }) {
   const [openIds, setOpenIds] = useState<Record<string, boolean>>({});
 
@@ -49,11 +49,17 @@ export function LandingFaq({ items }: { items: readonly FaqItem[] }) {
                 <Icon icon={icons.expand} size={18} className="lp-faq-chev" />
               </button>
             </h3>
-            {open ? (
-              <div id={answerId} role="region" aria-labelledby={item.id} className="lp-faq-a motion-safe:animate-fade-in">
+            <div
+              id={answerId}
+              role="region"
+              aria-labelledby={item.id}
+              className={`lp-faq-panel ${open ? "is-open" : ""}`}
+              inert={!open}
+            >
+              <div className="lp-faq-a">
                 <p className="m-0">{item.a}</p>
               </div>
-            ) : null}
+            </div>
           </div>
         );
       })}

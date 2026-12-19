@@ -20,7 +20,7 @@ export function ExpandableCard({ header, children, toggleLabel, className = "" }
           aria-label={toggleLabel}
           className="-mr-1.5 flex size-9 shrink-0 items-center justify-center rounded-full text-muted transition-colors hover:text-blue data-[state=open]:text-blue sm:-mr-2"
         >
-          <span className="group-data-[state=open]/card:rotate-180">
+          <span className="inline-flex transition-transform duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] group-data-[state=open]/card:rotate-180">
             <Icon icon={icons.expand} size={18} />
           </span>
         </Collapsible.Trigger>

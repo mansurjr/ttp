@@ -4,6 +4,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Award01Icon, ListViewIcon, Shield01Icon } from "@hugeicons/core-free-icons";
 import { signInWithGoogle } from "@/app/(auth)/actions";
+import { FamilyLanguages } from "@/components/landing/family-languages";
 import { LandingFaq } from "@/components/landing/faq";
 import { Icon, icons } from "@/components/ui/icons";
 import { AFTER_SIGN_IN } from "@/config/auth";
@@ -85,25 +86,25 @@ export default async function LandingPage() {
         <div className="lp-stage">
           <div className="lp-blob" aria-hidden="true" />
           <div className="lp-pc-wrap">
-            <figure className="lp-pcard" role="img" aria-label={m.hero.cardAria}>
-              <div className="lp-pc-head" aria-hidden="true">
+            <div className="lp-pcard" role="region" aria-label={m.hero.cardAria}>
+              <div className="lp-pc-head">
                 <span className="lp-pc-title">{m.hero.cardTitle}</span>
               </div>
-              <div className="lp-pc-tile lp-pc-blue" aria-hidden="true">
+              <div className="lp-pc-tile lp-pc-blue">
                 <span className="lp-pc-label">{m.hero.matchesLabel}</span>
                 <span className="lp-pc-big">{m.hero.matchesCount}</span>
                 <span className="lp-pc-sub">{m.hero.matchesSub}</span>
-                <span className="lp-pc-btn">
+                <Link href="/matches" className="lp-pc-btn">
                   {m.hero.matchesButton}
                   <Icon icon={icons.next} size={14} />
-                </span>
+                </Link>
               </div>
-              <div className="lp-pc-tile lp-pc-navy" aria-hidden="true">
+              <div className="lp-pc-tile lp-pc-navy">
                 <span className="lp-pc-label">{m.hero.costLabel}</span>
                 <span className="lp-pc-mid">{m.hero.costValue}</span>
                 <span className="lp-pc-sub">{m.hero.costSub}</span>
               </div>
-            </figure>
+            </div>
 
             <div className="lp-tilt-wrap" aria-hidden="true">
               <div className="lp-tilt">
@@ -202,8 +203,8 @@ export default async function LandingPage() {
                 <span className="lp-count">{m.matches.count}</span>
               </div>
               <div className="lp-m-row">
-                {m.matches.cards.map((card, i) => (
-                  <article key={card.name} className={`lp-mcard ${i > 0 ? "ghost" : ""}`} aria-hidden={i > 0 ? true : undefined}>
+                {m.matches.cards.map((card) => (
+                  <article key={card.slug} className="lp-mcard">
                     <div className="lp-mc-top">
                       <div>
                         <h3 className="lp-mc-name">{card.name}</h3>
@@ -232,12 +233,10 @@ export default async function LandingPage() {
                         </li>
                       ))}
                     </ul>
-                    {i === 0 ? (
-                      <span className="lp-mc-btn">
-                        {m.matches.detailsButton}
-                        <Icon icon={icons.next} size={15} />
-                      </span>
-                    ) : null}
+                    <Link href={`/universities/${card.slug}`} className="lp-mc-btn">
+                      {m.matches.detailsButton}
+                      <Icon icon={icons.next} size={15} />
+                    </Link>
                   </article>
                 ))}
               </div>
@@ -363,17 +362,17 @@ export default async function LandingPage() {
                   <p>{m.advisor.answer}</p>
                 </div>
                 <p className="lp-chat-next">{m.advisor.nextLabel}</p>
-                <span className="lp-sugg">
+                <Link href="/advisor" className="lp-sugg">
                   {m.advisor.nextPrompt}
                   <Icon icon={icons.next} size={15} className="text-muted" />
-                </span>
+                </Link>
               </div>
-              <div className="lp-chat-input" aria-hidden="true">
+              <Link href="/advisor" className="lp-chat-input">
                 <span>{m.advisor.inputPlaceholder}</span>
-                <span className="lp-send">
+                <span className="lp-send" aria-hidden="true">
                   <Icon icon={icons.send} size={16} />
                 </span>
-              </div>
+              </Link>
             </aside>
           </div>
         </div>
@@ -401,13 +400,7 @@ export default async function LandingPage() {
             {m.family.title}
           </h2>
           <p className="lp-lead">{m.family.lead}</p>
-          <div className="lp-chips">
-            {m.family.chips.map((chip) => (
-              <span key={chip.label} className={`lp-chip ${chip.active ? "lp-chip-on" : ""}`}>
-                {chip.label}
-              </span>
-            ))}
-          </div>
+          <FamilyLanguages chips={m.family.chips} />
         </div>
       </section>
 
