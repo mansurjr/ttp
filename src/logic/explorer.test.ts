@@ -18,6 +18,7 @@ const item = (name: string, extra: Partial<ExplorerItem> = {}): ExplorerItem => 
   country: "United States",
   countryCode: "US",
   city: null,
+  logo: null,
   tier: "official_bulk",
   type: "private_nonprofit",
   admitRate: null,
@@ -85,6 +86,7 @@ describe("toExplorerItem: database row to list item", () => {
       programCount: 4,
       nextDeadline: { date: "2027-01-04", round: "regular", sourceId: "s-deadline" }, // the 1 Nov deadline has passed
       website: "https://www.mit.edu/",
+      logo: null,
       funding: { kind: "policy", coversLiving: true },
     });
   });

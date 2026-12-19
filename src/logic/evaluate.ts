@@ -34,6 +34,7 @@ export interface UniversityRow {
   country: string;
   city: string | null;
   website: string | null;
+  logo_url?: string | null;
   admissions_url: string | null;
   admit_rate: number | null;
   admit_rate_source_id: string | null;

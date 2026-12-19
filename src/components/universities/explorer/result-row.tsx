@@ -3,6 +3,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { ExpandableCard } from "@/components/ui/expandable";
+import { UniversityLogo } from "@/components/universities/logo";
 import { Icon, icons } from "@/components/ui/icons";
 import { SourceLabel } from "@/components/ui/ui";
 import { ut } from "@/content/universities";
@@ -10,7 +11,7 @@ import { date, moneyRange } from "@/lib/format";
 import { isBindingRound, type ExplorerItem } from "@/logic/explorer";
 import type { SourceLite } from "@/services/explorer";
 import { label, originalRange } from "../format";
-import { admitStat, deadlineStat, initials, satStat, tuitionStat, type Stat } from "./format";
+import { admitStat, deadlineStat, satStat, tuitionStat, type Stat } from "./format";
 
 const e = ut.explorer;
 const d = e.details;
@@ -110,9 +111,7 @@ export function ResultRow({ item, sources, rates, rateDates }: {
   const header = (
     <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:gap-6">
       <div className="flex min-w-0 flex-1 items-center gap-3.5">
-        <span aria-hidden="true" className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-page font-display text-base font-semibold text-navy ring-1 ring-line">
-          {initials(item.name)}
-        </span>
+        <UniversityLogo logo={item.logo} name={item.name} />
         <div className="min-w-0">
           <h3 className="truncate font-medium text-navy" title={item.name}>
             <Link href={`/universities/${item.slug}`} className="hover:text-blue hover:underline">{item.name}</Link>

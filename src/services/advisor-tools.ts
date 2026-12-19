@@ -83,7 +83,8 @@ export function taskViews(ctx: ToolContext, tasks: readonly SuggestedTask[]): Ad
 // client writes it, keyed by the profile ID from the session. Each change is a compare-and-set: the update only
 // lands if the number is still the one we read, so parallel requests cannot lose a count or pass the limit.
 
-const CHANGE_ATTEMPTS = 6;
+const CHANGE_ATTEMPTS = 8;
+const CHANGE_WAIT_MS = 40;
 type UsageColumn = "questions" | "tokens";
 
 /**
@@ -94,7 +95,9 @@ async function changeUsage(profileId: string, column: UsageColumn, change: (curr
   const admin = createAdminClient();
   const date = todayIso();
   for (let attempt = 0; attempt < CHANGE_ATTEMPTS; attempt++) {
-    const read = await admin.from("ai_usage").select(column).eq("profile_id", profileId).eq("date", date).maybeSingle<Record<UsageColumn, number>>();
+    // Next.js memoizes identical GET fetches during a Server Component render (My Profile). A fresh signal opts
+    // this read out, so every attempt reads the number as it is now, not as it was at the first read.
+    const read = await admin.from("ai_usage").select(column).eq("profile_id", profileId).eq("date", date).abortSignal(new AbortController().signal).maybeSingle<Record<UsageColumn, number>>();
     if (read.error) return "unavailable";
     if (!read.data) {
       // First AI job today: create the row once. A parallel request may create it first, which is fine.
@@ -108,7 +111,9 @@ async function changeUsage(profileId: string, column: UsageColumn, change: (curr
     const saved = await admin.from("ai_usage").update({ [column]: next }).eq("profile_id", profileId).eq("date", date).eq(column, current).select(column);
     if (saved.error) return "unavailable";
     if (saved.data?.length === 1) return next;
-    // Another request changed the number between our read and our write: read it again.
+    // Another request changed the number between our read and our write: wait a moment (random, so parallel
+    // requests spread out) and read it again.
+    await new Promise((resolve) => setTimeout(resolve, Math.random() * CHANGE_WAIT_MS * (attempt + 1)));
   }
   return "unavailable";
 }

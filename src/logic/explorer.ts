@@ -42,6 +42,8 @@ export interface ExplorerItem {
   /** The next application deadline that is still open, preferring rounds that are not binding. */
   nextDeadline: { date: string; round: string; sourceId: string | null } | null;
   website: string | null;
+  /** https link to the logo image, or null: the row then shows the initials. */
+  logo: string | null;
   /** Hand-checked universities only: bulk data has no award data. */
   funding: { kind: FundingKind; coversLiving: boolean } | null;
 }
@@ -57,6 +59,7 @@ export interface ExplorerRow {
   data_tier: string;
   type: string | null;
   website: string | null;
+  logo_url?: string | null;
   admit_rate: number | null;
   costs: { category: string; amount_min: number | null; amount_max: number | null; currency: string; academic_year: string | null; payment_frequency: string | null; source_id: string | null }[];
   requirements: { type: string; policy: string; minimum: number | null; range_low: number | null; range_high: number | null }[];
@@ -142,6 +145,7 @@ export function toExplorerItem(row: ExplorerRow, rates: Record<string, number>, 
     programCount: row.programs.length,
     nextDeadline: next ? { date: next.date, round: next.round, sourceId: next.source_id } : null,
     website: row.website,
+    logo: row.logo_url?.startsWith("https://") ? row.logo_url : null,
     funding: fundingOf(row),
   };
 }

@@ -40,7 +40,7 @@ type Db = ReturnType<typeof publicClient>;
 // Only the columns the list needs. Embedded rows are filtered on the server, so programs stay small.
 const SOURCE = "source:sources(id, url, status, checked_on, academic_year)";
 const COLUMNS = [
-  "id, slug, name, country, country_code, city, data_tier, type, website, admit_rate",
+  "id, slug, name, country, country_code, city, data_tier, type, website, logo_url, admit_rate",
   `costs(category, amount_min, amount_max, currency, academic_year, payment_frequency, source_id, ${SOURCE})`,
   "requirements(type, policy, minimum, range_low, range_high)",
   `deadlines(kind, date, round, source_id, ${SOURCE})`,
@@ -61,6 +61,7 @@ const Row = z.object({
   data_tier: z.string(),
   type: z.string().nullable(),
   website: z.string().nullable(),
+  logo_url: z.string().nullable().optional(),
   admit_rate: num,
   costs: z.array(z.object({
     category: z.string(), amount_min: num, amount_max: num, currency: z.string(), academic_year: z.string().nullable(),

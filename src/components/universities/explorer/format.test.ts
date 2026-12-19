@@ -4,7 +4,7 @@ import type { ExplorerItem } from "@/logic/explorer";
 import { admitStat, deadlineStat, initials, satStat, shortDate, tuitionStat } from "./format";
 
 const base: ExplorerItem = {
-  id: "u", slug: "u", name: "U", country: "United States", countryCode: "US", city: null, tier: "official_bulk", type: null,
+  id: "u", slug: "u", name: "U", country: "United States", countryCode: "US", city: null, tier: "official_bulk", type: null, logo: null,
   admitRate: null, tuition: null, tuitionWaived: null, sat: null, satMinimum: null, satPolicy: "unknown",
   majorGroups: [], programCount: 0, nextDeadline: null, website: null, funding: null,
 };

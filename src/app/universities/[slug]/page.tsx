@@ -7,6 +7,7 @@ import { z } from "zod";
 import { startDemo } from "@/app/actions";
 import { Compare } from "@/components/universities/compare";
 import { CostXray } from "@/components/universities/cost-xray";
+import { UniversityLogo } from "@/components/universities/logo";
 import { Deadlines, mainSource, Overview, Parts, Programs, Requirements, Sources } from "@/components/universities/facts";
 import { FutureProof } from "@/components/universities/futureproof";
 import { Costs, Funding } from "@/components/universities/money";
@@ -85,12 +86,15 @@ export default async function UniversityPage({ params }: { params: Promise<{ slu
           )}
           {source ? <SourceLabel source={source} prominent /> : null}
         </div>
-        <div>
+        <div className="flex items-start gap-4">
+          <UniversityLogo logo={u.logo_url?.startsWith("https://") ? u.logo_url : null} name={u.name} size={64} />
+          <div className="min-w-0">
           <h1 className="font-display text-3xl font-semibold tracking-tight text-navy sm:text-4xl">{u.name}</h1>
           <p className="mt-2 flex items-center gap-1.5 text-muted">
             <Icon icon={icons.location} size={15} />
             {[u.city, u.country].filter(Boolean).join(", ")}
           </p>
+          </div>
         </div>
         <nav aria-label={ut.page.sectionsLabel} className="scroll-row -mx-4 flex gap-2 px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
           {card ? <a href="#futureproof" className={`${BUTTON.primarySmall} shrink-0 whitespace-nowrap`}>{ut.page.analyze}</a> : null}
