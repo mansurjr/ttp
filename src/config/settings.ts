@@ -26,7 +26,8 @@ export const READINESS_SCORE = {
 export const LEVEL_ADMIT_RATE = { ambitiousBelow: 0.2, moreAccessibleAbove: 0.5 } as const;
 
 export const OPPORTUNITY_ENGINE = {
-  minDaysForScorePath: 45,
+  // Score paths need time before the deadline (spec 2.4 step 8). IELTS results come within days, the SAT takes longer.
+  minDaysForScorePath: { sat: 45, ielts: 30 },
   effortPoints: { addCountry: 1, sat25: 1, sat50: 2, ielts05: 2, relatedMajor: 2, sat100: 3, nextYear: 3 },
 } as const;
 
