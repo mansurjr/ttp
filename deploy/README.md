@@ -1,7 +1,7 @@
 # Deploy notes
 
-The app runs from `deploy/docker-compose.app.yml` (see the comment at its top). This file covers automatic deploys
-and email.
+The app runs from `deploy/docker-compose.app.yml` (see the comment at its top). This file covers automatic deploys,
+email and the admin panel.
 
 ## Automatic deploys
 
@@ -189,3 +189,24 @@ What the templates link to:
 GoTrue keeps an audit log with the email of every sign-in. "Delete my account" removes the deleted user's rows
 (`forget_deleted_auth_users()` above). If your GoTrue version supports it, `GOTRUE_AUDIT_LOG_DISABLE_POSTGRES=true`
 stops writing those rows to the database at all.
+
+## Admin panel
+
+`/admin` shows every user (with full emails), their countries, growth and usage. It was asked for by the owner for
+the jury (20 Dec 2026) and is not in the spec. For everyone who is not an admin it is a plain 404, and there is no
+link to it in the main menu: admins get an "Admin" button at the top right.
+
+Sign-up confirms emails without a link on this server, so an email address alone proves nothing. Add to
+`/opt/toptierprep/app.env`, then `up -d` again:
+
+```sh
+ADMIN_USER_IDS=<uuid>,<uuid>        # auth.users.id, comma-separated; works with any sign-in method
+ADMIN_GOOGLE_EMAILS=owner@gmail.com # comma-separated; only counts when that account signs in with Google
+```
+
+Both empty or missing = nobody is admin. An email in `ADMIN_GOOGLE_EMAILS` opens the panel only when the account has a
+Google sign-in for that same address and was not first made with a password (someone could have signed up with that
+address before the owner). For such an account use its ID: `select id from auth.users where email = '...';`.
+
+Local review without signing in: `ADMIN_DEV_PREVIEW=on` in `.env.local` opens `/admin` on `npm run dev` only. A
+production build ignores it.
