@@ -1,4 +1,5 @@
 // One card in the Matches list (spec F5): score, level, reasons, one warning, Where You Stand, Cost X-Ray, deadline.
+import { Icon, icons } from "@/components/ui/icons";
 import Link from "next/link";
 import { Badge, Card, LEVEL_TONE } from "@/components/ui/ui";
 import { matchesText as m } from "@/content/matches";
@@ -115,7 +116,7 @@ export function MatchCard({ record, card, student, rateDates }: { record: Univer
       <DeadlineLine next={card.nextDeadline} record={record} />
 
       <Link href={`/universities/${record.university.slug}`} className="mt-auto text-sm font-medium text-blue hover:underline">
-        {m.card.details} →
+        {m.card.details} <Icon icon={icons.next} size={14} />
       </Link>
     </Card>
   );

@@ -1,5 +1,6 @@
 // University page sections without money (spec F4): overview, programs, requirements, deadlines,
 // "What you must send" and sources. Every fact shows its source label.
+import { Icon, icons } from "@/components/ui/icons";
 import type { ReactNode } from "react";
 import { Badge, Card, SourceLabel } from "@/components/ui/ui";
 import { ut } from "@/content/universities";
@@ -36,7 +37,7 @@ function ExternalLink({ href }: { href: string | null }) {
   if (!href) return <span className="text-muted">{p.notConfirmed}</span>;
   return (
     <a href={href} target="_blank" rel="noopener noreferrer" className="break-all text-blue hover:underline">
-      {href.replace(/^https?:\/\//, "").replace(/\/$/, "")} ↗
+      {href.replace(/^https?:\/\//, "").replace(/\/$/, "")} <Icon icon={icons.external} size={13} />
     </a>
   );
 }
@@ -188,7 +189,7 @@ export function Sources({ record }: { record: UniversityRecord }) {
             <li key={s.id} className="flex flex-col gap-1 py-3 first:pt-0 last:pb-0 sm:flex-row sm:items-start sm:justify-between">
               <div className="min-w-0 text-sm">
                 <a href={s.url} target="_blank" rel="noopener noreferrer" className="break-all font-medium text-blue hover:underline">
-                  {s.page_title ?? s.url} ↗
+                  {s.page_title ?? s.url} <Icon icon={icons.external} size={13} />
                 </a>
                 <p className="text-muted">
                   {p.checkedOn} {date(s.checked_on)}{s.academic_year ? ` · ${p.academicYear} ${s.academic_year}` : ""}

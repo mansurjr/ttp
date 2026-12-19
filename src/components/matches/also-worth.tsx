@@ -1,5 +1,6 @@
 // "Also worth a look" (spec F13 via 2.4): a good option outside the chosen countries, the Hidden Gem hint.
 // These stay out of the three lists (spec 4.1), but they never disappear.
+import { Icon, icons } from "@/components/ui/icons";
 import Link from "next/link";
 import { Badge, Card } from "@/components/ui/ui";
 import { matchesText as m } from "@/content/matches";
@@ -27,10 +28,10 @@ export function AlsoWorthCard({ record, card, student, rateDates }: { record: Un
       <DeadlineLine next={card.nextDeadline} record={record} />
       <div className="mt-auto flex flex-wrap gap-x-4 gap-y-2 text-sm font-medium">
         <Link href="/next-move" className="text-blue hover:underline">
-          {m.sections.alsoWorthLink} →
+          {m.sections.alsoWorthLink} <Icon icon={icons.next} size={14} />
         </Link>
         <Link href={`/universities/${record.university.slug}`} className="text-blue hover:underline">
-          {m.card.details} →
+          {m.card.details} <Icon icon={icons.next} size={14} />
         </Link>
       </div>
     </Card>

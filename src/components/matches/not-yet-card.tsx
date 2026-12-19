@@ -1,4 +1,5 @@
 // A "Not Yet" card (spec F5): what blocks the student, and a Score Target that turns it into a goal.
+import { Icon, icons } from "@/components/ui/icons";
 import Link from "next/link";
 import { Card } from "@/components/ui/ui";
 import { matchesText as m } from "@/content/matches";
@@ -36,7 +37,7 @@ function TargetBox({ target, university }: { target: ScoreTarget; university: st
         title={m.prep.note}
         className="inline-flex shrink-0 items-center justify-center rounded-md bg-blue px-3 py-1.5 text-sm font-medium text-white hover:bg-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue"
       >
-        {target.prep === "sat" ? m.prep.sat : m.prep.english} ↗
+        {target.prep === "sat" ? m.prep.sat : m.prep.english} <Icon icon={icons.external} size={13} />
       </a>
     </div>
   );
@@ -76,7 +77,7 @@ export function NotYetCard({ record, card, student }: { record: UniversityRecord
       </div>
       <DeadlineLine next={card.nextDeadline} record={record} />
       <Link href={`/universities/${record.university.slug}`} className="mt-auto text-sm font-medium text-blue hover:underline">
-        {m.card.details} →
+        {m.card.details} <Icon icon={icons.next} size={14} />
       </Link>
     </Card>
   );

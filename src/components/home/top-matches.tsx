@@ -1,4 +1,5 @@
 // Top 3 matches on Home (spec F22): small cards that open the full university page.
+import { Icon, icons } from "@/components/ui/icons";
 import Link from "next/link";
 import { Badge, Card, LEVEL_TONE, SourceLabel } from "@/components/ui/ui";
 import { homeText } from "@/content/home";
@@ -52,7 +53,7 @@ export function TopMatches({ items }: { items: EvaluatedUniversity[] }) {
     <section>
       <div className="mb-3 flex items-center justify-between gap-3">
         <h2 className="text-base font-semibold text-navy">{text.title}</h2>
-        <Link href="/matches" className="text-sm font-medium text-blue hover:underline">{text.seeAll} →</Link>
+        <Link href="/matches" className="text-sm font-medium text-blue hover:underline">{text.seeAll} <Icon icon={icons.next} size={14} /></Link>
       </div>
       {items.length ? (
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">

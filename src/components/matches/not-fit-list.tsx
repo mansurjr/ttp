@@ -1,5 +1,6 @@
 // "Not a Fit" (spec F5): closed by default, but the student can open it and read every reason.
 // Nothing disappears silently.
+import { Icon, icons } from "@/components/ui/icons";
 import Link from "next/link";
 import { Disclosure } from "@/components/ui/disclosure";
 import { matchesText as m } from "@/content/matches";
@@ -35,7 +36,7 @@ export function NotFitList({ items }: { items: { record: UniversityRecord; card:
               </ul>
             </div>
             <Link href={`/universities/${record.university.slug}`} className="shrink-0 text-sm font-medium text-blue hover:underline">
-              {m.card.details} →
+              {m.card.details} <Icon icon={icons.next} size={14} />
             </Link>
           </li>
         ))}

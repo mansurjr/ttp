@@ -1,5 +1,6 @@
 // University page (spec F4), with the Cost X-Ray (F6), funding check (F7) and FutureProof (2.5)
 // for a logged-in student. Public facts work without login.
+import { Icon, icons } from "@/components/ui/icons";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
@@ -57,11 +58,11 @@ export default async function UniversityPage({ params }: { params: Promise<{ slu
 
   return (
     <div className="flex flex-col gap-6">
-      <Link href="/universities" className="text-sm text-blue hover:underline">← {ut.page.back}</Link>
+      <Link href="/universities" className="text-sm text-blue hover:underline"><Icon icon={icons.back} size={14} className="mr-1" />{ut.page.back}</Link>
 
       <header className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center gap-2">
-          {isChecked ? <Badge tone="ok">✅ {ut.explorer.checkedBadge}</Badge> : <Badge tone="info">🕒 {ut.explorer.lastCycleBadge}</Badge>}
+          {isChecked ? <Badge tone="ok"><Icon icon={icons.verified} size={13} className="mr-1" />{ut.explorer.checkedBadge}</Badge> : <Badge tone="info"><Icon icon={icons.lastCycle} size={13} className="mr-1" />{ut.explorer.lastCycleBadge}</Badge>}
           {!isChecked ? <span className="text-xs text-muted">{ut.explorer.bulkNote}</span> : null}
         </div>
         <h1 className="text-2xl font-semibold text-navy sm:text-3xl">{u.name}</h1>

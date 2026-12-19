@@ -1,4 +1,5 @@
 // Home (spec F22). It answers one question: "What should I do now?"
+import { Icon, icons } from "@/components/ui/icons";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { signOut } from "@/app/actions";
@@ -36,7 +37,7 @@ export default async function DashboardPage() {
             href="/matches"
             className="inline-flex items-center justify-center rounded-lg bg-blue px-5 py-3 text-sm font-semibold text-white hover:bg-blue/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue"
           >
-            {text.continueButton} →
+            {text.continueButton} <Icon icon={icons.next} size={14} />
           </Link>
           <form action={signOut}>
             <PendingButton pendingText={text.signOut} variant="quiet">{text.signOut}</PendingButton>

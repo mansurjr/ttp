@@ -1,4 +1,5 @@
 "use client";
+import { Icon, icons } from "@/components/ui/icons";
 import { Toggle } from "@/components/ui/toggle";
 // FutureProof Stress Test and Year by year (spec 2.5, F30). Runs src/logic/funding.ts in the browser,
 // so every number changes at once with no page reload.
@@ -151,7 +152,7 @@ export function FutureProof({ costLines, fundingBlocks, years, costsComplete }: 
       <div aria-live="polite" className="flex flex-col gap-2">
         {flags.map((flag) => (
           <p key={flag.blockId} className="rounded-lg border border-warn/30 bg-warn-soft px-3 py-2 text-sm text-warn">
-            ⚠️ {fp.dependsOn(nameOf(flag.blockId), moneyRange(flag.gapWithout))}
+            <Icon icon={icons.warning} size={15} className="mr-1.5" />{fp.dependsOn(nameOf(flag.blockId), moneyRange(flag.gapWithout))}
           </p>
         ))}
         {first?.unusable.filter((u) => u.amount.high > 0).map((u) => (

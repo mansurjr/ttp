@@ -1,4 +1,5 @@
 // Landing buttons (spec F1). A visitor with a session sees "Continue" instead of the demo buttons.
+import { Icon, icons } from "@/components/ui/icons";
 import Link from "next/link";
 import { startDemo } from "@/app/actions";
 import { landingText as text } from "@/content/home";
@@ -15,7 +16,7 @@ export async function HeroActions() {
           href="/dashboard"
           className="inline-flex w-full items-center justify-center rounded-lg bg-blue px-5 py-3 text-sm font-semibold text-white hover:bg-blue/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue sm:w-auto sm:self-start"
         >
-          {text.continueButton} →
+          {text.continueButton} <Icon icon={icons.next} size={14} />
         </Link>
         <p className="text-sm text-muted">{text.continueNote}</p>
       </div>

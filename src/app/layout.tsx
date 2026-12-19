@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Bricolage_Grotesque, Figtree } from "next/font/google";
 import Link from "next/link";
+import { Icon, icons } from "@/components/ui/icons";
 import { t } from "@/content/en";
 import "./globals.css";
 
@@ -15,10 +16,10 @@ export const metadata: Metadata = {
 
 // Only screens that work are in the menu (spec 3.1).
 const NAV = [
-  { href: "/dashboard", label: t.nav.home, icon: "/icons/home.svg" },
-  { href: "/matches", label: t.nav.matches, icon: "/icons/matches.svg" },
-  { href: "/next-move", label: t.nav.nextMove, icon: "/icons/next-move.svg" },
-  { href: "/universities", label: t.nav.universities, icon: "/icons/universities.svg" },
+  { href: "/dashboard", label: t.nav.home, icon: icons.home },
+  { href: "/matches", label: t.nav.matches, icon: icons.matches },
+  { href: "/next-move", label: t.nav.nextMove, icon: icons.nextMove },
+  { href: "/universities", label: t.nav.universities, icon: icons.universities },
 ];
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -35,8 +36,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <nav className="flex flex-wrap gap-1 text-sm">
               {NAV.map((item) => (
                 <Link key={item.href} href={item.href} className="flex items-center gap-1.5 rounded-md px-3 py-1.5 text-ink hover:bg-page hover:text-blue">
-                  {/* eslint-disable-next-line @next/next/no-img-element -- small official SVG icon */}
-                  <img src={item.icon} alt="" width={18} height={18} aria-hidden="true" />
+                  <Icon icon={item.icon} size={17} className="text-muted" />
                   {item.label}
                 </Link>
               ))}

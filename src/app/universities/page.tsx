@@ -1,4 +1,5 @@
 // Public University Explorer (spec F21). No login needed.
+import { Icon, icons } from "@/components/ui/icons";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { z } from "zod";
@@ -83,11 +84,11 @@ export default async function UniversitiesPage({ searchParams }: { searchParams:
       {pages > 1 ? (
         <nav aria-label="Pages" className="flex items-center justify-between gap-3 text-sm">
           {page > 1 ? (
-            <Link href={pageHref(q, page - 1)} className="rounded-lg border border-line bg-card px-4 py-2 text-ink hover:text-blue">← {e.previous}</Link>
+            <Link href={pageHref(q, page - 1)} className="rounded-lg border border-line bg-card px-4 py-2 text-ink hover:text-blue"><Icon icon={icons.back} size={14} className="mr-1" />{e.previous}</Link>
           ) : <span />}
           <span className="text-muted">{e.page(Math.min(page, pages), pages)}</span>
           {page < pages ? (
-            <Link href={pageHref(q, page + 1)} className="rounded-lg border border-line bg-card px-4 py-2 text-ink hover:text-blue">{e.next} →</Link>
+            <Link href={pageHref(q, page + 1)} className="rounded-lg border border-line bg-card px-4 py-2 text-ink hover:text-blue">{e.next} <Icon icon={icons.next} size={14} className="ml-1" /></Link>
           ) : <span />}
         </nav>
       ) : null}

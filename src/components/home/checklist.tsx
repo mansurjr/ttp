@@ -1,4 +1,5 @@
 // "Getting started" (spec F22). Code ticks each item from real data, no AI.
+import { Icon, icons } from "@/components/ui/icons";
 import Link from "next/link";
 import { Badge, Card } from "@/components/ui/ui";
 import { homeText } from "@/content/home";
@@ -42,7 +43,7 @@ export function Checklist({ facts, firstXrayHref }: { facts: ChecklistFacts; fir
                 aria-hidden="true"
                 className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-xs ${item.done ? "bg-ok text-white" : "border border-line text-transparent"}`}
               >
-                ✓
+                <Icon icon={icons.done} size={12} />
               </span>
               {item.href && !item.done ? (
                 <Link href={item.href} className="text-sm text-blue hover:underline">{text.items[item.key]}</Link>

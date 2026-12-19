@@ -84,7 +84,7 @@ export const nm = {
     year: (year: number) => `Start in ${year} instead`,
     major: (major: string) => `Try your second-choice major: ${major}`,
   },
-  nowTarget: "Now → Target",
+  nowTarget: "Now and target",
   field: { sat: "SAT", ielts: "IELTS", countries: "Countries", year: "Start year", major: "Major" },
   anyCountry: "Any country",
   newPrograms: "New programs meeting requirements",

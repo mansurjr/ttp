@@ -1,4 +1,5 @@
 // The Explorer list (spec F21). A table on a laptop, cards on a phone (spec 3.2: 390 px).
+import { Icon, icons } from "@/components/ui/icons";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Badge, SourceLabel } from "@/components/ui/ui";
@@ -18,8 +19,8 @@ export interface ExplorerItem {
 
 function TierBadge({ row }: { row: ExplorerRow }) {
   return row.data_tier === MATCHING_DATA_TIER
-    ? <Badge tone="ok">✅ {ut.explorer.checkedBadge}</Badge>
-    : <Badge tone="info">🕒 {ut.explorer.lastCycleBadge}</Badge>;
+    ? <Badge tone="ok"><Icon icon={icons.verified} size={13} className="mr-1" />{ut.explorer.checkedBadge}</Badge>
+    : <Badge tone="info"><Icon icon={icons.lastCycle} size={13} className="mr-1" />{ut.explorer.lastCycleBadge}</Badge>;
 }
 
 function NotConfirmed() {

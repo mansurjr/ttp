@@ -1,4 +1,5 @@
 // Small shared UI pieces. Color always comes with text (spec 3.2).
+import { Icon, icons } from "@/components/ui/icons";
 import type { ReactNode } from "react";
 import { t } from "@/content/en";
 
@@ -30,16 +31,16 @@ export function PageTitle({ title, subtitle }: { title: string; subtitle?: strin
 }
 
 const STATUS_TONE: Record<string, Tone> = { verified: "ok", last_cycle: "info", unverified: "warn", not_confirmed: "off" };
-const STATUS_MARK: Record<string, string> = { verified: "✅", last_cycle: "🕒", unverified: "⚠️", not_confirmed: "❔" };
+const STATUS_ICON = { verified: icons.verified, last_cycle: icons.lastCycle, unverified: icons.warning, not_confirmed: icons.unknown };
 
 /** The small source label on every fact (spec F4). A click opens the official page. */
 export function SourceLabel({ source }: { source?: { url: string; status: string; checked_on: string; academic_year: string | null } | null }) {
-  if (!source) return <Badge tone="off">❔ {t.status.not_confirmed}</Badge>;
+  if (!source) return <Badge tone="off"><Icon icon={icons.unknown} size={13} className="mr-1" />{t.status.not_confirmed}</Badge>;
   const label = t.status[source.status as keyof typeof t.status] ?? source.status;
   return (
     <a href={source.url} target="_blank" rel="noopener noreferrer" className="inline-flex" title={`Checked ${source.checked_on}${source.academic_year ? `, ${source.academic_year}` : ""}`}>
       <Badge tone={STATUS_TONE[source.status] ?? "off"}>
-        {STATUS_MARK[source.status]} {label} ↗
+        <Icon icon={STATUS_ICON[source.status as keyof typeof STATUS_ICON] ?? icons.unknown} size={13} className="mr-1" />{label}<Icon icon={icons.external} size={12} className="ml-0.5 opacity-70" />
       </Badge>
     </a>
   );

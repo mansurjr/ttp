@@ -1,4 +1,5 @@
 // One pathway card (spec 2.4 screen): action, Now → Target, what it opens, money effect, deadline, sources.
+import { Icon, icons } from "@/components/ui/icons";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { AWARD_TONE, Badge, Card, SourceLabel } from "@/components/ui/ui";
@@ -126,7 +127,7 @@ export function PathCard({ path, best = false, sources, ctx }: { path: Opportuni
       <dl className="mt-4 space-y-3 text-sm">
         <Row label={nm.nowTarget}>
           <span className="text-muted">{move.label}: </span>
-          {move.now} <span aria-hidden="true">→</span> <strong className="text-navy">{move.target}</strong>
+          {move.now} <Icon icon={icons.next} size={14} className="mx-0.5" /> <strong className="text-navy">{move.target}</strong>
         </Row>
         <Row label={nm.newPrograms}>
           <span className="font-semibold">+{opened.length}</span>
@@ -170,7 +171,7 @@ export function PathCard({ path, best = false, sources, ctx }: { path: Opportuni
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-center rounded-lg border border-line bg-card px-4 py-2.5 text-sm font-semibold text-blue hover:bg-page focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue"
               >
-                {nm.prep[change.kind]} ↗
+                {nm.prep[change.kind]} <Icon icon={icons.external} size={13} />
               </a>
             ) : null}
           </div>

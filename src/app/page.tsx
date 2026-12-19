@@ -1,4 +1,5 @@
 // Landing page (spec F1). Public: a new visitor reaches real results in under 30 seconds without typing.
+import { Icon, icons } from "@/components/ui/icons";
 import { Suspense } from "react";
 import { CostXrayExample, CostXraySkeleton } from "@/components/home/cost-xray-example";
 import { HeroActions, HeroActionsSkeleton } from "@/components/home/hero-actions";
@@ -54,7 +55,7 @@ export default function LandingPage() {
               rel="noopener noreferrer"
               className="inline-flex items-center justify-center rounded-lg border border-line px-4 py-2.5 text-sm font-semibold text-navy hover:border-blue hover:text-blue"
             >
-              {link.label} ↗
+              {link.label} <Icon icon={icons.external} size={13} />
             </a>
           ))}
         </div>

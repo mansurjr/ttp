@@ -1,6 +1,7 @@
 "use client";
 // A section that opens smoothly, instead of the browser's <details>. The content stays in the page
 // (only hidden), so nothing disappears silently and search engines and screen readers still find it.
+import { Icon, icons } from "@/components/ui/icons";
 import { useId, useState, type ReactNode } from "react";
 
 export function Disclosure({ summary, children, defaultOpen = false }: { summary: ReactNode; children: ReactNode; defaultOpen?: boolean }) {
@@ -20,7 +21,7 @@ export function Disclosure({ summary, children, defaultOpen = false }: { summary
           aria-hidden="true"
           className={`text-muted transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${open ? "rotate-180" : ""}`}
         >
-          ▾
+          <Icon icon={icons.expand} size={16} />
         </span>
       </button>
       <div
