@@ -43,6 +43,3 @@ next-env.d.ts
 # env template is committed
 !.env.example
 
-# Local tool settings (kept out of the public repo)
-CLAUDE.md
-.claude/
