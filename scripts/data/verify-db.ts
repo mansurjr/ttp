@@ -111,6 +111,12 @@ async function main(): Promise<void> {
   await expect("Server records a university view with a hashed visitor", recorded, true);
   await expect("Unknown event names are refused", await refused(`insert into public.usage_events (event) values ('anything_else')`), true);
 
+  // The welcome email (0010): one email_log row per account, and a second one for the same key is refused.
+  const welcomed = !(await refused(`insert into public.email_log (user_id, kind, key, status) values ('${a}', 'welcome', 'welcome:${a}', 'sent')`));
+  const twice = await refused(`insert into public.email_log (user_id, kind, key, status) values ('${a}', 'welcome', 'welcome:${a}', 'sent')`);
+  await expect("Server logs one welcome email per account", [welcomed, twice], [true, true]);
+  await expect("Unknown email kinds are refused", await refused(`insert into public.email_log (user_id, kind, key, status) values ('${a}', 'other', 'other:${a}', 'sent')`), true);
+
   await db.close();
 }
 
