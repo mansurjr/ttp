@@ -1,20 +1,23 @@
 "use client";
 // Above the list: how many universities match, which filters are on (each one removable), and on a phone
 // the button that opens the filters. Plus the empty state with a reset (spec 3.3).
+import { Button } from "@/components/ui/button";
 import { Icon, icons } from "@/components/ui/icons";
 import { EmptyArt } from "@/components/ui/surface";
 import { ut } from "@/content/universities";
 import { DEFAULT_FILTERS, activeFilterKeys, clearFilter, resetFilters, type ExplorerOptions } from "@/logic/explorer";
 import { MobileFilters } from "./filter-panel";
 import { filterChipLabel } from "./format";
-import { useExplorer } from "./provider";
+import { RESULTS_TITLE_ID, useExplorer } from "./provider";
 
 const e = ut.explorer;
 
-export function ResultsBar({ total, query, options }: {
+export function ResultsBar({ total, query, page, pages, options }: {
   total: number;
   /** The search the server used for this list. */
   query: string;
+  page: number;
+  pages: number;
   options: ExplorerOptions;
 }) {
   const { filters, change } = useExplorer();
@@ -23,10 +26,13 @@ export function ResultsBar({ total, query, options }: {
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-end justify-between gap-3">
+        {/* A real space before "for", so a screen reader does not read "universityfor". The page number is for
+            screen readers: Previous and Next move focus here (pagination.tsx), and the live region reads it. */}
         <div aria-live="polite">
-          <h2 id="results-title" className="font-display text-xl font-semibold text-navy">
+          <h2 id={RESULTS_TITLE_ID} tabIndex={-1} className="font-display text-xl font-semibold text-navy">
             {e.results(total)}
-            {query ? <span className="ml-1.5 text-base font-normal text-muted">{e.resultsFor(query)}</span> : null}
+            {query ? <>{" "}<span className="text-base font-normal text-muted">{e.resultsFor(query)}</span></> : null}
+            {pages > 1 ? <span className="sr-only">{`, ${e.page(page, pages)}`}</span> : null}
           </h2>
         </div>
         <MobileFilters options={options} total={total} />
@@ -37,22 +43,22 @@ export function ResultsBar({ total, query, options }: {
           {active.map((key) => {
             const text = filterChipLabel(key, filters, options);
             return (
-              <button
+              <Button
                 key={key}
-                type="button"
+                variant="unstyled"
                 aria-label={e.filters.remove(text)}
                 onClick={() => change((current) => clearFilter(current, key))}
-                className="group inline-flex items-center gap-1 rounded-full border border-line bg-card py-1 pr-2 pl-3 text-xs font-medium text-ink hover:border-blue/40 hover:text-navy"
+                className="group inline-flex min-h-11 cursor-pointer items-center gap-1 rounded-full border border-line bg-card py-1 pr-2 pl-3 text-sm font-medium text-ink hover:border-blue/40 hover:text-navy lg:min-h-0"
               >
                 {text}
                 <Icon icon={icons.close} size={13} className="text-muted group-hover:text-navy" />
-              </button>
+              </Button>
             );
           })}
           {active.some((key) => key !== "q") ? (
-            <button type="button" onClick={() => change(resetFilters)} className="text-xs font-medium text-blue hover:text-navy hover:underline">
+            <Button variant="link" onClick={() => change(resetFilters)} className="-my-3 py-3 hover:text-navy">
               {e.filters.reset}
-            </button>
+            </Button>
           ) : null}
         </div>
       ) : null}
@@ -68,9 +74,9 @@ export function EmptyResults({ hasData }: { hasData: boolean }) {
       art="magnifier"
       title={e.empty.title}
       action={
-        <button type="button" onClick={() => change(() => DEFAULT_FILTERS)} className="bg-blue px-5 py-2.5 text-sm text-white">
+        <Button variant="primary" onClick={() => change(() => DEFAULT_FILTERS)}>
           {e.empty.reset}
-        </button>
+        </Button>
       }
     />
   );

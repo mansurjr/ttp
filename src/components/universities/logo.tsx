@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState } from "react";
 import { initials } from "./explorer/format";
 
-const TILE = "flex shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white ring-1 ring-line";
+const TILE = "flex shrink-0 items-center justify-center overflow-hidden rounded-xl ring-1 ring-line";
 // Google answers a missing icon with a 16 px globe; anything this small is not a real logo.
 const MIN_ICON_PX = 32;
 
@@ -39,10 +39,11 @@ export function UniversityLogo({ logo, website, name, size = 48 }: { logo: strin
       </span>
     );
   }
-  // A website icon is small and often transparent, so it gets room; a logo fills the tile.
+  // A website icon is small and often transparent, so it gets room; a logo fills the tile. Logos are made for
+  // white in both themes; the initials above use the theme colors, so they stay readable at night.
   const icon = src !== logo;
   return (
-    <span aria-hidden="true" style={{ width: size, height: size }} className={`${TILE} ${icon ? "p-2" : ""}`}>
+    <span aria-hidden="true" style={{ width: size, height: size }} className={`${TILE} bg-white ${icon ? "p-2" : ""}`}>
       {/* eslint-disable-next-line @next/next/no-img-element -- logos come from many hosts; a plain lazy image is enough */}
       <img
         key={src}

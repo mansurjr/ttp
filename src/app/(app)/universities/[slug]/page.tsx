@@ -1,10 +1,13 @@
 // University page (spec F4), with the Cost X-Ray (F6), funding check (F7) and FutureProof (2.5)
 // for a logged-in student. Public facts work without login.
+import type { Metadata } from "next";
 import { Icon, icons } from "@/components/ui/icons";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { cache } from "react";
 import { z } from "zod";
 import { Art } from "@/components/ui/art";
+import { ApplicationCheckLink } from "@/components/studio/application-check-link";
 import { Compare } from "@/components/universities/compare";
 import { CostXray } from "@/components/universities/cost-xray";
 import { UniversityLogo } from "@/components/universities/logo";
@@ -16,6 +19,7 @@ import { StatusBadge } from "@/components/ui/ui";
 import { t } from "@/content/en";
 import { compareText } from "@/content/compare";
 import { ut } from "@/content/universities";
+import { date } from "@/lib/format";
 import { loadCompare } from "@/services/benchmarks";
 import { trackPageView } from "@/services/tracking";
 import type { ProgramRow } from "@/logic/evaluate";
@@ -35,19 +39,44 @@ const NAV: { id: string; label: string }[] = [
   { id: "what-to-send", label: ut.page.sections.parts },
 ];
 
+// The tab title and the page need the same data, so it loads once per request.
+const loadPage = cache(async (slug: string) => {
+  const parsed = Slug.safeParse(slug);
+  return parsed.success ? loadUniversityPage(parsed.data) : null;
+});
+
+// Each page has its own tab title, and a missing university says so (WCAG 2.4.2).
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const data = await loadPage((await params).slug);
+  return { title: data ? ut.page.metaTitle(data.record.university.name) : ut.page.notFoundTitle };
+}
+
 export default async function UniversityPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const parsed = Slug.safeParse(slug);
   if (!parsed.success) notFound();
-  const data = await loadUniversityPage(parsed.data);
+  const data = await loadPage(parsed.data);
   if (!data) notFound();
   await trackPageView("university_viewed", { slug: parsed.data });
   // Record Cost X-Ray view for signed-in students so "Open your first Cost X-Ray" checks off on Home.
   if (data.card) await trackPageView("cost_xray_opened", { slug: parsed.data });
 
-  const { record, card, student, isChecked, programTotal } = data;
+  const { record, card, student, isChecked, programTotal, rates, rateDates } = data;
   const compare = await loadCompare(record);
   const u = record.university;
+  // Build a clear exchange-rate note when costs, awards, or the student's budget were converted into USD (spec 4.5).
+  const usedCurrencies = [
+    ...new Set([
+      ...record.costs.map((c) => c.currency),
+      ...record.scholarships.map((s) => s.currency).filter((c): c is string => Boolean(c)),
+      ...(student?.input.budget.currency ? [student.input.budget.currency] : []),
+    ]),
+  ].filter((c) => c !== "USD" && rates[c] != null);
+  const rateSummary = usedCurrencies.length
+    ? usedCurrencies
+        .map((c) => `1 USD = ${rates[c]} ${c}${rateDates[c] ? ` (${date(rateDates[c])})` : ""}`)
+        .join("; ")
+    : null;
   // Use published bachelor duration when available, otherwise default to 4 years.
   const programs = record.programs as (ProgramRow & { duration_years?: number | string | null })[];
   const rawYears = Math.round(Number(programs.find((p) => p.degree_level === "bachelor" && p.duration_years)?.duration_years ?? 0));
@@ -65,8 +94,9 @@ export default async function UniversityPage({ params }: { params: Promise<{ slu
           <UniversityLogo logo={u.logo_url?.startsWith("https://") ? u.logo_url : null} website={u.website} name={u.name} size={64} />
           <div className="min-w-0 flex-1">
             <h1 className="font-display text-3xl font-semibold tracking-tight text-navy sm:text-4xl">{u.name}</h1>
-            <p className="mt-2 flex items-center gap-1.5 text-muted">
-              <Icon icon={icons.location} size={15} />
+            {/* Ink, not muted: the band's blue tint takes grey text under 4.5:1 on a phone. */}
+            <p className="mt-2 flex items-center gap-1.5 text-ink">
+              <Icon icon={icons.location} size={15} className="shrink-0 text-muted" />
               {[u.city, u.country].filter(Boolean).join(", ")}
             </p>
           </div>
@@ -74,8 +104,10 @@ export default async function UniversityPage({ params }: { params: Promise<{ slu
         </div>
         <nav aria-label={ut.page.sectionsLabel} className="scroll-row -mx-4 flex gap-2 px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
           {card ? <a href="#futureproof" className={`${BUTTON.primarySmall} shrink-0 whitespace-nowrap`}>{ut.page.analyze}</a> : null}
+          {student && isChecked ? <ApplicationCheckLink slug={u.slug} name={u.name} className="shrink-0 whitespace-nowrap lg:min-h-9" /> : null}
+          {/* 44 px tall to tap on a phone or tablet; 36 px on a laptop, like the button next to them. */}
           {NAV.map((item) => (
-            <a key={item.id} href={`#${item.id}`} className="shrink-0 whitespace-nowrap rounded-full bg-card px-4 py-2 text-sm text-ink ring-1 ring-inset ring-line hover:text-blue hover:ring-blue">
+            <a key={item.id} href={`#${item.id}`} className="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-full bg-card px-4 py-2 text-sm text-ink ring-1 ring-inset ring-line hover:text-blue hover:ring-blue lg:min-h-9">
               {item.label}
             </a>
           ))}
@@ -106,7 +138,7 @@ export default async function UniversityPage({ params }: { params: Promise<{ slu
                   </ul>
                 ) : null}
               </div>
-              <CostXray xray={card.xray} costLines={card.costLines} fundingBlocks={card.fundingBlocks} years={years} />
+              <CostXray xray={card.xray} costLines={card.costLines} fundingBlocks={card.fundingBlocks} years={years} rateSummary={rateSummary} />
             </div>
           </Panel>
 
@@ -135,7 +167,7 @@ export default async function UniversityPage({ params }: { params: Promise<{ slu
       <Overview record={record} />
       <Programs record={record} total={programTotal} />
       <Requirements record={record} />
-      <Costs record={record} />
+      <Costs record={record} rateSummary={rateSummary} />
       <Funding record={record} card={card} />
       <Deadlines record={record} />
       <Parts record={record} />

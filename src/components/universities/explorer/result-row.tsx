@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { ExpandableCard } from "@/components/ui/expandable";
 import { UniversityLogo } from "@/components/universities/logo";
 import { Icon, icons } from "@/components/ui/icons";
+import { BUTTON } from "@/components/ui/surface";
 import { ut } from "@/content/universities";
 import { date, moneyRange } from "@/lib/format";
 import { isBindingRound, type ExplorerItem } from "@/logic/explorer";
@@ -13,14 +14,18 @@ import { admitStat, deadlineStat, satStat, tuitionStat, type Stat } from "./form
 
 const e = ut.explorer;
 const d = e.details;
+// A link in a tight spot is 44 px tall to tap, with padding that a negative margin cancels (layout unchanged).
+// Its ring is drawn on the text inside, so it does not cross the label above or the line below.
+const RING = "rounded-sm group-focus-visible:outline-2 group-focus-visible:outline-offset-2 group-focus-visible:outline-blue-ink";
 
 function StatCell({ term, stat }: { term: string; stat: Stat }) {
-  // The value is big, the label small under it; in the HTML the label still comes first.
-  // A note (the deadline's round) is written with the label, so it shows on a phone too.
+  // The value is big and bold, the label muted under it; in the HTML the label still comes first.
+  // A note (the deadline's round) is written with the label, so it shows on a phone too. Both wrap instead of
+  // being cut, because a phone never shows the hover text. justify-end keeps the value at the top of the cell.
   return (
-    <div className="flex min-w-0 flex-col-reverse gap-0.5" title={stat.title}>
-      <dt className="truncate text-xs text-muted">{term}{stat.note ? <span> · {stat.note}</span> : null}</dt>
-      <dd className={`truncate tabular-nums ${stat.known ? "text-base font-semibold text-ink" : "py-0.5 text-sm text-muted"}`}>{stat.value}</dd>
+    <div className="flex min-w-0 flex-col-reverse justify-end gap-0.5" title={stat.title}>
+      <dt className="text-sm text-muted">{term}{stat.note ? <span> · {stat.note}</span> : null}</dt>
+      <dd className={`break-words tabular-nums ${stat.known ? "text-base font-semibold text-ink" : "py-0.5 text-sm text-muted"}`}>{stat.value}</dd>
     </div>
   );
 }
@@ -28,7 +33,7 @@ function StatCell({ term, stat }: { term: string; stat: Stat }) {
 function Detail({ term, children }: { term: string; children: ReactNode }) {
   return (
     <div className="flex min-w-0 flex-col gap-1">
-      <dt className="text-xs font-medium text-muted">{term}</dt>
+      <dt className="text-sm font-medium text-muted">{term}</dt>
       <dd className="flex flex-col items-start gap-1 text-sm text-ink">{children}</dd>
     </div>
   );
@@ -73,7 +78,7 @@ function DeadlineDetail({ item }: { item: ExplorerItem }) {
       <span className="font-medium">{date(next.date)}</span>
       <span className="text-muted">{label(ut.rounds, next.round)}</span>
       {/* Shown only when no other round is open (logic/explorer.ts), with the warning of spec 6.4 rule 6. */}
-      {isBindingRound(next.round) ? <span className="text-xs text-warn">{d.bindingRound}</span> : null}
+      {isBindingRound(next.round) ? <span className="text-sm text-warn">{d.bindingRound}</span> : null}
     </>
   );
 }
@@ -94,12 +99,15 @@ export function ResultRow({ item, rates, rateDates }: {
       <div className="flex min-w-0 flex-1 items-center gap-3.5">
         <UniversityLogo logo={item.logo} website={item.website} name={item.name} />
         <div className="min-w-0">
-          <h3 className="truncate font-medium text-navy" title={item.name}>
-            <Link href={`/universities/${item.slug}`} className="hover:text-blue hover:underline">{item.name}</Link>
+          {/* The full name wraps: a phone shows no hover text. */}
+          <h3 className="font-medium break-words text-navy">
+            <Link href={`/universities/${item.slug}`} data-no-focus-ring className="group relative -my-2.5 block w-fit max-w-full py-2.5 outline-none hover:text-blue hover:underline">
+              <span className={RING}>{item.name}</span>
+            </Link>
           </h3>
-          <p className="mt-0.5 flex min-w-0 items-center gap-1 text-xs text-muted">
-            <Icon icon={icons.location} size={13} />
-            <span className="truncate">{place}</span>
+          <p className="mt-0.5 flex min-w-0 items-center gap-1 text-sm text-muted">
+            <Icon icon={icons.location} size={14} className="shrink-0" />
+            <span className="min-w-0 break-words">{place}</span>
           </p>
         </div>
       </div>
@@ -125,8 +133,10 @@ export function ResultRow({ item, rates, rateDates }: {
             <Detail term={d.programs}>{item.programCount ? item.programCount.toLocaleString("en-US") : <NotConfirmed />}</Detail>
             <Detail term={d.website}>
               {website ? (
-                <a href={website.href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-blue hover:underline">
-                  <Icon icon={icons.website} size={14} />{website.host}<Icon icon={icons.external} size={12} />
+                <a href={website.href} target="_blank" rel="noopener noreferrer" data-no-focus-ring className="group relative -my-3 inline-flex py-3 text-blue outline-none hover:underline">
+                  <span className={`inline-flex items-center gap-1 ${RING}`}>
+                    <Icon icon={icons.website} size={14} />{website.host}<Icon icon={icons.external} size={12} />
+                  </span>
                 </a>
               ) : <NotConfirmed />}
             </Detail>
@@ -145,7 +155,7 @@ export function ResultRow({ item, rates, rateDates }: {
             ) : null}
           </dl>
           <div className="flex justify-end">
-            <Link href={`/universities/${item.slug}`} className="inline-flex w-full shrink-0 items-center justify-center gap-1.5 bg-blue px-5 py-2.5 text-sm text-white sm:w-auto">
+            <Link href={`/universities/${item.slug}`} className={`${BUTTON.primary} w-full shrink-0 sm:w-auto`}>
               {d.open}<Icon icon={icons.next} size={15} />
             </Link>
           </div>

@@ -5,10 +5,11 @@ import Link from "next/link";
 import type { MouseEvent } from "react";
 import { Icon, icons } from "@/components/ui/icons";
 import { ut } from "@/content/universities";
-import { useExplorer } from "./provider";
+import { RESULTS_TITLE_ID, useExplorer } from "./provider";
 
 const e = ut.explorer;
-const PILL = "inline-flex items-center gap-1.5 rounded-full border border-line bg-card px-4 py-2 text-sm font-medium";
+// 44 px tall to tap on a phone or tablet.
+const PILL = "inline-flex min-h-11 items-center gap-1.5 rounded-full border border-line bg-card px-4 py-2 text-sm font-medium lg:min-h-0";
 
 export function Pagination({ page, pages }: { page: number; pages: number }) {
   const { filters, change, href } = useExplorer();
@@ -19,6 +20,8 @@ export function Pagination({ page, pages }: { page: number; pages: number }) {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
     event.preventDefault();
     change((current) => ({ ...current, page: target }), { toResults: true });
+    // The list jumps to its top, so focus goes to its heading instead of staying on a link now off screen.
+    document.getElementById(RESULTS_TITLE_ID)?.focus({ preventScroll: true });
   };
 
   const step = (target: number, text: string, icon: "back" | "next") => {

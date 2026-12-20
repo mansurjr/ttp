@@ -49,7 +49,7 @@ export default async function UniversitiesPage({ searchParams }: { searchParams:
         <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
           <section aria-labelledby="results-title" className="min-w-0 flex-1">
             <ResultsRegion>
-              <ResultsBar total={page.total} query={filters.q} options={index.options} />
+              <ResultsBar total={page.total} query={filters.q} page={page.page} pages={page.pages} options={index.options} />
               {page.items.length ? (
                 <ul className="flex flex-col gap-3">
                   {page.items.map((item) => <ResultRow key={item.id} item={item} rates={index.rates} rateDates={index.rateDates} />)}

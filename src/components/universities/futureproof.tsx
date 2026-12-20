@@ -2,6 +2,7 @@
 // FutureProof Stress Test and Year by year (spec 2.5, F30). Runs src/logic/funding.ts in the browser,
 // so every number changes at once with no page reload.
 import { useMemo, useState } from "react";
+import { Button } from "@/components/ui/button";
 import { Icon, icons } from "@/components/ui/icons";
 import { Stat, TILE } from "@/components/ui/surface";
 import { Toggle } from "@/components/ui/toggle";
@@ -118,20 +119,20 @@ export function FutureProof({ costLines, fundingBlocks, years, costsComplete }: 
       {/* Presets */}
       <div className="flex flex-wrap items-center gap-2">
         {(["best", "my_plan", "stress"] as const).map((key) => (
-          <button
+          <Button
             key={key}
-            type="button"
+            variant="unstyled"
             aria-pressed={preset === key}
             onClick={() => onPreset(key)}
             title={fp.presetHelp[key]}
-            className={`rounded-full border px-5 py-2 text-sm font-medium ${preset === key ? "border-blue bg-blue text-white" : "border-line bg-card text-navy hover:border-blue hover:text-blue"}`}
+            className={`cursor-pointer rounded-full border px-5 py-2 text-sm font-medium ${preset === key ? "border-blue bg-blue text-white" : "border-line bg-card text-navy hover:border-blue hover:text-blue"}`}
           >
             {fp.presets[key]}
-          </button>
+          </Button>
         ))}
-        <button type="button" onClick={() => onPreset("reset")} title={fp.presetHelp.reset} className="rounded-full px-3 py-2 text-sm font-medium text-muted hover:text-blue">
+        <Button variant="mutedLink" onClick={() => onPreset("reset")} title={fp.presetHelp.reset} className="min-h-0 rounded-full px-3 py-2 hover:text-blue hover:no-underline">
           {fp.presets.reset}
-        </button>
+        </Button>
       </div>
 
       {/* Funding blocks with switches */}

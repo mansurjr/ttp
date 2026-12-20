@@ -2,6 +2,7 @@
 // Quick lists (spec F21): one click switches a filter on or off. Our own lists from checked data, not rankings.
 // Spec F21 asks the page to say how a quick list is chosen: the rule is the chip's hover text.
 import type { IconSvgElement } from "@hugeicons/react";
+import { Button } from "@/components/ui/button";
 import { Icon, icons } from "@/components/ui/icons";
 import { EXPLORER } from "@/config/settings";
 import { ut } from "@/content/universities";
@@ -36,19 +37,19 @@ export function QuickFilters() {
       {QUICK.map((chip) => {
         const on = chip.isOn(filters);
         return (
-          <button
+          <Button
             key={chip.label}
-            type="button"
+            variant="unstyled"
             aria-pressed={on}
             title={chip.rule}
             onClick={() => update(chip.toggle(filters))}
-            className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-sm font-medium ${
+            className={`inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-sm font-medium lg:min-h-0 ${
               on ? "border-blue bg-info-soft text-blue" : "border-line bg-card text-ink hover:border-blue/40 hover:text-navy"
             }`}
           >
             <Icon icon={chip.icon} size={15} className={on ? "text-blue" : "text-muted"} />
             {chip.label}
-          </button>
+          </Button>
         );
       })}
     </div>

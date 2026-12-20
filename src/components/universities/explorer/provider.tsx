@@ -7,6 +7,8 @@ import { createContext, use, useCallback, useEffect, useMemo, useOptimistic, use
 import { explorerQuery, type ExplorerFilters } from "@/logic/explorer";
 
 export const RESULTS_ID = "explorer-results";
+/** The results heading: it names the list section, and focus goes there after a page change. */
+export const RESULTS_TITLE_ID = "results-title";
 
 interface ExplorerState {
   /** The filters the visitor asked for, even before the server answered. */

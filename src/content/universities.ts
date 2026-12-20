@@ -7,7 +7,7 @@ export const ut = {
   explorer: {
     title: "Universities",
     searchLabel: "Search universities",
-    searchPlaceholder: "Search by university name or major",
+    searchPlaceholder: "Search name or major",
     clearSearch: "Clear search",
     results: (total: number) => `${total.toLocaleString("en-US")} ${total === 1 ? "university" : "universities"}`,
     resultsFor: (q: string) => `for "${q}"`,
@@ -182,6 +182,9 @@ export const ut = {
   page: {
     back: "All universities",
     notFound: "We could not find this university.",
+    /** The browser tab title. */
+    metaTitle: (name: string) => `${name} | TopTierPrep AI`,
+    notFoundTitle: "University not found | TopTierPrep AI",
     futureproofOnlyChecked: "Match, Cost X-Ray and FutureProof use hand-checked universities only. This one is not checked by hand yet.",
     analyze: "Analyze My Financial Future",
     sectionsLabel: "On this page",
@@ -256,6 +259,13 @@ export const ut = {
     partLimit: (value: number, unit: string) => `Limit: ${value.toLocaleString("en-US")} ${unit}`,
     partCount: (count: number) => `Number: ${count}`,
     topics: "Topics",
+    englishGroupTitle: "English proficiency",
+    requiredOneOf: "Required (one of these)",
+    optionalOneOf: "Accepted options (one of these)",
+    optionOr: "or",
+    sourceLink: "Official source",
+    checkedOn: (when: string) => `Checked ${when}`,
+    rateNote: (summary: string) => `Converted using official exchange rates: ${summary}.`,
   },
   requirementTypes: {
     sat_total: "SAT total",

@@ -33,10 +33,10 @@ function SatStrip({ low, high, median, you }: { low: number | null; high: number
           <div className="absolute top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-navy shadow-md" style={{ left: `${pos(you)}%` }} />
         ) : null}
       </div>
-      <div aria-hidden="true" className="flex justify-between text-[11px] text-muted tabular-nums">
+      <div aria-hidden="true" className="flex justify-between text-sm text-muted tabular-nums">
         {SAT_TICKS.map((tick) => <span key={tick}>{tick}</span>)}
       </div>
-      <ul className="flex flex-wrap gap-x-4 gap-y-1.5 text-xs">
+      <ul className="flex flex-wrap gap-x-4 gap-y-1.5 text-sm">
         <li className="flex items-center gap-1.5">
           <span aria-hidden="true" className="h-2 w-4 rounded-full bg-blue" />
           <span className="text-muted">{c.thisOne}</span>
@@ -71,7 +71,7 @@ function bars(value: number | null, summary: Summary | null): CompareItem[] {
 function Comparison({ value, summary, kind }: { value: number | null; summary: Summary | null; kind: "usd" | "percent" }) {
   return (
     <>
-      {value == null ? <p className="text-xs text-muted">{c.thisOne}: {c.notPublished}</p> : null}
+      {value == null ? <p className="text-sm text-muted">{c.thisOne}: {c.notPublished}</p> : null}
       <CompareBars items={bars(value, summary)} kind={kind} />
     </>
   );

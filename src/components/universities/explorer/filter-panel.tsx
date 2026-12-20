@@ -2,6 +2,7 @@
 // The Filters panel (spec F21): a sticky card on a laptop, a bottom sheet on a phone. Both use the same
 // controls. Every change goes to the URL, so the server filters the whole list (src/logic/explorer.ts).
 import { useState } from "react";
+import { Button } from "@/components/ui/button";
 import { Icon, icons } from "@/components/ui/icons";
 import { Select, type SelectOption } from "@/components/ui/select";
 import { Sheet, SheetClose } from "@/components/ui/sheet";
@@ -125,15 +126,15 @@ export function FilterControls({ options }: { options: ExplorerOptions }) {
         />
       </div>
 
-      <button
-        type="button"
+      <Button
+        variant="link"
         disabled={!canReset}
         onClick={() => change(resetFilters)}
-        className="inline-flex items-center gap-1.5 self-start text-sm font-medium text-blue hover:text-navy hover:underline"
+        className="-my-3 self-start py-3 hover:text-navy"
       >
         <Icon icon={icons.resetFilters} size={15} />
         {f.reset}
-      </button>
+      </Button>
     </div>
   );
 }
@@ -164,15 +165,15 @@ export function MobileFilters({ options, total }: { options: ExplorerOptions; to
         description={f.sheetHelp}
         closeLabel={f.close}
         trigger={
-          <button type="button" className="inline-flex items-center gap-2 rounded-full border border-line bg-card px-4 py-2 text-sm font-medium text-navy hover:border-blue/40">
+          <Button variant="small" className="gap-2 py-2 hover:border-blue/40 hover:text-navy">
             <Icon icon={icons.filter} size={16} className="text-muted" />
             {f.open}
-            {count ? <span className="flex size-5 items-center justify-center rounded-full bg-blue text-[11px] text-white">{count}</span> : null}
-          </button>
+            {count ? <span className="flex size-6 items-center justify-center rounded-full bg-blue text-sm text-white">{count}</span> : null}
+          </Button>
         }
         footer={
           <SheetClose asChild>
-            <button type="button" className="w-full bg-blue px-5 py-3 text-sm text-white">{f.show(total)}</button>
+            <Button variant="primaryWide" className="py-3">{f.show(total)}</Button>
           </SheetClose>
         }
       >
