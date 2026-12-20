@@ -5,6 +5,7 @@
 // skips a country the student only comes from or lives in ("I'm from Turkey").
 import { COUNTRY_NAMES } from "@/content/countries";
 import { countryName } from "@/logic/countries";
+import { foldText } from "@/logic/text";
 
 /**
  * Other names students use for a country: local names (Uzbek, Russian, Turkish, German), common typos, cities and
@@ -66,7 +67,6 @@ const RELATIVE_BEFORE =
 /** "my Russian university": the student's current school. */
 const POSSESSIVE_BEFORE = /\b(?:my|our)\s+$/;
 
-const fold = (text: string) => text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 // Never right after "new ": New Mexico is a US state, and "guinea" inside Papua New Guinea is not Guinea.
 const word = (text: string) => `(?<!new )(?<![a-z])${escape(text)}(?![a-z])`;
@@ -89,7 +89,7 @@ const SPECIAL_TERMS: readonly Term[] = [
 
 const TERMS: readonly Term[] = [
   ...SPECIAL_TERMS,
-  ...Object.entries(COUNTRY_NAMES).map(([code, name]) => ({ code, pattern: new RegExp(word(fold(name)), "g"), adjective: false })),
+  ...Object.entries(COUNTRY_NAMES).map(([code, name]) => ({ code, pattern: new RegExp(word(foldText(name)), "g"), adjective: false })),
   ...Object.entries(ALIASES).flatMap(([code, names]) => names.map((name) => ({ code, pattern: new RegExp(word(name), "g"), adjective: false }))),
   ...Object.entries(ADJECTIVES).flatMap(([code, names]) =>
     names.map((name) => ({ code, pattern: new RegExp(`${word(name)}\\s+${PLACE_WORD}(?![a-z])`, "g"), adjective: true }))),
@@ -100,7 +100,7 @@ const TERMS: readonly Term[] = [
  * "live in" is where the student is, so it does not count. Ambiguous names count only with a place word next to them.
  */
 export function destinationCountries(question: string): string[] {
-  const text = fold(question);
+  const text = foldText(question);
   const found: { code: string; at: number }[] = [];
   for (const match of question.matchAll(/(?<![A-Za-z])US(?![A-Za-z])/g)) found.push({ code: "US", at: match.index ?? 0 });
   for (const term of TERMS) {

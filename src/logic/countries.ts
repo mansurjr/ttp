@@ -1,6 +1,7 @@
 // Countries for the plan form and every page that names a country. Pure: codes and text in, results out.
 // Any country is allowed (user decision, 19 Dec 2026), so a code is valid when it is in the full ISO list.
 import { COUNTRY_NAMES } from "@/content/countries";
+import { foldText } from "./text";
 
 export interface CountryOption {
   code: string;
@@ -25,7 +26,7 @@ export const ALL_COUNTRIES: readonly CountryOption[] = Object.entries(COUNTRY_NA
   .map(([code, name]) => ({ code, name }))
   .sort((a, b) => a.name.localeCompare(b.name, "en"));
 
-const fold = (text: string) => text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().trim();
+const fold = (text: string) => foldText(text).trim();
 
 /**
  * The countries that match what the student typed, for the searchable list. A match is at the start of the
