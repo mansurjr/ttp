@@ -59,7 +59,7 @@ export const studioText = {
   /** The public rubric, version 1 (spec 6.8). The AI prompt reads the same words. */
   rubric: {
     answers_question: { name: "Answers the question", needsWork: "Talks about something else, or answers only one part", strong: "Answers every part of the question" },
-    specific_details: { name: "Specific details", needsWork: "General sentences, for example \"I learned a lot\"", strong: "Real moments, names and numbers that only this student could write" },
+    specific_details: { name: "Specific details", needsWork: "General sentences, for example \"I learned a lot\"", strong: "Concrete moments, names and numbers from the student's own experience" },
     reflection: { name: "Reflection", needsWork: "Lists what happened", strong: "Says what it meant, and what changed in the student" },
     structure: { name: "Structure", needsWork: "Hard to follow, no clear ending", strong: "A clear order. Each paragraph has one job. The ending adds something" },
     own_voice: { name: "Own voice", needsWork: "Sounds like a brochure, or like a list of achievements", strong: "Sounds like one real person" },
@@ -101,6 +101,7 @@ export const studioText = {
 
   ai: {
     busy: "The AI check is busy. The instant checks above still work. Try again in a few minutes.",
+    format: "We couldn't verify the AI feedback. Your draft is unchanged. Run the check again to get a fresh review.",
     limit: (perDay: number) => `You used all ${n(perDay)} essay checks for today. The instant checks still work. Try again tomorrow.`,
     tooLong: (max: number) => `The AI checks drafts of up to ${n(max)} words. Shorten the draft first.`,
     empty: "Write your draft first. Then press Check my essay.",

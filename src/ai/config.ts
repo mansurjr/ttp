@@ -37,10 +37,7 @@ export const FALLBACK = {
    * the whole 45 seconds (AI_LIMITS.timeoutMs), while giving large Studio JSON rubrics time to finish cleanly.
    */
   attemptTimeoutMs: 28_000,
-  /**
-   * Free fallback models think at length by default (measured: about 20 seconds for one answer), so they are asked
-   * for low effort to answer inside the 25 seconds. The configured model keeps its own setting.
-   */
+  /** Leave room for the visible answer on OpenRouter and when a fallback takes over. */
   reasoningEffort: "low",
 } as const;
 

@@ -51,7 +51,9 @@ const TO_THE_STUDENT = /\b(?:you|your|you're|yours)\b/i;
  * a "write it like this" phrase, or a long first-person sentence that does not talk to the student.
  */
 export function writesEssayText(text: string, answers: readonly string[]): boolean {
-  if (REWRITE_MARKERS.test(text)) return true;
+  // The specific-details rubric praises "moments only you could write." Keep checking the rest for suggested text.
+  const withoutPraise = text.replace(/\bonly you (?:could|can) write(?: about| (?:these|those) (?:details|moments))?(?=[,.!?;]|$)/gi, "");
+  if (REWRITE_MARKERS.test(withoutPraise)) return true;
   for (const m of text.matchAll(/["“«]([^"“”«»]+)["”»]/g)) {
     if (countWords(m[1]) > F.newQuoteWords && !answers.some((a) => findQuote(a, m[1]))) return true;
   }

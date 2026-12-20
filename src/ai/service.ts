@@ -145,6 +145,8 @@ interface Chain {
 function chainFor(client: AiClient, job: string, configured: readonly string[], time: Deadline): Chain {
   const resting = client.resting;
   const models = resting ? restedLast(configured, resting, Date.now()) : [...configured];
+  // OpenRouter counts reasoning against the same budget as the answer, including on the primary model.
+  const openRouter = /^https:\/\/openrouter\.ai(?:\/|$)/i.test(client.env.baseURL);
   let at = 0;
   let tokens = 0;
   let answeredBy: string | null = null;
@@ -157,10 +159,8 @@ function chainFor(client: AiClient, job: string, configured: readonly string[], 
         const model = models[at];
         const last = at === models.length - 1;
         const left = Math.max(1000, time.endsAt - Date.now());
-        // Free models think at length by default (even when configured directly), so ask for low effort to stay fast.
-        // Paid configured models and jobs that set their own effort keep their setting.
         const isFree = model.endsWith(":free") || model === "openrouter/free";
-        const effort = (model !== configured[0] || isFree) && body.reasoning_effort == null ? { reasoning_effort: FALLBACK.reasoningEffort } : {};
+        const effort = (openRouter || model !== configured[0] || isFree) && body.reasoning_effort == null ? { reasoning_effort: FALLBACK.reasoningEffort } : {};
         try {
           const response = await client.create(
             { ...body, ...effort, model },
@@ -514,7 +514,11 @@ export async function runJsonJob<T>(
       }));
       return (response.choices as ChatCompletion["choices"] | undefined)?.[0]?.message?.content ?? null;
     });
-    return result.ok ? { ok: true, value: result.value, ...usage() } : { ok: false, reason: "format", ...usage() };
+    if (!result.ok) {
+      console.warn(`[ai:${job.job}] Reply failed validation after one retry.`);
+      return { ok: false, reason: "format", ...usage() };
+    }
+    return { ok: true, value: result.value, ...usage() };
   } catch (error) {
     logError(job.job, error);
     return { ok: false, reason: "busy", ...usage() };

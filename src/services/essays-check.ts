@@ -23,7 +23,7 @@ export type EssayAiState =
   | { status: "ready"; origin: "new" | "stored"; result: EssayAiResult }
   /** "Write it for me": one friendly sentence and questions instead (studioText.refusal, spec 2.6). */
   | { status: "refused" }
-  | { status: "not_requested" | "empty" | "too_long" | "busy" }
+  | { status: "not_requested" | "empty" | "too_long" | "busy" | "format" }
   | { status: "limit"; perDay: number };
 
 export interface EssayCheckView {
@@ -98,9 +98,10 @@ export async function checkEssayDraft(body: unknown, deps: { runner: JsonJobRunn
   );
   void addAiTokens(student.profileId, outcome.tokens);
   if (outcome.status !== "ready") {
-    // No answer came back at all: the check does not count (spec 6.6). A refusal by the AI does count.
-    if (outcome.tokens === 0 && !deps.signal?.aborted) await releaseEssayCheck(student.profileId);
-    return view(outcome.status === "refused" ? { status: "refused" } : { status: "busy" });
+    if (outcome.status === "refused") return view({ status: "refused" });
+    // Scorer and Coach run in parallel. A failed review can still have billable tokens (spec 6.6).
+    if (!deps.signal?.aborted) await releaseEssayCheck(student.profileId);
+    return view({ status: outcome.status === "format" ? "format" : "busy" });
   }
   rememberCheck(student.profileId, key, { result: outcome.result, instant });
   return view({ status: "ready", origin: "new", result: outcome.result }, key);

@@ -3,7 +3,7 @@
 
 export const ESSAY_AI = {
   /** Part of the stored-result key: a new prompt version checks a draft again once. */
-  promptVersion: "essay-check-v1",
+  promptVersion: "essay-check-v2",
   // Reasoning models think before they answer, so they need room for both. Temperature: the lowest (spec 6.9).
   scorer: { maxCompletionTokens: 4000, temperature: 0 },
   coach: { maxCompletionTokens: 8000, temperature: 0 },

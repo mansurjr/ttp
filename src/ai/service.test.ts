@@ -426,6 +426,27 @@ describe("model fallback (spec 6.6)", () => {
     expect(bodies.map((b) => b.reasoning_effort)).toEqual([undefined, "low"]);
   });
 
+  it("budgets reasoning on the first OpenRouter Advisor call and subsequent tool turns", async () => {
+    const { client, bodies } = scripted([{ tools: [{ name: "get_my_profile", args: {} }] }, { content: GOOD }], FREE);
+    client.env.baseURL = "https://openrouter.ai/api/v1";
+    expect(await runAdvisor(ask(), client)).toMatchObject({ ok: true, model: "advisor-model" });
+    expect(bodies.map((body) => body.reasoning_effort)).toEqual(["low", "low"]);
+  });
+
+  it("limits reasoning for Studio and logs a rejected review without logging the draft or reply", async () => {
+    const { client, bodies } = scripted([{ content: "private response" }, { content: "private response" }]);
+    client.env.baseURL = "https://openrouter.ai/api/v1";
+    const result = await runJsonJob({
+      job: "essay-scorer", model: null, system: "Score the draft.", user: "private draft",
+      schema: { name: "score", schema: { type: "object" } }, maxCompletionTokens: 500, temperature: 0,
+      reminder: "Return JSON only.", accept: () => null,
+    }, client);
+    expect(result).toMatchObject({ ok: false, reason: "format" });
+    expect(bodies.map((body) => body.reasoning_effort)).toEqual(["low", "low"]);
+    expect(console.warn).toHaveBeenCalledWith(expect.stringMatching(/essay-scorer.*validation/i));
+    expect(JSON.stringify(vi.mocked(console.warn).mock.calls)).not.toContain("private");
+  });
+
   it("builds the profile report with the fast model first, then the fallback chain", async () => {
     const SAFE = JSON.stringify({
       summary: "A strong student.",

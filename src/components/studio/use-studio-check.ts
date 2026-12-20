@@ -34,6 +34,8 @@ function summary(view: EssayCheckView): string {
     }
     case "busy":
       return studioText.ai.busy;
+    case "format":
+      return studioText.ai.format;
     case "limit":
       return studioText.ai.limit(ai.perDay);
     case "too_long":

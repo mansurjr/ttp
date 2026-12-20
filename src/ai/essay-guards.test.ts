@@ -86,6 +86,29 @@ describe("checkScorer (spec 6.5 format A, Done when 3)", () => {
     expect(result.topFixes.map((f) => f.id)).toEqual(["a0-f1", "a0-f2", "a0-f3"]);
   });
 
+  it.each([
+    "The robot and the two failed tests are real moments only you could write.",
+    "Your story has real moments that only you could write, like the robot failing twice.",
+    "These details are things only you could write about.",
+    "You name the tools and the robot. Only you could write these moments.",
+  ])("keeps a complete review when the scorer praises specific details: %s", (reason) => {
+    const review = scorer();
+    review.levels[1].reason = reason;
+    expect(checkScorer(review, ctx)?.points[1].reason).toBe(reason);
+  });
+
+  it("still rejects suggested wording even next to praise for the student's voice", () => {
+    for (const reason of [
+      "Only you could write that the robot changed your life.",
+      "These are details only you could write. You could say that you led the club.",
+      'You could write: "I always knew that robotics would change my future."',
+    ]) {
+      const review = scorer();
+      review.levels[1].reason = reason;
+      expect(checkScorer(review, ctx)).toBeNull();
+    }
+  });
+
   it("asks again when a point is missing, a level is outside 1 to 4, or a reason is unsafe", () => {
     expect(checkScorer(scorer({ levels: scorer().levels.slice(1) }), ctx)).toBeNull();
     expect(checkScorer(scorer({ levels: scorer().levels.map((l, i) => (i ? l : { ...l, level: 5 })) }), ctx)).toBeNull();

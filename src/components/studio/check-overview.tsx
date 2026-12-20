@@ -20,6 +20,8 @@ function AiState({ ai }: { ai: EssayAiState }) {
   switch (ai.status) {
     case "busy":
       return <Note tone="warn">{studioText.ai.busy}</Note>;
+    case "format":
+      return <Note tone="warn">{studioText.ai.format}</Note>;
     case "limit":
       return <Note tone="warn">{studioText.ai.limit(ai.perDay)}</Note>;
     case "too_long":
