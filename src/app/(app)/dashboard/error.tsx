@@ -1,5 +1,6 @@
 "use client";
 // Error state for Home (spec 3.3). No stack traces or database text reach the student (spec 7.5).
+import { Button } from "@/components/ui/button";
 import { Icon, icons } from "@/components/ui/icons";
 import { t } from "@/content/en";
 import { homeText } from "@/content/home";
@@ -14,9 +15,9 @@ export default function DashboardError({ retry }: { error: unknown; retry: () =>
         <h1 className="font-display text-2xl font-semibold text-navy">{homeText.error.title}</h1>
         <p className="text-sm text-muted" role="alert">{t.errors.generic}</p>
       </div>
-      <button type="button" onClick={() => retry()} className="bg-blue px-6 py-2.5 text-sm text-white">
+      <Button variant="primary" onClick={() => retry()} className="px-6">
         {homeText.error.retry}
-      </button>
+      </Button>
     </section>
   );
 }
