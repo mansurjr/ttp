@@ -35,6 +35,7 @@ export const startText = {
     // "Total": the budget is for everything (tuition, housing, food), and the plan math compares it to the full cost.
     budgetAmount: "Total per year",
     currency: "Currency",
+    currencyHint: "We’ll show university costs and funding in this currency.",
     fundingNeed: "How much funding do you need?",
     wanted: "Countries you want",
     avoided: "Countries you do not want",

@@ -3,13 +3,14 @@
 import Link from "next/link";
 import { useId, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { useCurrency } from "@/components/ui/display-currency";
 import { Icon, icons } from "@/components/ui/icons";
 import { InfoTip } from "@/components/ui/surface";
 import { Badge, StatusBadge } from "@/components/ui/ui";
 import { UniversityLogo } from "@/components/universities/logo";
 import { advisorText as a } from "@/content/advisor";
 import { ut } from "@/content/universities";
-import { date, deadlineTime, moneyRange } from "@/lib/format";
+import { date, deadlineTime, partialRange, type DisplayCurrency } from "@/lib/format";
 import type { Range } from "@/logic/funding";
 import type { AdvisorCardView, AdvisorDeadlineView } from "./types";
 
@@ -19,13 +20,12 @@ function roundLabel(round?: string): string | null {
 }
 
 /** "Not confirmed", never $0 (spec 1.6 rule 2); "at least" when some costs are not published (spec F6). */
-function rangeText(range: Range | null | undefined, card: AdvisorCardView): { text: string; sentence: boolean } {
+function rangeText(range: Range | null | undefined, card: AdvisorCardView, currency: DisplayCurrency) {
   if (!range) return { text: card.tuitionWaived ? a.card.tuitionWaived : a.card.notConfirmed, sentence: true };
-  if (!card.costsComplete && range.high === 0) return { text: a.card.zeroKnown, sentence: true };
-  return { text: card.costsComplete ? moneyRange(range) : `${a.card.atLeast} ${moneyRange(range)}`, sentence: false };
+  return partialRange(range, card.costsComplete, false, currency);
 }
 
-function fundedGapText(card: AdvisorCardView): { text: string; sentence: boolean; tone: string } {
+function fundedGapText(card: AdvisorCardView, currency: DisplayCurrency): { text: string; sentence: boolean; tone: string } {
   const g = card.gapIfFunded;
   if (!g) return { text: a.card.notConfirmed, sentence: true, tone: "text-muted" };
   if ("decidedByUniversity" in g) {
@@ -35,7 +35,7 @@ function fundedGapText(card: AdvisorCardView): { text: string; sentence: boolean
       tone: "text-warn",
     };
   }
-  const shown = rangeText(g, card);
+  const shown = rangeText(g, card, currency);
   return { ...shown, tone: g.high > 0 ? "text-bad" : "text-ok" };
 }
 
@@ -69,13 +69,14 @@ function DeadlineBlock({ label, deadline }: { label: string; deadline: AdvisorDe
 }
 
 function Costs({ card }: { card: AdvisorCardView }) {
-  const yearly = rangeText(card.yearlyCost, card);
-  const gap = rangeText(card.gapToday, card);
+  const currency = useCurrency();
+  const yearly = rangeText(card.yearlyCost, card, currency);
+  const gap = rangeText(card.gapToday, card, currency);
   const gapTone = !card.gapToday ? "text-muted" : card.gapToday.high > 0 ? "text-bad" : "text-ok";
-  const funded = card.gapIfFunded !== undefined ? fundedGapText(card) : null;
+  const funded = card.gapIfFunded !== undefined ? fundedGapText(card, currency) : null;
 
   return (
-    <dl className={`grid min-w-0 content-start gap-3 rounded-xl bg-page p-3 @xs:p-4 ${card.yearlyCost !== undefined ? "grid-cols-2" : ""}`}>
+    <dl className={`grid min-w-0 content-start gap-3 rounded-xl bg-page p-3 @xs:p-4 ${card.yearlyCost !== undefined && currency.code === "USD" ? "grid-cols-2" : ""}`}>
       {card.yearlyCost !== undefined ? (
         <div>
           <dt className="text-[13px] font-medium text-muted">{a.card.yearlyCost}</dt>
@@ -99,6 +100,12 @@ function Costs({ card }: { card: AdvisorCardView }) {
           <dd className={`mt-1 ${funded.sentence ? "text-sm text-ink" : `font-display text-lg font-semibold ${funded.tone}`}`}>
             {funded.text}
           </dd>
+        </div>
+      ) : null}
+      {currency.code !== "USD" ? (
+        <div className="col-span-full text-xs text-muted">
+          <dt className="sr-only">{a.card.exchangeRate}</dt>
+          <dd>{ut.explorer.exchange(String(currency.unitsPerUsd), currency.code, currency.rateDate ? date(currency.rateDate) : null)}</dd>
         </div>
       ) : null}
     </dl>

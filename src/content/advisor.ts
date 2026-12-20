@@ -98,8 +98,7 @@ export const advisorText = {
     alternativeMajor: (requested: string | null, shown: string | null) =>
       `${requested ?? "Your chosen major"} is not confirmed. ${shown ? `Showing ${shown} instead.` : "Showing an alternative major."}`,
     notConfirmed: "Not confirmed",
-    atLeast: "at least",
-    zeroKnown: "Could be $0 for the published costs. Other costs not confirmed.",
+    exchangeRate: "Exchange rate",
     tuitionWaived: "Tuition waived. Other costs not confirmed.",
     details: "Open details",
     daysLeft: (days: number) => (days === 0 ? "today" : days === 1 ? "1 day left" : `${days} days left`),

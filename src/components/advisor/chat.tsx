@@ -569,7 +569,7 @@ export function AdvisorChat({
   const userTyping = draft.trim().length > 0;
 
   return (
-    <div className="flex min-h-0 flex-1 gap-3">
+    <div className="flex min-h-0 min-w-0 flex-1 gap-3">
       {/* Desktop conversation sidebar matching dsat_front TutorPage */}
       <aside className="hidden w-[280px] shrink-0 overflow-hidden rounded-2xl border border-line bg-card lg:flex">
         <ConversationSidebar

@@ -448,6 +448,7 @@ function PlanFormInner({ initial, editing, currencies, draftScope, restored, per
               error={errors.budgetCurrency}
             />
           </div>
+          <p className="text-sm text-muted">{s.fields.currencyHint}</p>
           <ChoiceGroup label={s.fields.fundingNeed} value={str("fundingNeed")} options={options(s.fundingNeeds)} onChange={set("fundingNeed")} error={errors.fundingNeed} />
         </StepCard>
       ) : null}
