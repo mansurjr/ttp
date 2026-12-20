@@ -2,6 +2,7 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import { currencyFor, type DisplayCurrency } from "@/lib/format";
 import { evaluateUniversity } from "@/logic/evaluate";
 import { findOpportunities, type OpportunityResult } from "@/logic/opportunities";
 import { loadCheckedRecords, loadRates } from "./catalog";
@@ -74,6 +75,7 @@ export interface HomeTaskSummary {
 }
 
 export interface HomeData {
+  currency: DisplayCurrency;
   items: EvaluatedUniversity[];
   facts: ChecklistFacts;
   opportunities: OpportunityResult | null;
@@ -83,7 +85,7 @@ export interface HomeData {
 /** Everything Home needs in one university data read; nothing is written here. */
 export async function loadHome(student: Student): Promise<HomeData> {
   const db = await createClient();
-  const [records, { rates }, facts, tasksRes] = await Promise.all([
+  const [records, { rates, dates }, facts, tasksRes] = await Promise.all([
     loadCheckedRecords(),
     loadRates(),
     loadChecklistFacts(student),
@@ -112,5 +114,5 @@ export async function loadHome(student: Student): Promise<HomeData> {
     status: row.status,
     priority: row.priority,
   }));
-  return { items, facts, opportunities, tasks };
+  return { items, facts, opportunities, tasks, currency: currencyFor(student.input.budget.currency, rates, dates) };
 }

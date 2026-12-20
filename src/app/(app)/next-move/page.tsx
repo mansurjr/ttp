@@ -23,7 +23,7 @@ export default async function NextMovePage() {
   await trackPageView("next_move_opened");
 
   const { student, result, countryNames, chosenPaths, sources } = data;
-  const ctx = { wanted: student.input.wantedCountries.map((code) => countryNames[code] ?? code) };
+  const ctx = { currency: data.currency, wanted: student.input.wantedCountries.map((code) => countryNames[code] ?? code) };
   const chosenIds = new Set(chosenPaths.map((p) => p.pathId).filter((id): id is string => Boolean(id)));
   const paths = pathsWithGain(result.paths);
   // The first path is the best one only if it opens a program for this start year.

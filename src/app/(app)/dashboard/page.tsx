@@ -22,7 +22,7 @@ export default async function DashboardPage() {
   const student = await getStudent();
   if (!student) return <StartPlanPrompt page="home" />;
 
-  const { items, facts, opportunities, tasks } = await loadHome(student);
+  const { items, facts, opportunities, tasks, currency } = await loadHome(student);
   // Matches feed the plan cards (spec F22). Unrelated alternative majors stay out of the requested-major count.
   const requestedItems = items.filter((i) => !i.card.programMatch.isAlternative);
   const matches = items.filter((i) => isRequestedMatch(i.card));
@@ -36,6 +36,7 @@ export default async function DashboardPage() {
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-8 xl:grid-cols-[minmax(0,1fr)_24rem]">
       <Hero part={partOfDay(student.timeZone)} firstName={student.firstName} isDemo={student.isDemo} className="lg:col-start-1 lg:row-start-1" />
       <PlanCards
+        currency={currency}
         matches={matches.length}
         notYet={notYet}
         gap={gap}

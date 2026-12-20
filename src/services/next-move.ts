@@ -2,6 +2,7 @@
 // The engine works on a copy of the saved profile; nothing is written here (spec 2.4 step 1).
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
+import { currencyFor, type DisplayCurrency } from "@/lib/format";
 import type { SourceRow } from "@/logic/evaluate";
 import { toUsdCentsOrNull } from "@/logic/funding";
 import { findOpportunities, type Change, type OpportunityResult } from "@/logic/opportunities";
@@ -19,6 +20,7 @@ export interface SavedChosenPath {
 
 export interface NextMoveData {
   student: Student;
+  currency: DisplayCurrency;
   result: OpportunityResult;
   chosenPaths: SavedChosenPath[];
   sources: Record<string, SourceRow>;
@@ -76,6 +78,7 @@ export async function loadNextMove(): Promise<NextMoveData | null> {
 
   return {
     student,
+    currency: currencyFor(currency, rates, dates),
     result,
     chosenPaths,
     sources,

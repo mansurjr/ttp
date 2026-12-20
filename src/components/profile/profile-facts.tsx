@@ -5,6 +5,7 @@ import type { AiProfile, TestView } from "@/ai/tool-context";
 import { Icon, icons } from "@/components/ui/icons";
 import { BUTTON, Panel, Stat, TILE } from "@/components/ui/surface";
 import { profileText as p } from "@/content/profile";
+import { currencyAmount } from "@/lib/format";
 
 const f = p.facts;
 
@@ -17,16 +18,7 @@ export function ProfileFacts({ profile }: { profile: AiProfile }) {
   ];
   const major = profile.major ? (profile.second_major ? `${profile.major}, ${profile.second_major}` : profile.major) : f.notEntered;
 
-  // Format family budget in the saved currency with safe fallback for unknown ISO codes.
-  let formattedBudget = f.notEntered;
-  if (profile.budget) {
-    try {
-      const amount = new Intl.NumberFormat("en-US", { style: "currency", currency: profile.budget.currency, maximumFractionDigits: 0 }).format(profile.budget.amount);
-      formattedBudget = f.budgetPerYear(amount);
-    } catch {
-      formattedBudget = f.budgetPerYear(`${profile.budget.amount} ${profile.budget.currency}`);
-    }
-  }
+  const formattedBudget = profile.budget ? f.budgetPerYear(currencyAmount(profile.budget.amount, profile.budget.currency)) : f.notEntered;
 
   return (
     <Panel labelledBy="profile-facts" className="flex flex-col gap-6">

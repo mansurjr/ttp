@@ -1,15 +1,14 @@
 // "Your situation today" (spec 2.4 screen): scores, list counts, budget and Matches per funding group.
-import { Panel, Stat, TILE } from "@/components/ui/surface";
+import { InfoTip, Panel, Stat, TILE } from "@/components/ui/surface";
 import { Badge } from "@/components/ui/ui";
 import { nm } from "@/content/next-move";
-import { date, money } from "@/lib/format";
+import { currencyAmount, date, money } from "@/lib/format";
 import type { FundingGroup, OpportunityResult } from "@/logic/opportunities";
 import type { StudentInput } from "@/logic/evaluate";
 import type { TestStatus } from "@/services/student";
 import { GROUP_TONE } from "./tones";
 
 const GROUPS: FundingGroup[] = [1, 2, 3, 4];
-const amount = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
 
 /** Budget label with the US$ value and official exchange-rate date for another currency (spec 4.5). */
 function BudgetLabel({ currency, usdCents, rateDate, known }: {
@@ -22,12 +21,9 @@ function BudgetLabel({ currency, usdCents, rateDate, known }: {
   return (
     <>
       {nm.today.budget}
-      <span className="text-ink">
-        · {usdCents != null ? nm.today.aboutUsd(money(usdCents)) : nm.today.budgetNotConfirmed}
-      </span>
-      {usdCents != null && rateDate ? (
-        <span className="text-muted">({nm.today.rateDate(date(rateDate))})</span>
-      ) : null}
+      {usdCents != null ? (
+        <InfoTip text={[nm.today.aboutUsd(money(usdCents)), rateDate ? nm.today.rateDate(date(rateDate)) : null].filter(Boolean).join(" · ")} />
+      ) : <span className="text-muted">{nm.today.budgetNotConfirmed}</span>}
     </>
   );
 }
@@ -67,7 +63,7 @@ export function SituationToday({ input, budgetKnown, today, budgetUsdCents, rate
         <Stat
           className="col-span-2 sm:col-span-1"
           label={<BudgetLabel currency={currency} usdCents={budgetUsdCents} rateDate={rateDate} known={budgetKnown} />}
-          value={budgetKnown ? `${amount.format(input.budget.amount)} ${currency}` : nm.today.budgetNotConfirmed}
+          value={budgetKnown ? currencyAmount(input.budget.amount, currency) : nm.today.budgetNotConfirmed}
           size={budgetKnown ? "normal" : "text"}
         />
       </dl>

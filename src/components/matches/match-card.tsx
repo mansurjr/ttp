@@ -7,6 +7,7 @@ import { Badge, LEVEL_TONE, Note } from "@/components/ui/ui";
 import { matchesText as m } from "@/content/matches";
 import { t } from "@/content/en";
 import { majorName } from "@/ai/profile";
+import type { DisplayCurrency } from "@/lib/format";
 import type { StudentInput, UniversityCard, UniversityRecord } from "@/logic/evaluate";
 import { DeadlineLine } from "./deadline-line";
 import { pickProgram, reasonsFor, warningFor, whereYouStand, type CardWarning, type Reason } from "./derive";
@@ -80,7 +81,7 @@ export function DetailsLink({ slug }: { slug: string }) {
   );
 }
 
-export function MatchCard({ record, card, student }: { record: UniversityRecord; card: UniversityCard; student: StudentInput }) {
+export function MatchCard({ record, card, student, currency }: { record: UniversityRecord; card: UniversityCard; student: StudentInput; currency: DisplayCurrency }) {
   const stand = whereYouStand(student.tests, record, card);
   const reasons = reasonsFor(card, stand, pickProgram(student, record.programs));
   const warning = warningFor(card, (code) => code in t.warnings);
@@ -121,7 +122,7 @@ export function MatchCard({ record, card, student }: { record: UniversityRecord;
       ) : null}
 
       <WhereYouStand stand={stand} />
-      <MiniXray xray={card.xray} />
+      <MiniXray xray={card.xray} currency={currency} />
       <DeadlineLine next={card.nextDeadline} record={record} />
 
       <div className="mt-auto">

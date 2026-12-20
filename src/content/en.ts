@@ -76,10 +76,9 @@ export const t = {
     notAwarded: "Not awarded yet",
     atLeast: "at least",
     // "at least $0" says nothing (spec F6): say what we know and what we do not.
-    zeroKnown: "Could be $0 for the published costs. Other costs not confirmed.",
-    zeroKnownShort: "$0 for published costs",
+    zeroKnown: (zero: string, short: boolean) => short ? `${zero} for published costs` : `Could be ${zero} for the published costs. Other costs not confirmed.`,
     notConfirmed: "Not confirmed",
-    decidesPolicy: "Could be close to $0. The university decides your family's share.",
+    decidesPolicy: "Your share could be close to zero. The university decides.",
     decidesOffer: "Depends on the aid offer. Full coverage is not confirmed.",
     tuitionWaived: "Tuition waived. Other costs not confirmed.",
   },

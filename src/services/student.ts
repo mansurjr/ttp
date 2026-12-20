@@ -1,6 +1,7 @@
 // The logged-in student. The ID always comes from the session, never from the request (spec 6.3).
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
+import { currencyFor, type DisplayCurrency } from "@/lib/format";
 import { calendarDateInZone, DEFAULT_TIME_ZONE, studentTimeZone } from "@/logic/dates";
 import { evaluateUniversity, type StudentInput, type UniversityCard, type UniversityRecord } from "@/logic/evaluate";
 import { loadCheckedRecords, loadRates } from "./catalog";
@@ -28,6 +29,14 @@ export interface ProfileRow {
   wanted_countries: string[]; avoided_countries: string[]; is_demo_copy: boolean;
 }
 export interface TestRow { test_type: string; status: string; overall: number | null; score_scale: string | null }
+
+/** Read only the currency for a signed-in Explorer visitor. Keep it out of the shared public index. */
+export async function loadBudgetCurrency(account: { id: string } | null): Promise<string | undefined> {
+  if (!account) return undefined;
+  const db = await createClient();
+  const { data } = await db.from("profiles").select("budget_currency").eq("user_id", account.id).maybeSingle<{ budget_currency: string | null }>();
+  return data?.budget_currency ?? undefined;
+}
 
 export async function getStudent(): Promise<Student | null> {
   const db = await createClient();
@@ -96,11 +105,11 @@ export interface EvaluatedUniversity {
 }
 
 /** Every checked university evaluated for this student, best match first. */
-export async function evaluateAll(input: StudentInput, timeZone?: string): Promise<{ items: EvaluatedUniversity[]; rateDates: Record<string, string> }> {
+export async function evaluateAll(input: StudentInput, timeZone?: string): Promise<{ items: EvaluatedUniversity[]; rateDates: Record<string, string>; currency: DisplayCurrency }> {
   const [records, { rates, dates }] = await Promise.all([loadCheckedRecords(), loadRates()]);
   const today = todayIso(timeZone ?? studentTimeZone(input.residenceCountry, input.citizenship));
   const items = records
     .map((record) => ({ record, card: evaluateUniversity(input, record, rates, today) }))
     .sort((a, b) => b.card.match.exact - a.card.match.exact);
-  return { items, rateDates: dates };
+  return { items, rateDates: dates, currency: currencyFor(input.budget.currency, rates, dates) };
 }

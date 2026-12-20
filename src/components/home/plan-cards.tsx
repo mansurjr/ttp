@@ -6,7 +6,7 @@ import { actionText } from "@/components/next-move/describe";
 import { Icon, icons } from "@/components/ui/icons";
 import { t } from "@/content/en";
 import { homeText } from "@/content/home";
-import { moneyRange } from "@/lib/format";
+import { moneyRange, type DisplayCurrency } from "@/lib/format";
 import type { OpportunityPath } from "@/logic/opportunities";
 import type { SmallestGap } from "./derive";
 
@@ -81,7 +81,8 @@ function PlanCard({ theme, title, value, line, href, button, className = "" }: {
 const Big = ({ children }: { children: ReactNode }) => <p className="font-display text-4xl font-semibold leading-none tracking-tight">{children}</p>;
 const Medium = ({ children }: { children: ReactNode }) => <p className="font-display text-2xl font-semibold leading-tight tracking-tight">{children}</p>;
 
-export function PlanCards({ matches, notYet, gap, move, matchHref, className = "" }: {
+export function PlanCards({ matches, notYet, gap, move, matchHref, currency, className = "" }: {
+  currency: DisplayCurrency;
   matches: number;
   notYet: number;
   gap: SmallestGap | null;
@@ -106,7 +107,7 @@ export function PlanCards({ matches, notYet, gap, move, matchHref, className = "
         <PlanCard
           theme="navy"
           title={text.cost.title}
-          value={gap ? <Medium>{gap.atLeast ? `${t.xray.atLeast} ` : ""}{moneyRange(gap.gap)}</Medium> : <Medium>{t.xray.notConfirmed}</Medium>}
+          value={gap ? <Medium>{gap.atLeast ? `${t.xray.atLeast} ` : ""}{moneyRange(gap.gap, currency)}</Medium> : <Medium>{t.xray.notConfirmed}</Medium>}
           line={gap ? text.cost.gapAt(gap.name) : matches ? null : text.cost.noMatches}
           href={gap ? `/universities/${gap.slug}` : matchHref}
           button={gap || matchHref !== "/matches" ? text.cost.button : text.cost.fallbackButton}

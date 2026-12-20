@@ -4,7 +4,7 @@ import { Stat, TILE } from "@/components/ui/surface";
 import { Badge } from "@/components/ui/ui";
 import { matchesText as m } from "@/content/matches";
 import { t } from "@/content/en";
-import { partialRange } from "@/lib/format";
+import { partialRange, type DisplayCurrency } from "@/lib/format";
 import type { UniversityCard } from "@/logic/evaluate";
 import type { Range } from "@/logic/funding";
 
@@ -13,29 +13,29 @@ type Xray = UniversityCard["xray"];
 type Shown = { text: string; sentence: boolean };
 
 /** "at least" when some costs are not published (spec F6). null is "Not confirmed", never $0 (spec 1.6 rule 2). */
-function rangeText(range: Range | null, complete: boolean): Shown {
-  return range ? partialRange(range, complete) : { text: t.xray.notConfirmed, sentence: true };
+function rangeText(range: Range | null, complete: boolean, currency: DisplayCurrency): Shown {
+  return range ? partialRange(range, complete, false, currency) : { text: t.xray.notConfirmed, sentence: true };
 }
 
-function gapTodayText(x: Xray): Shown {
+function gapTodayText(x: Xray, currency: DisplayCurrency): Shown {
   if (!x.gapToday && x.tuitionWaived) return { text: t.xray.tuitionWaived, sentence: true };
-  return rangeText(x.gapToday, x.costsComplete);
+  return rangeText(x.gapToday, x.costsComplete, currency);
 }
 
-function gapIfFundedText(x: Xray): Shown {
+function gapIfFundedText(x: Xray, currency: DisplayCurrency): Shown {
   const g = x.gapIfFunded;
   if (!g) return { text: t.xray.notConfirmed, sentence: true };
   // Full need: the university decides the family's share, so never "$0" (spec F6).
   if ("decidedByUniversity" in g) return { text: g.certainty === "policy" ? t.xray.decidesPolicy : t.xray.decidesOffer, sentence: true };
-  return rangeText(g, x.costsComplete);
+  return rangeText(g, x.costsComplete, currency);
 }
 
 const gapTone = (range: Range | null) => (!range ? "text-muted" : range.high > 0 ? "text-bad" : "text-ok");
 
-export function MiniXray({ xray }: { xray: Xray }) {
+export function MiniXray({ xray, currency }: { xray: Xray; currency: DisplayCurrency }) {
   const funded = xray.gapIfFunded && !("decidedByUniversity" in xray.gapIfFunded) ? xray.gapIfFunded : null;
-  const today = gapTodayText(xray);
-  const ifFunded = gapIfFundedText(xray);
+  const today = gapTodayText(xray, currency);
+  const ifFunded = gapIfFundedText(xray, currency);
 
   return (
     <div className={TILE}>

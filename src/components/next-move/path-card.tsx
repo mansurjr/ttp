@@ -7,7 +7,7 @@ import { InfoTip, Panel, Stat, TILE } from "@/components/ui/surface";
 import { AWARD_TONE, Badge } from "@/components/ui/ui";
 import { t } from "@/content/en";
 import { nm } from "@/content/next-move";
-import { date, deadlineTime } from "@/lib/format";
+import { date, deadlineTime, type DisplayCurrency } from "@/lib/format";
 import type { SourceRow } from "@/logic/evaluate";
 import type { Change, OpenedProgram, OpportunityPath, PathDeadline } from "@/logic/opportunities";
 import { shortName } from "@/components/matches/derive";
@@ -67,7 +67,7 @@ function programSources(program: OpenedProgram, sources?: Record<string, SourceR
   return out.slice(0, 3);
 }
 
-function OpenedDetails({ program, change, sources }: { program: OpenedProgram; change: Change; sources?: Record<string, SourceRow> }) {
+function OpenedDetails({ program, change, sources, currency }: { program: OpenedProgram; change: Change; sources?: Record<string, SourceRow>; currency: DisplayCurrency }) {
   const cited = programSources(program, sources);
   return (
     <article className={`${TILE} space-y-4 text-sm`}>
@@ -93,7 +93,7 @@ function OpenedDetails({ program, change, sources }: { program: OpenedProgram; c
               {program.funding.map((f) => (
                 <li key={f.id} className="flex flex-wrap items-center gap-x-2 gap-y-1">
                   <span className="font-medium">{f.name}</span>
-                  <span className="text-muted">{fundingText(f)}</span>
+                  <span className="text-muted">{fundingText(f, currency)}</span>
                   <Badge tone={AWARD_TONE[f.eligibility] ?? "off"}>{t.award[f.eligibility]}</Badge>
                 </li>
               ))}
@@ -181,7 +181,7 @@ export function PathCard({ path, best = false, chosen = false, sources, ctx }: {
         <Stat className={TILE} label={nm.newPrograms} value={`+${opened.length}`} tone={opened.length ? "text-ok" : "text-navy"} />
       </dl>
 
-      {opened.length ? <div className="space-y-3">{opened.map((o) => <OpenedDetails key={o.slug} program={o} change={change} sources={sources} />)}</div> : null}
+      {opened.length ? <div className="space-y-3">{opened.map((o) => <OpenedDetails key={o.slug} program={o} change={change} sources={sources} currency={ctx.currency} />)}</div> : null}
 
       {tooLate.length ? (
         <div className="rounded-xl bg-warn-soft px-4 py-3 text-sm text-warn" role="note">

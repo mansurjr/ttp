@@ -1,9 +1,10 @@
 // Turns engine results into card text (spec 2.4 screen). No math here: the numbers come from src/logic.
 import { nm } from "@/content/next-move";
-import { money } from "@/lib/format";
+import { money, type DisplayCurrency } from "@/lib/format";
 import type { Change, ConfirmedFact, FundingOption, OpportunityPath } from "@/logic/opportunities";
 
 export interface PathContext {
+  currency: DisplayCurrency;
   /** Names of the countries the student chose, in their order. */
   wanted: string[];
 }
@@ -47,9 +48,9 @@ export function confirmedText(fact: ConfirmedFact, change: Change): string {
 }
 
 /** Policy money and competitive money are always named apart (spec 2.4 done-when 6). */
-export function fundingText(option: FundingOption): string {
+export function fundingText(option: FundingOption, currency: DisplayCurrency): string {
   const what = option.kind === "fixed"
-    ? nm.funding.fixed(option.cents != null ? money(option.cents) : null)
+    ? nm.funding.fixed(option.cents != null ? money(option.cents, currency) : null)
     : nm.funding[option.kind];
   return `${what}, ${nm.funding.certainty[option.certainty]}`;
 }

@@ -35,7 +35,7 @@ export default async function MatchesPage() {
   if (!student) return <StartPlanPrompt page="matches" />;
   await trackPageView("matches_opened");
 
-  const { items } = await evaluateAll(student.input, student.timeZone);
+  const { items, currency } = await evaluateAll(student.input, student.timeZone);
   const lists = groupByList(items);
   const requestedMatches = lists.match.filter((i) => isRequestedMatch(i.card));
   const alternativeMatches = lists.match.filter((i) => !isRequestedMatch(i.card));
@@ -64,7 +64,7 @@ export default async function MatchesPage() {
             {requestedMatches.length ? (
               <div className="grid gap-6 lg:grid-cols-2">
                 {requestedMatches.map(({ record, card }) => (
-                  <MatchCard key={record.university.id} record={record} card={card} student={input} />
+                  <MatchCard key={record.university.id} record={record} card={card} student={input} currency={currency} />
                 ))}
               </div>
             ) : (
@@ -86,7 +86,7 @@ export default async function MatchesPage() {
               <Disclosure summary={m.sections.alternativesToggle(allAlternatives.length, requestedMajorLabel)}>
                 <div className="grid gap-6 pt-4 lg:grid-cols-2">
                   {allAlternatives.map(({ record, card }) => (
-                    <MatchCard key={record.university.id} record={record} card={card} student={input} />
+                    <MatchCard key={record.university.id} record={record} card={card} student={input} currency={currency} />
                   ))}
                 </div>
               </Disclosure>
@@ -97,7 +97,7 @@ export default async function MatchesPage() {
             <Section id="list-also" title={m.sections.alsoWorth} count={requestedAlsoWorth.length}>
               <div className="grid gap-6 lg:grid-cols-2">
                 {requestedAlsoWorth.map(({ record, card }) => (
-                  <AlsoWorthCard key={record.university.id} record={record} card={card} student={input} />
+                  <AlsoWorthCard key={record.university.id} record={record} card={card} student={input} currency={currency} />
                 ))}
               </div>
             </Section>
