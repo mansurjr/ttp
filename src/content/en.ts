@@ -12,6 +12,7 @@ export const t = {
     advisor: "Advisor",
     profile: "My Profile",
     insights: "Insights",
+    more: "More",
     label: "Main menu",
     skip: "Skip to content",
   },

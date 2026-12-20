@@ -3,7 +3,7 @@
 // through aria-label; hover, focus or a tap shows it.
 // The closed bubble is not in the page at all, so it can never cause sideways scrolling. On a laptop or tablet it
 // opens under the icon and flips to the other side when it would cross the screen edge. On a phone it is a bar
-// above the bottom edge, placed in <body> so no parent can move or clip it (spec 3.2: 390 px wide).
+// above the bottom edge (and above the app tab bar), placed in <body> so no parent can move or clip it (spec 3.2: 390 px wide).
 import { useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon, icons } from "@/components/ui/icons";
@@ -36,7 +36,7 @@ export function InfoTip({ text, align = "start" }: { text: string; align?: Align
 
   const open = hovered || focused;
   const bubble = phone ? (
-    <span aria-hidden="true" className={`fixed inset-x-4 bottom-6 ${BUBBLE}`}>{text}</span>
+    <span aria-hidden="true" className={`fixed inset-x-4 bottom-[calc(var(--bottom-bar,0px)+1.5rem)] ${BUBBLE}`}>{text}</span>
   ) : (
     <span
       aria-hidden="true"

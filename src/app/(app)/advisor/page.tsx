@@ -28,7 +28,7 @@ export default async function AdvisorPage({ searchParams }: { searchParams: Prom
   ]);
 
   return (
-    <div className="mx-auto flex h-[calc(100dvh-8.5rem)] min-h-[540px] w-full max-w-[1280px] flex-col">
+    <div className="mx-auto flex h-[calc(100dvh-8.5rem-var(--bottom-bar,0px))] lg:h-[calc(100dvh-4rem)] min-h-[540px] w-full max-w-[1280px] flex-col">
       <h1 className="sr-only">{a.title}</h1>
       <AdvisorChat
         firstName={student.firstName}

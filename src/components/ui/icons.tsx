@@ -4,7 +4,7 @@
 import {
   Alert02Icon, ArrowDown01Icon, ArrowLeft01Icon, ArrowRight01Icon, ArrowUpRight01Icon, Calendar03Icon, Cancel01Icon,
   CheckmarkCircle02Icon, Coins01Icon, FilterHorizontalIcon, FilterResetIcon,
-  Globe02Icon, HelpCircleIcon, Home01Icon, HourglassIcon, InformationCircleIcon, Location01Icon, Mortarboard02Icon, PencilEdit02Icon,
+  Globe02Icon, HelpCircleIcon, Home01Icon, HourglassIcon, InformationCircleIcon, Location01Icon, Mortarboard02Icon, MoreHorizontalCircle01Icon, PencilEdit02Icon,
   Route01Icon, Search01Icon, Target02Icon, Tick02Icon, UniversityIcon,
   // AI advisor and profile report
   AiChat02Icon, ArrowUp02Icon, Clock01Icon, Delete02Icon, Moon02Icon, RefreshIcon, SparklesIcon, Sun01Icon, TaskAdd01Icon, UserCircleIcon,
@@ -44,6 +44,7 @@ export const icons = {
   aiOpinion: SparklesIcon,
   addTask: TaskAdd01Icon,
   profile: UserCircleIcon,
+  more: MoreHorizontalCircle01Icon,
   edit: PencilEdit02Icon,
   sun: Sun01Icon,
   moon: Moon02Icon,

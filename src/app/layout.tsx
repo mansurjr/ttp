@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Figtree } from "next/font/google";
 import "./globals.css";
 
@@ -10,6 +10,9 @@ export const metadata: Metadata = {
   title: "TopTierPrep AI: universities you can enter and pay for",
   description: "Discover universities, find scholarships, and see what your family would really pay. Every fact has an official source.",
 };
+
+// The page may run under the phone notch and home bar; fixed bars add the safe-area padding they need themselves.
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 // Runs before first paint so Night mode never flashes white on reload.
 const THEME_INIT = `try{var t=localStorage.getItem("ttp-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}`;
