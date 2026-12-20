@@ -1,29 +1,11 @@
 // Building blocks of the admin panel (user decision, 20 Dec 2026; not in spec v4.0). Server Components.
 // Every chart has a screen-reader table next to it and an empty state; all text is 14 px or larger (user rule).
 import type { ReactNode } from "react";
+import { ScreenReaderTable } from "@/components/ui/sr-table";
 import { EmptyArt, SectionTitle, TILE } from "@/components/ui/surface";
+import { number } from "@/lib/format";
 import { RankedBars, type BarItem } from "./charts";
 
-const number = (n: number) => n.toLocaleString("en-US");
-
-/**
- * The numbers of a chart for screen readers, since the chart itself is a picture. The sr-only box is a div around
- * the table: a table ignores overflow, so on its own it would stick out and scroll the page sideways on a phone.
- */
-export function ScreenReaderTable({ caption, rows }: { caption: string; rows: { key: string; label: string; value: number | string }[] }) {
-  return (
-    <div className="sr-only">
-      <table>
-        <caption>{caption}</caption>
-        <tbody>
-          {rows.map((row) => (
-            <tr key={row.key}><th scope="row">{row.label}</th><td>{row.value}</td></tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
 
 /** A big number with its label under it. Use inside a <dl>. */
 export function Tile({ label, value, note }: { label: string; value: number; note?: string | null }) {

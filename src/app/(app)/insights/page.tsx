@@ -3,6 +3,7 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { DailyArea, RankedBars, type BarItem } from "@/components/insights/charts";
+import { ScreenReaderTable } from "@/components/ui/sr-table";
 import { EmptyArt, PageHeader, Panel, Stat, TILE } from "@/components/ui/surface";
 import { MAJOR_GROUPS } from "@/config/majors";
 import { insightsText as it } from "@/content/insights";
@@ -14,25 +15,6 @@ import { loadInsights, loadUniversityNames } from "@/services/insights";
 export const metadata: Metadata = { title: it.metaTitle, robots: { index: false, follow: false } };
 
 const majorName = (value: string) => MAJOR_GROUPS.find((m) => m.value === value)?.label ?? value;
-
-/**
- * The numbers of a chart for screen readers, since the chart itself is a picture. The sr-only box is a div around
- * the table: a table ignores overflow, so on its own it would stick out and scroll the page sideways on a phone.
- */
-function ScreenReaderTable({ caption, rows }: { caption: string; rows: { key: string; label: string; value: number }[] }) {
-  return (
-    <div className="sr-only">
-      <table>
-        <caption>{caption}</caption>
-        <tbody>
-          {rows.map((row) => (
-            <tr key={row.key}><th scope="row">{row.label}</th><td>{row.value}</td></tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
 
 function ChartPanel({ id, title, group, series, label }: {
   id: string;
