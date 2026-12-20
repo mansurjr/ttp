@@ -1,7 +1,7 @@
 // End-to-end check of the demo table in spec 5.2, using the real hand-checked seed data.
 import { describe, expect, it } from "vitest";
 import { buildChecked } from "../../scripts/data/checked";
-import { evaluateUniversity, groupRecords, type StudentInput } from "./evaluate";
+import { evaluateUniversity, groupRecords, isRequestedMatch, type StudentInput } from "./evaluate";
 
 const TODAY = "2026-12-20";
 const RATES = { HKD: 7.8 }; // the example rate in spec 5.2
@@ -116,5 +116,26 @@ describe("A budget in a currency without a saved rate", () => {
 
   it("keeps the university's own decision when it decides the family share", () => {
     expect(card("massachusetts-institute-of-technology", noRate).xray.gapIfFunded).toEqual({ decidedByUniversity: true, certainty: "policy" });
+  });
+});
+
+describe("Unrelated major fallback and TOEFL 1-6 scoring", () => {
+  const lawStudent: StudentInput = { ...demo, majorGroup: "law", secondMajorGroup: null };
+
+  it("marks unrelated bachelor's programs as alternatives and excludes them from requested-major matches", () => {
+    for (const slug of ["massachusetts-institute-of-technology", "mbzuai", "hkust", "nyu-abu-dhabi"]) {
+      const result = card(slug, lawStudent);
+      expect(result.programMatch.isAlternative).toBe(true);
+      expect(result.programMatch.kind).toBe("other");
+      expect(isRequestedMatch(result)).toBe(false);
+      expect(result.warnings).toContainEqual(expect.objectContaining({ code: "major_not_confirmed", requested: "law" }));
+    }
+  });
+
+  it("scores new TOEFL 1-6 (e.g. 5.0 vs MBZUAI 4.5) in studiesScore", () => {
+    const withToefl = card("mbzuai", { ...demo, tests: { toefl: { score: 5, scale: "1-6" } } });
+    const withoutTests = card("mbzuai", { ...demo, tests: {} });
+    expect(withToefl.list).toBe("match");
+    expect(withToefl.match.exact).toBeGreaterThan(withoutTests.match.exact);
   });
 });

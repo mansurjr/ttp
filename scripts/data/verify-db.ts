@@ -157,6 +157,35 @@ async function main(): Promise<void> {
   const left = await one(`select (select count(*) from public.essay_versions)::int + (select count(*) from public.checks)::int
     + (select count(*) from public.check_reports)::int as n`);
   await expect("Deleting an essay deletes its versions, checks and reports", left.n, 0);
+
+  // Student workflow fixes (0014): idempotent proposal keys, unique chosen_paths, and atomic plan save rollback.
+  const firstTask = !(await refused(`insert into public.tasks (profile_id, title, created_by, proposal_key)
+    values (public.my_profile_id(), 'Submit MIT application', 'ai', 'mit:submit')`));
+  const duplicateTask = await refused(`insert into public.tasks (profile_id, title, created_by, proposal_key)
+    values (public.my_profile_id(), 'Submit MIT application', 'ai', 'mit:submit')`);
+  await expect("Task proposal_key prevents duplicate saved tasks", [firstTask, duplicateTask], [true, true]);
+
+  const firstPath = !(await refused(`insert into public.chosen_paths (profile_id, path_id, scenario_type, change)
+    values (public.my_profile_id(), 'country_SA', 'countries', '{"kind":"country","add":"SA"}')`));
+  const duplicatePath = await refused(`insert into public.chosen_paths (profile_id, path_id, scenario_type, change)
+    values (public.my_profile_id(), 'country_SA', 'countries', '{"kind":"country","add":"SA"}')`);
+  await expect("Chosen path_id prevents duplicate selections for the same path", [firstPath, duplicatePath], [true, true]);
+
+  // Atomic save_student_plan: valid call saves profile and test scores together.
+  const planOk = !(await refused(`select public.save_student_plan(
+    '{"first_name":"Aziza","citizenship":"UZ","residence_country":"UZ","graduation_year":2027,"entry_year":2027,"gpa_value":4.8,"gpa_scale":"5","diploma_type":"national","major":"computer_science","second_major":"mathematics","budget_amount":3000,"budget_currency":"USD","funding_need":"nearly_full","wanted_countries":["US","HK"],"avoided_countries":[],"onboarding_step":4}'::jsonb,
+    '[{"test_type":"sat","status":"taken","overall":1480,"score_scale":"400-1600"},{"test_type":"ielts","status":"taken","overall":7.5,"score_scale":"0-9"}]'::jsonb
+  )`));
+  const savedAfterOk = await one(`select p.major, p.graduation_year, p.second_major, (select count(*)::int from public.test_scores t where t.profile_id = p.id) as score_count from public.profiles p where p.user_id = '${a}'`);
+  await expect("save_student_plan saves profile and scores atomically", [planOk, savedAfterOk.major, savedAfterOk.graduation_year, savedAfterOk.second_major, savedAfterOk.score_count], [true, "computer_science", 2027, "mathematics", 2]);
+
+  // Failed test insert inside save_student_plan rolls back both the profile update and old test_scores delete.
+  const badPlan = await refused(`select public.save_student_plan(
+    '{"first_name":"Broken","citizenship":"UZ","residence_country":"UZ","graduation_year":2028,"entry_year":2028,"gpa_value":4.0,"gpa_scale":"4","diploma_type":"national","major":"law","second_major":null,"budget_amount":0,"budget_currency":"USD","funding_need":"nearly_full","wanted_countries":["DE"],"avoided_countries":[],"onboarding_step":4}'::jsonb,
+    '[{"test_type":"sat","status":"not_taken","overall":1500,"score_scale":"400-1600"}]'::jsonb
+  )`);
+  const afterRollback = await one(`select p.first_name, p.major, (select count(*)::int from public.test_scores t where t.profile_id = p.id) as score_count from public.profiles p where p.user_id = '${a}'`);
+  await expect("Failed test insert rolls back profile and preserves old test scores", [badPlan, afterRollback.first_name, afterRollback.major, afterRollback.score_count], [true, "Aziza", "computer_science", 2]);
   await db.exec(`reset role`);
 
   await db.close();

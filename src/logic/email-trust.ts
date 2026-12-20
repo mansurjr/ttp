@@ -45,6 +45,15 @@ export function canReceiveEmail(user: MailUser): boolean {
   return !user.isAnonymous && !!user.email && !!user.emailConfirmedAt && emailOwnerProven(user);
 }
 
+export type EmailVerificationStatus = "verified" | "active_unverified" | "unconfirmed";
+
+/** Separates account activation (can sign in) from verified inbox ownership (safe to send reminder mail). */
+export function emailVerificationStatus(user: MailUser): EmailVerificationStatus {
+  if (canReceiveEmail(user)) return "verified";
+  if (user.emailConfirmedAt) return "active_unverified";
+  return "unconfirmed";
+}
+
 /** The parts of the sign-in server's user we read. Every field may be missing. */
 export interface AuthUserLike {
   email?: string | null;

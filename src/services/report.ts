@@ -71,12 +71,13 @@ export async function loadProfileReport(known?: { student: Student; rows: Profil
   if (!claim.allowed) return fallback(student, profile, claim.reason === "limit" ? "limit" : "busy");
 
   // Compute deterministic match facts first so the AI only explains verified results.
-  const { items } = await evaluateAll(student.input);
-  const { filled, data } = reportInput(profile, items);
+  const { items } = await evaluateAll(student.input, student.timeZone);
+  const { filled, englishMeetsAllPublished, data } = reportInput(profile, items);
   const result = await writeProfileReport({
     data,
     filled: new Set(filled),
     missing: data.missing_fields_labels,
+    englishMeetsAllPublished,
     fallback: { summary: profileText.report.fallbackSummary, moneyNote: profileText.report.fallbackMoney, steps: profileText.fallbackSteps },
   });
   void addAiTokens(student.profileId, result.tokens);

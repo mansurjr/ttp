@@ -111,8 +111,21 @@ export interface AwardView {
   sourceId: string | null;
 }
 
+export type ProgramMatchKind = "same" | "related" | "other" | "none";
+
+export interface ProgramMatch {
+  kind: ProgramMatchKind;
+  programId: string | null;
+  programName: string | null;
+  majorGroup: string | null;
+  requestedMajor: string | null;
+  /** True when the student chose a major and this university has no confirmed program in that major or second choice. */
+  isAlternative: boolean;
+}
+
 export interface UniversityCard {
   list: "match" | "not_yet" | "not_fit" | "not_chosen";
+  programMatch: ProgramMatch;
   blockers: Blocker[];
   warnings: Warning[];
   level: { level: "ambitious" | "target" | "more_accessible"; lowData: boolean };
@@ -209,18 +222,33 @@ export function toFundingBlocks(student: StudentInput, scholarships: Scholarship
   return { blocks, awards, budgetKnown: budgetCents != null };
 }
 
-function chosenProgram(student: StudentInput, programs: ProgramRow[]): { program: ProgramRow | null; fit: number } {
+function chosenProgram(student: StudentInput, programs: ProgramRow[]): { program: ProgramRow | null; fit: number; kind: ProgramMatchKind } {
   const bachelor = programs.filter((p) => p.degree_level === "bachelor");
-  const same = bachelor.find((p) => p.major_group === student.majorGroup);
-  if (same) return { program: same, fit: 100 };
-  const related = bachelor.find((p) => student.secondMajorGroup && p.major_group === student.secondMajorGroup);
-  if (related) return { program: related, fit: 70 };
-  return { program: bachelor[0] ?? null, fit: 30 };
+  const same = student.majorGroup ? bachelor.find((p) => p.major_group === student.majorGroup) : undefined;
+  if (same) return { program: same, fit: 100, kind: "same" };
+  const related = student.secondMajorGroup ? bachelor.find((p) => p.major_group === student.secondMajorGroup) : undefined;
+  if (related) return { program: related, fit: 70, kind: "related" };
+  if (bachelor[0]) return { program: bachelor[0], fit: 30, kind: "other" };
+  return { program: null, fit: 30, kind: "none" };
+}
+
+/** True when this university counts as a match for the student's requested major (never an unrelated fallback). */
+export function isRequestedMatch(card: Pick<UniversityCard, "list" | "programMatch">): boolean {
+  return card.list === "match" && !card.programMatch.isAlternative;
 }
 
 export function evaluateUniversity(student: StudentInput, record: UniversityRecord, rates: Record<string, number>, today: string): UniversityCard {
   const u = record.university;
-  const { program, fit } = chosenProgram(student, record.programs);
+  const { program, fit, kind } = chosenProgram(student, record.programs);
+  const isAlternative = Boolean(student.majorGroup) && kind === "other";
+  const programMatch: ProgramMatch = {
+    kind,
+    programId: program?.id ?? null,
+    programName: program?.name ?? null,
+    majorGroup: program?.major_group ?? null,
+    requestedMajor: student.majorGroup,
+    isAlternative,
+  };
 
   // Step 1: blockers (spec 4.1).
   const facts: ProgramFacts = {
@@ -281,7 +309,13 @@ export function evaluateUniversity(student: StudentInput, record: UniversityReco
     checks.push(satScore(student.tests.sat, { rangeLow: sat.range_low ?? undefined, rangeHigh: sat.range_high ?? undefined, minimum: sat.minimum ?? undefined }));
   }
   const ielts = req("ielts");
+  const toeflNew = req("toefl_ibt_2026");
+  const toeflOld = req("toefl_ibt_legacy");
   if (student.tests.ielts != null && ielts?.minimum != null) checks.push(englishScore(student.tests.ielts, ielts.minimum));
+  else if (student.tests.toefl?.scale === "1-6" && toeflNew?.minimum != null) checks.push(englishScore(student.tests.toefl.score, toeflNew.minimum));
+  else if (student.tests.toefl?.scale === "0-120" && toeflOld?.minimum != null) {
+    checks.push(student.tests.toefl.score >= toeflOld.minimum + 10 ? 100 : student.tests.toefl.score >= toeflOld.minimum ? 85 : 40);
+  }
 
   const openDeadlines = record.deadlines
     .filter((d) => d.kind === "application" && d.entry_year === student.entryYear && d.date >= today)
@@ -320,10 +354,17 @@ export function evaluateUniversity(student: StudentInput, record: UniversityReco
   ];
   const verified = keyFactSources.filter((id) => id && record.sources[id]?.status === "verified").length;
 
+  const warnings: Warning[] = [
+    ...classification.warnings,
+    ...(isAlternative ? [{ code: "major_not_confirmed", requested: student.majorGroup, alternative: program?.name ?? null }] : []),
+    ...(budgetKnown ? [] : [{ code: "budget_rate_missing" }]),
+  ];
+
   return {
     list: classification.list,
+    programMatch,
     blockers: classification.blockers,
-    warnings: budgetKnown ? classification.warnings : [...classification.warnings, { code: "budget_rate_missing" }],
+    warnings,
     level: lvl,
     match,
     confidence: dataConfidence({ verified, total: keyFactSources.length }),

@@ -3,7 +3,7 @@
 // again with one value changed, on a copy of the profile. The saved profile is never changed.
 import { OPPORTUNITY_ENGINE } from "@/config/settings";
 import type { AwardCheck } from "./eligibility";
-import { evaluateUniversity, type DeadlineRow, type StudentInput, type UniversityCard, type UniversityRecord } from "./evaluate";
+import { evaluateUniversity, isRequestedMatch, type DeadlineRow, type StudentInput, type UniversityCard, type UniversityRecord } from "./evaluate";
 import { costXray, type FundingBlock } from "./funding";
 import type { Blocker } from "./matching";
 
@@ -74,6 +74,7 @@ export interface OpenedProgram {
   name: string;
   countryCode: string;
   country: string;
+  programId: string | null;
   programName: string | null;
   from: "not_yet" | "not_chosen" | "not_fit";
   group: FundingGroup;
@@ -314,7 +315,8 @@ function openedProgram(scenario: Scenario, record: UniversityRecord, from: Opene
     name: u.name,
     countryCode: u.country_code,
     country: u.country,
-    programName: programName(scenario.student, record),
+    programId: after.programMatch.programId,
+    programName: after.programMatch.programName ?? programName(scenario.student, record),
     from,
     group: fundingGroup(after),
     decidedByUniversity: gap != null && "decidedByUniversity" in gap,
@@ -343,8 +345,9 @@ function runScenario(scenario: Scenario, records: UniversityRecord[], base: Univ
     const before = base[i];
     const after = evaluateUniversity(scenario.student, record, rates, today);
 
-    if (after.list === "match" && before.list !== "match") {
-      const from = before.list;
+    // Unrelated-major fallbacks (e.g. Computer Science for a Law student) are never counted as newly opened programs.
+    if (isRequestedMatch(after) && !isRequestedMatch(before)) {
+      const from: OpenedProgram["from"] = before.list === "match" ? "not_fit" : before.list;
       const open = openDeadlines(record, scenario.student.entryYear, today);
       // Score paths need time to sit the test and send the result (spec 2.4 step 8).
       const reachable = open.find((d) => daysBetween(today, d.date) >= scenario.minDays);
@@ -353,9 +356,9 @@ function runScenario(scenario: Scenario, records: UniversityRecord[], base: Univ
       } else {
         opened.push(openedProgram(scenario, record, from, after, reachable ? toDeadline(reachable, today) : null, today));
       }
-    } else if (after.list === "not_yet" && before.list !== "not_yet" && before.list !== "match") {
+    } else if (!after.programMatch.isAlternative && after.list === "not_yet" && before.list !== "not_yet" && !isRequestedMatch(before)) {
       newNotYet.push(waiting(record, after));
-    } else if (after.list === "not_chosen" && before.list === "not_chosen" && before.blockers.length && !after.blockers.length) {
+    } else if (!after.programMatch.isAlternative && after.list === "not_chosen" && before.list === "not_chosen" && before.blockers.length && !after.blockers.length) {
       blockedByCountry.push(waiting(record, after));
     }
   });
@@ -405,7 +408,7 @@ export function findOpportunities(input: { student: StudentInput; records: Unive
   const base = records.map((record) => evaluateUniversity(student, record, rates, today));
 
   const groups = emptyGroups();
-  for (const card of base) if (card.list === "match") groups[fundingGroup(card)] += 1;
+  for (const card of base) if (isRequestedMatch(card)) groups[fundingGroup(card)] += 1;
 
   const paths = scenarios(student, records)
     .map((scenario) => runScenario(scenario, records, base, rates, today))
@@ -413,8 +416,8 @@ export function findOpportunities(input: { student: StudentInput; records: Unive
 
   return {
     today: {
-      matches: base.filter((c) => c.list === "match").length,
-      notYet: base.filter((c) => c.list === "not_yet").length,
+      matches: base.filter((c) => isRequestedMatch(c)).length,
+      notYet: base.filter((c) => c.list === "not_yet" && !c.programMatch.isAlternative).length,
       groups,
     },
     paths,

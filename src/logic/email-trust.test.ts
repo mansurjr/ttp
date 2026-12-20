@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canReceiveEmail, mailUserFrom, signupsCheckEmail, type MailUser } from "./email-trust";
+import { canReceiveEmail, emailVerificationStatus, mailUserFrom, signupsCheckEmail, type MailUser } from "./email-trust";
 
 // A student who signed up with a password and opened the confirmation link we sent.
 const LINKED: MailUser = {
@@ -102,5 +102,13 @@ describe("signupsCheckEmail", () => {
     for (const odd of [null, undefined, {}, "false", { mailer_autoconfirm: "false" }, { mailer_autoconfirm: 0 }]) {
       expect(signupsCheckEmail(odd)).toBe(false);
     }
+  });
+});
+
+describe("emailVerificationStatus", () => {
+  it("distinguishes verified inbox ownership from auto-confirmed activation and unconfirmed accounts", () => {
+    expect(emailVerificationStatus(LINKED)).toBe("verified");
+    expect(emailVerificationStatus({ ...LINKED, confirmationSentAt: null })).toBe("active_unverified");
+    expect(emailVerificationStatus({ ...LINKED, emailConfirmedAt: null })).toBe("unconfirmed");
   });
 });

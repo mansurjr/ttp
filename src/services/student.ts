@@ -1,8 +1,11 @@
 // The logged-in student. The ID always comes from the session, never from the request (spec 6.3).
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
+import { calendarDateInZone, DEFAULT_TIME_ZONE, studentTimeZone } from "@/logic/dates";
 import { evaluateUniversity, type StudentInput, type UniversityCard, type UniversityRecord } from "@/logic/evaluate";
 import { loadCheckedRecords, loadRates } from "./catalog";
+
+export type TestStatus = "taken" | "planned" | "not_taken";
 
 export interface Student {
   profileId: string;
@@ -10,6 +13,10 @@ export interface Student {
   isDemo: boolean;
   /** False when the profile has no budget: the matching input turns it into 0, the screens say "Not confirmed". */
   budgetKnown: boolean;
+  /** Student's IANA time zone (never a fixed offset), derived from residence/citizenship. */
+  timeZone: string;
+  /** Distinct status per test so screens preserve "Planned" separately from "Not taken yet". */
+  testStatuses: { sat: TestStatus; ielts: TestStatus; toefl: TestStatus };
   input: StudentInput;
 }
 
@@ -33,6 +40,13 @@ export async function getStudent(): Promise<Student | null> {
   return toStudent(profile, tests);
 }
 
+const VALID_STATUS = new Set<string>(["taken", "planned", "not_taken"]);
+
+function statusOf(tests: TestRow[] | null, type: string): TestStatus {
+  const row = tests?.find((x) => x.test_type === type);
+  return row && VALID_STATUS.has(row.status) ? (row.status as TestStatus) : "not_taken";
+}
+
 /** The matching input from the profile and test rows. Also used by the reminder job (src/services/reminders.ts). */
 export function toStudent(profile: ProfileRow, tests: TestRow[] | null): Student {
   // "Not taken yet" stays missing, never 0 (spec F3).
@@ -43,6 +57,12 @@ export function toStudent(profile: ProfileRow, tests: TestRow[] | null): Student
     firstName: profile.first_name,
     isDemo: profile.is_demo_copy,
     budgetKnown: profile.budget_amount != null,
+    timeZone: studentTimeZone(profile.residence_country, profile.citizenship),
+    testStatuses: {
+      sat: statusOf(tests, "sat"),
+      ielts: statusOf(tests, "ielts"),
+      toefl: statusOf(tests, "toefl"),
+    },
     input: {
       citizenship: profile.citizenship ?? "",
       residenceCountry: profile.residence_country,
@@ -65,8 +85,9 @@ export function toStudent(profile: ProfileRow, tests: TestRow[] | null): Student
   };
 }
 
-export function todayIso(): string {
-  return new Date().toISOString().slice(0, 10);
+/** Calendar date in the student's IANA time zone (defaults to Asia/Tashkent, never raw UTC). */
+export function todayIso(timeZone: string = DEFAULT_TIME_ZONE): string {
+  return calendarDateInZone(timeZone);
 }
 
 export interface EvaluatedUniversity {
@@ -75,9 +96,9 @@ export interface EvaluatedUniversity {
 }
 
 /** Every checked university evaluated for this student, best match first. */
-export async function evaluateAll(input: StudentInput): Promise<{ items: EvaluatedUniversity[]; rateDates: Record<string, string> }> {
+export async function evaluateAll(input: StudentInput, timeZone?: string): Promise<{ items: EvaluatedUniversity[]; rateDates: Record<string, string> }> {
   const [records, { rates, dates }] = await Promise.all([loadCheckedRecords(), loadRates()]);
-  const today = todayIso();
+  const today = todayIso(timeZone ?? studentTimeZone(input.residenceCountry, input.citizenship));
   const items = records
     .map((record) => ({ record, card: evaluateUniversity(input, record, rates, today) }))
     .sort((a, b) => b.card.match.exact - a.card.match.exact);

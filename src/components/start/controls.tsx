@@ -3,6 +3,8 @@
 // Smooth custom controls instead of the browser's radios and checkboxes; errors sit right under the field.
 import { RadioGroup } from "radix-ui";
 import { useId, type ReactNode } from "react";
+import { Button } from "@/components/ui/button";
+import { TextField as BaseTextField } from "@/components/ui/field";
 import { Icon, icons } from "@/components/ui/icons";
 
 const CHOICE = "inline-flex items-center gap-2 rounded-full border text-sm font-medium outline-none";
@@ -45,7 +47,7 @@ export function ChoiceGroup({ label, value, options, onChange, error, hideLabel 
             <RadioGroup.Item
               key={option.value}
               value={option.value}
-              className={`${CHOICE} py-2 pr-4 pl-4 ${on ? CHOICE_ON : CHOICE_OFF}`}
+              className={`${CHOICE} min-h-11 py-2 pr-4 pl-4 ${on ? CHOICE_ON : CHOICE_OFF}`}
             >
               {on ? <Icon icon={icons.done} size={15} /> : null}
               {option.label}
@@ -74,16 +76,16 @@ export function CountryChips({ label, values, options, onChange, error }: {
         {options.map((country) => {
           const on = values.includes(country.code);
           return (
-            <button
+            <Button
               key={country.code}
-              type="button"
+              variant="unstyled"
               aria-pressed={on}
               onClick={() => onChange(on ? values.filter((c) => c !== country.code) : [...values, country.code])}
-              className={`${CHOICE} py-1.5 pr-3.5 pl-3.5 ${on ? CHOICE_ON : CHOICE_OFF}`}
+              className={`${CHOICE} min-h-11 cursor-pointer py-1.5 pr-3.5 pl-3.5 ${on ? CHOICE_ON : CHOICE_OFF}`}
             >
               {on ? <Icon icon={icons.done} size={14} /> : null}
               {country.name}
-            </button>
+            </Button>
           );
         })}
       </div>
@@ -102,25 +104,17 @@ export function TextField({ label, value, onChange, error, inputMode = "text", p
   suffix?: ReactNode;
   className?: string;
 }) {
-  const id = useId();
   return (
-    <div className={`flex flex-col gap-1.5 ${className}`}>
-      <label htmlFor={id} className="text-sm font-medium text-muted">{label}</label>
-      <div className="relative">
-        <input
-          id={id}
-          value={value}
-          inputMode={inputMode}
-          placeholder={placeholder}
-          autoComplete="off"
-          onChange={(event) => onChange(event.target.value)}
-          aria-invalid={error ? true : undefined}
-          aria-describedby={error ? `${id}-error` : undefined}
-          className="h-11 w-full rounded-xl border border-line bg-page pr-3.5 pl-3.5 text-sm text-ink outline-none placeholder:text-muted/70 hover:border-blue/40 hover:bg-card focus:border-blue focus:bg-card aria-invalid:border-bad"
-        />
-        {suffix ? <span className="pointer-events-none absolute top-1/2 right-3.5 -translate-y-1/2 text-sm text-muted">{suffix}</span> : null}
-      </div>
-      <FieldError id={`${id}-error`} error={error} />
-    </div>
+    <BaseTextField
+      label={label}
+      value={value}
+      onChange={onChange}
+      error={error}
+      inputMode={inputMode}
+      placeholder={placeholder}
+      className={className}
+      inputClassName={suffix ? "pr-16" : ""}
+      trailing={suffix ? <span className="pointer-events-none absolute top-1/2 right-3.5 -translate-y-1/2 text-sm text-muted">{suffix}</span> : undefined}
+    />
   );
 }

@@ -85,7 +85,7 @@ export async function loadUniversityPage(slug: string): Promise<UniversityPageDa
     const loaded = await loadRates();
     rates = loaded.rates;
     rateDates = loaded.dates;
-    card = evaluateUniversity(student.input, found.record, rates, todayIso());
+    card = evaluateUniversity(student.input, found.record, rates, todayIso(student.timeZone));
   }
   return { ...found, isChecked, student, card, rates, rateDates };
 }

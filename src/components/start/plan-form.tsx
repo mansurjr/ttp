@@ -1,13 +1,14 @@
 "use client";
 // "Build my plan" (spec F3): guided 5-step wizard showing one step at a time.
 // Each Continue press checks only the current step with parseProfileForm; the server checks everything again on save.
-import { useActionState, useEffect, useRef, useState, useTransition, type FormEvent, type ReactNode } from "react";
+import { useActionState, useEffect, useRef, useState, useSyncExternalStore, useTransition, type FormEvent, type ReactNode } from "react";
 import { saveProfile, type SaveProfileState } from "@/app/(app)/start/actions";
 import { useFocusFirstError } from "@/components/account/form-focus";
+import { Button } from "@/components/ui/button";
 import { Disclosure } from "@/components/ui/disclosure";
 import { Icon, icons } from "@/components/ui/icons";
 import { Select } from "@/components/ui/select";
-import { BUTTON, Panel } from "@/components/ui/surface";
+import { Panel } from "@/components/ui/surface";
 import { MAJOR_GROUPS } from "@/config/majors";
 import { DESTINATION_COUNTRIES, ENTRY_YEARS } from "@/config/scope";
 import { startText as s } from "@/content/start";
@@ -20,15 +21,68 @@ import { CountrySelect } from "./country-select";
 type Values = Record<string, string | string[]>;
 
 const DEFAULTS: Values = {
-  firstName: "", citizenship: "", residenceCountry: "", entryYear: String(ENTRY_YEARS[0]), majorGroup: "", diplomaType: "",
-  gpaValue: "", gpaScale: "", satStatus: "not_taken", satScore: "", englishTest: "ielts", englishStatus: "not_taken",
-  englishScore: "", budgetAmount: "", budgetCurrency: "USD", fundingNeed: "", wantedCountries: [], avoidedCountries: [],
+  firstName: "", citizenship: "", residenceCountry: "", graduationYear: "", entryYear: String(ENTRY_YEARS[0]), majorGroup: "",
+  secondMajorGroup: "", diplomaType: "", gpaValue: "", gpaScale: "", satStatus: "not_taken", satScore: "",
+  englishTest: "ielts", englishStatus: "not_taken", englishScore: "", budgetAmount: "", budgetCurrency: "USD",
+  fundingNeed: "", wantedCountries: [], avoidedCountries: [],
 };
 const LISTS = ["wantedCountries", "avoidedCountries"];
+const GRADUATION_YEARS = Array.from({ length: 13 }, (_, i) => 2020 + i);
+const DRAFT_KEY = "ttp-plan-wizard:v1";
+
+interface SavedWizardDraft {
+  scope: string;
+  step: number;
+  maxReached: number;
+  values: Values;
+  currencyTouched: boolean;
+  residenceTouched: boolean;
+}
+
+function readWizardDraft(scope: string): SavedWizardDraft | null {
+  try {
+    const raw = window.sessionStorage.getItem(DRAFT_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<SavedWizardDraft>;
+    if (!parsed || parsed.scope !== scope || typeof parsed.step !== "number" || !parsed.values || typeof parsed.values !== "object") {
+      return null;
+    }
+    const step = Math.max(0, Math.min(STEPS.length - 1, Math.trunc(parsed.step)));
+    const maxReached = Math.max(step, Math.min(STEPS.length - 1, Math.trunc(parsed.maxReached ?? step)));
+    return {
+      scope,
+      step,
+      maxReached,
+      values: parsed.values as Values,
+      currencyTouched: Boolean(parsed.currencyTouched),
+      residenceTouched: Boolean(parsed.residenceTouched),
+    };
+  } catch {
+    return null;
+  }
+}
+
+function writeWizardDraft(draft: SavedWizardDraft): void {
+  try {
+    window.sessionStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+  } catch {
+    // Ignore storage errors (private browsing / full quota).
+  }
+}
+
+function clearWizardDraft(): void {
+  try {
+    window.sessionStorage.removeItem(DRAFT_KEY);
+  } catch {
+    // Nothing to clear.
+  }
+}
+
+const noopSubscribe = () => () => {};
 
 const STEPS = [
   { key: "country", ...s.steps.country, fields: ["citizenship", "residenceCountry"] },
-  { key: "studies", ...s.steps.studies, fields: ["firstName", "entryYear", "majorGroup", "diplomaType", "gpaValue", "gpaScale"] },
+  { key: "studies", ...s.steps.studies, fields: ["firstName", "graduationYear", "entryYear", "majorGroup", "secondMajorGroup", "diplomaType", "gpaValue", "gpaScale"] },
   { key: "tests", ...s.steps.tests, fields: ["satStatus", "satScore", "englishTest", "englishStatus", "englishScore"] },
   { key: "budget", ...s.steps.budget, fields: ["budgetAmount", "budgetCurrency", "fundingNeed"] },
   { key: "countries", ...s.steps.countries, fields: ["wantedCountries", "avoidedCountries"] },
@@ -115,12 +169,12 @@ function StepBar({ step, maxReached, editing, onJump }: {
           const reachable = editing || i <= maxReached;
           return (
             <li key={item.key}>
-              <button
-                type="button"
+              <Button
+                variant="unstyled"
                 disabled={!reachable}
                 aria-current={active ? "step" : undefined}
                 onClick={() => onJump(i)}
-                className={`flex w-full items-center gap-1.5 rounded-lg px-1 py-1 text-left text-sm font-medium outline-none disabled:opacity-55 ${
+                className={`flex min-h-11 w-full items-center gap-1.5 rounded-lg px-1 py-1 text-left text-sm font-medium outline-none disabled:opacity-55 ${
                   active ? "text-blue" : reachable ? "cursor-pointer text-muted hover:text-navy" : "text-muted"
                 }`}
               >
@@ -133,7 +187,7 @@ function StepBar({ step, maxReached, editing, onJump }: {
                   {i < step ? <Icon icon={icons.done} size={12} /> : i + 1}
                 </span>
                 <span className="truncate">{item.shortTitle}</span>
-              </button>
+              </Button>
             </li>
           );
         })}
@@ -164,20 +218,56 @@ function StepCard({ n, title, headingRef, children }: {
 }
 
 /** currencies: USD plus every currency with a saved official rate (the server checks the same list). */
-export function PlanForm({ initial, editing, currencies }: { initial: Values | null; editing: boolean; currencies: string[] }) {
+export function PlanForm({ initial, editing, currencies, draftScope = "default" }: {
+  initial: Values | null;
+  editing: boolean;
+  currencies: string[];
+  draftScope?: string;
+}) {
+  const isClient = useSyncExternalStore(noopSubscribe, () => true, () => false);
+  const restored = isClient ? readWizardDraft(draftScope) : null;
+  return (
+    <PlanFormInner
+      key={isClient ? `client:${draftScope}` : `ssr:${draftScope}`}
+      initial={initial}
+      editing={editing}
+      currencies={currencies}
+      draftScope={draftScope}
+      restored={restored}
+      persist={isClient}
+    />
+  );
+}
+
+function PlanFormInner({ initial, editing, currencies, draftScope, restored, persist }: {
+  initial: Values | null;
+  editing: boolean;
+  currencies: string[];
+  draftScope: string;
+  restored: SavedWizardDraft | null;
+  persist: boolean;
+}) {
   const [state, formAction] = useActionState<SaveProfileState, FormData>(saveProfile, { errors: {}, values: {} });
   const [pending, startTransition] = useTransition();
-  const [values, setValues] = useState<Values>(() => mergeInitial(initial));
-  const [step, setStep] = useState(0);
-  const [maxReached, setMaxReached] = useState(editing ? TOTAL - 1 : 0);
+  const [values, setValues] = useState<Values>(() => (restored ? mergeInitial(restored.values) : mergeInitial(initial)));
+  const [step, setStep] = useState(() => restored?.step ?? 0);
+  const [maxReached, setMaxReached] = useState(() => Math.max(editing ? TOTAL - 1 : 0, restored?.maxReached ?? 0));
   const [localErrors, setLocalErrors] = useState<Record<string, string>>({});
   // Server errors stay hidden for fields the student has since edited.
   const [edited, setEdited] = useState<{ for: SaveProfileState; fields: string[] }>({ for: state, fields: [] });
-  const [currencyTouched, setCurrencyTouched] = useState(Boolean(initial?.budgetCurrency));
+  const [currencyTouched, setCurrencyTouched] = useState(() => restored?.currencyTouched ?? Boolean(initial?.budgetCurrency));
   // "Where do you live?" follows the citizenship until the student changes it.
-  const [residenceTouched, setResidenceTouched] = useState(Boolean(initial?.residenceCountry) && initial?.residenceCountry !== initial?.citizenship);
+  const [residenceTouched, setResidenceTouched] = useState(() =>
+    restored?.residenceTouched ?? (Boolean(initial?.residenceCountry) && initial?.residenceCountry !== initial?.citizenship),
+  );
   const headingRef = useRef<HTMLHeadingElement>(null);
-  const lastFocusedStep = useRef(0);
+  const lastFocusedStep = useRef(restored?.step ?? 0);
+
+  // Persist wizard progress after every edit and step transition once hydrated so SSR never overwrites a saved draft.
+  useEffect(() => {
+    if (!persist) return;
+    writeWizardDraft({ scope: draftScope, step, maxReached, values, currencyTouched, residenceTouched });
+  }, [persist, draftScope, step, maxReached, values, currencyTouched, residenceTouched]);
 
   // Jump to the earliest step with a server error after a failed save (React state adjustment during render).
   const [handledState, setHandledState] = useState(state);
@@ -271,6 +361,7 @@ export function PlanForm({ initial, editing, currencies }: { initial: Values | n
       if (LISTS.includes(key)) (value as string[]).forEach((item) => data.append(key, item));
       else data.set(key, String(value));
     }
+    clearWizardDraft();
     startTransition(() => formAction(data));
   };
 
@@ -299,11 +390,27 @@ export function PlanForm({ initial, editing, currencies }: { initial: Values | n
         <StepCard n={2} title={s.steps.studies.title} headingRef={headingRef}>
           <div className="grid gap-4 sm:grid-cols-2">
             <TextField label={s.fields.firstName} value={str("firstName")} onChange={set("firstName")} error={errors.firstName} />
+            <Select
+              label={s.fields.graduationYear}
+              placeholder={s.fields.choose}
+              value={str("graduationYear") || "__none__"}
+              options={[{ value: "__none__", label: s.fields.noSecondMajor }, ...GRADUATION_YEARS.map((y) => ({ value: String(y), label: String(y) }))]}
+              onChange={(val) => set("graduationYear")(val === "__none__" ? "" : val)}
+              error={errors.graduationYear}
+            />
             <Select label={s.fields.entryYear} value={str("entryYear")} options={ENTRY_YEARS.map((y) => ({ value: String(y), label: String(y) }))} onChange={set("entryYear")} error={errors.entryYear} />
             <Select label={s.fields.major} placeholder={s.fields.choose} value={str("majorGroup")} options={MAJOR_GROUPS.map((m) => ({ value: m.value, label: m.label }))} onChange={set("majorGroup")} error={errors.majorGroup} />
+            <Select
+              label={s.fields.secondMajor}
+              placeholder={s.fields.noSecondMajor}
+              value={str("secondMajorGroup") || "__none__"}
+              options={[{ value: "__none__", label: s.fields.noSecondMajor }, ...MAJOR_GROUPS.map((m) => ({ value: m.value, label: m.label }))]}
+              onChange={(val) => set("secondMajorGroup")(val === "__none__" ? "" : val)}
+              error={errors.secondMajorGroup}
+            />
             <Select label={s.fields.diploma} placeholder={s.fields.choose} value={str("diplomaType")} options={options(s.diplomas)} onChange={set("diplomaType")} error={errors.diplomaType} />
             <TextField label={s.fields.gpa} inputMode="decimal" placeholder="3.8" value={str("gpaValue")} onChange={set("gpaValue")} error={errors.gpaValue} />
-            <Select label={s.fields.gpaScale} placeholder={s.fields.choose} value={str("gpaScale")} options={options(s.gpaScales)} onChange={set("gpaScale")} error={errors.gpaScale} />
+            <Select label={s.fields.gpaScale} placeholder={s.fields.choose} value={str("gpaScale")} options={options(s.gpaScales)} onChange={(val) => { set("gpaScale")(val); clearError(["gpaValue", "gpaScale"]); }} error={errors.gpaScale} />
           </div>
         </StepCard>
       ) : null}
@@ -358,33 +465,33 @@ export function PlanForm({ initial, editing, currencies }: { initial: Values | n
 
       <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
         {step > 0 ? (
-          <button type="button" onClick={goBack} aria-disabled={pending} className={`${BUTTON.secondary} ${BUSY} w-full sm:w-auto`}>
+          <Button variant="secondary" onClick={goBack} aria-disabled={pending} className={`${BUSY} w-full sm:w-auto`}>
             <Icon icon={icons.back} size={15} />
             {s.back}
-          </button>
+          </Button>
         ) : (
           <span className="hidden sm:block" />
         )}
         {isLast ? (
           // Distinct keys stop React from mutating the Step 4 "button" into a "submit" mid-click (which auto-submitted Step 5).
-          <button key="submit" type="submit" aria-disabled={pending} aria-busy={pending} className={`${BUTTON.primary} ${BUSY} w-full sm:w-auto`}>
+          <Button key="submit" type="submit" variant="primary" aria-disabled={pending} aria-busy={pending} className={`${BUSY} w-full sm:w-auto`}>
             {pending ? <Icon icon={icons.working} size={16} /> : null}
             {pending ? s.pending : editing ? s.save : s.submit}
             {pending ? null : <Icon icon={icons.next} size={15} />}
-          </button>
+          </Button>
         ) : (
-          <button
+          <Button
             key="next"
-            type="button"
+            variant="primary"
             onClick={(event) => {
               event.preventDefault();
               goNext();
             }}
-            className={`${BUTTON.primary} w-full sm:w-auto`}
+            className="w-full sm:w-auto"
           >
             {s.next}
             <Icon icon={icons.next} size={15} />
-          </button>
+          </Button>
         )}
       </div>
       {errors.form ? <p role="alert" className="text-sm font-medium text-bad">{errors.form}</p> : null}

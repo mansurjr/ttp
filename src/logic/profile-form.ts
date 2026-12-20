@@ -56,7 +56,18 @@ const schema = z
     avoidedCountries: z.array(country).default([]),
   })
   .superRefine((d, ctx) => {
-    if (d.gpaValue != null && !d.gpaScale) ctx.addIssue({ code: "custom", path: ["gpaScale"], message: e.gpaScaleRequired });
+    if (d.gpaValue != null) {
+      if (!d.gpaScale) {
+        ctx.addIssue({ code: "custom", path: ["gpaScale"], message: e.gpaScaleRequired });
+      } else if (d.gpaScale === "other") {
+        if (d.gpaValue > 1000) ctx.addIssue({ code: "custom", path: ["gpaValue"], message: e.gpaOtherMax });
+      } else {
+        const max = Number(d.gpaScale);
+        if (Number.isFinite(max) && d.gpaValue > max) {
+          ctx.addIssue({ code: "custom", path: ["gpaValue"], message: e.gpaScaleMax(max) });
+        }
+      }
+    }
 
     if (d.satStatus === "taken") {
       if (d.satScore == null) ctx.addIssue({ code: "custom", path: ["satScore"], message: e.scoreRequired });

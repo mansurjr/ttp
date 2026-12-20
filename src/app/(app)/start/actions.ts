@@ -41,15 +41,16 @@ export async function saveProfile(_prev: SaveProfileState, formData: FormData): 
 
   const { profile, tests } = toProfileRows(parsed.data);
   const { data: existing } = await db.from("profiles").select("id").eq("user_id", user.id).maybeSingle();
-  const saved = existing
-    ? await db.from("profiles").update(profile).eq("id", existing.id).select("id").single()
-    : await db.from("profiles").insert({ ...profile, user_id: user.id }).select("id").single();
-  if (saved.error || !saved.data) return { errors: { form: startText.errors.generic }, values };
 
-  const profileId = saved.data.id;
-  await db.from("test_scores").delete().eq("profile_id", profileId);
-  const { error: testError } = await db.from("test_scores").insert(tests.map((test) => ({ ...test, profile_id: profileId })));
-  if (testError) return { errors: { form: startText.errors.generic }, values };
+  // Save profile and test_scores in a single atomic transaction (migration 0014_student_fixes.sql).
+  const { error: rpcError } = await db.rpc("save_student_plan", {
+    p_profile: profile,
+    p_tests: tests,
+  });
+  if (rpcError) {
+    console.error("[start] atomic plan save failed:", rpcError.code ?? "unknown");
+    return { errors: { form: startText.errors.generic }, values };
+  }
 
   if (!existing) {
     await createAdminClient().from("usage_events").insert({ event: "onboarding_done", visitor: visitorHash(user.id) || null });

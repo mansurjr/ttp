@@ -89,6 +89,19 @@ describe("parseProfileForm", () => {
     expect(parseProfileForm({ ...valid, englishTest: "toefl", englishScore: "90" }).ok).toBe(false);
   });
 
+  it("enforces GPA maximums per fixed scale and custom scale", () => {
+    expect(parseProfileForm({ ...valid, gpaValue: "9.9", gpaScale: "4" })).toMatchObject({ ok: false, errors: { gpaValue: expect.stringContaining("4") } });
+    expect(parseProfileForm({ ...valid, gpaValue: "4.0", gpaScale: "4" }).ok).toBe(true);
+    expect(parseProfileForm({ ...valid, gpaValue: "5.1", gpaScale: "5" }).ok).toBe(false);
+    expect(parseProfileForm({ ...valid, gpaValue: "5.0", gpaScale: "5" }).ok).toBe(true);
+    expect(parseProfileForm({ ...valid, gpaValue: "10.5", gpaScale: "10" }).ok).toBe(false);
+    expect(parseProfileForm({ ...valid, gpaValue: "10", gpaScale: "10" }).ok).toBe(true);
+    expect(parseProfileForm({ ...valid, gpaValue: "101", gpaScale: "100" }).ok).toBe(false);
+    expect(parseProfileForm({ ...valid, gpaValue: "100", gpaScale: "100" }).ok).toBe(true);
+    expect(parseProfileForm({ ...valid, gpaValue: "250", gpaScale: "other" }).ok).toBe(true);
+    expect(parseProfileForm({ ...valid, gpaValue: "1500", gpaScale: "other" }).ok).toBe(false);
+  });
+
   it("does not allow a country that is both wanted and avoided", () => {
     const result = parseProfileForm({ ...valid, avoidedCountries: ["US"] });
     expect(result).toMatchObject({ ok: false, errors: { avoidedCountries: expect.any(String) } });

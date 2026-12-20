@@ -180,4 +180,27 @@ describe("Scenarios (spec 2.4)", () => {
   it("next start year is tested with effort 3", () => {
     expect(byId(run(demo).paths, "year_next")).toMatchObject({ change: { kind: "year", from: 2027, to: 2028 }, effort: 3 });
   });
+
+  it("records real programIds on opened programs for chosen_paths persistence", () => {
+    const kfupm = byId(run(demo).paths, "country_SA").opened[0];
+    expect(kfupm.programId).toBeTruthy();
+  });
+
+  it("does not count unrelated CS/Architecture programs as Law matches or newly opened Law paths", () => {
+    const lawStudent: StudentInput = { ...demo, majorGroup: "law", secondMajorGroup: null };
+    const lawResult = run(lawStudent);
+    expect(lawResult.today.matches).toBe(0);
+    expect(lawResult.paths.every((p) => p.opened.length === 0)).toBe(true);
+
+    // Germany alone, planned tests (no scores yet), zero budget: adding UAE must NOT count NYUAD CS as a Law opening.
+    const germanyLaw: StudentInput = {
+      ...lawStudent,
+      tests: {},
+      wantedCountries: ["DE"],
+      budget: { amount: 0, currency: "USD" },
+    };
+    const deResult = run(germanyLaw);
+    expect(deResult.today.matches).toBe(0);
+    expect(deResult.paths.every((p) => p.opened.length === 0)).toBe(true);
+  });
 });

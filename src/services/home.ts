@@ -65,16 +65,37 @@ async function loadChecklistFacts(student: Student): Promise<ChecklistFacts> {
   }
 }
 
+export interface HomeTaskSummary {
+  id: string;
+  title: string;
+  dueDate: string | null;
+  status: string;
+  priority: string | null;
+}
+
 export interface HomeData {
   items: EvaluatedUniversity[];
   facts: ChecklistFacts;
   opportunities: OpportunityResult | null;
+  tasks: HomeTaskSummary[];
 }
 
 /** Everything Home needs in one university data read; nothing is written here. */
 export async function loadHome(student: Student): Promise<HomeData> {
-  const [records, { rates }, facts] = await Promise.all([loadCheckedRecords(), loadRates(), loadChecklistFacts(student)]);
-  const today = todayIso();
+  const db = await createClient();
+  const [records, { rates }, facts, tasksRes] = await Promise.all([
+    loadCheckedRecords(),
+    loadRates(),
+    loadChecklistFacts(student),
+    db
+      .from("tasks")
+      .select("id, title, due_date, status, priority")
+      .eq("profile_id", student.profileId)
+      .order("due_date", { ascending: true, nullsFirst: false })
+      .limit(10)
+      .returns<{ id: string; title: string; due_date: string | null; status: string; priority: string | null }[]>(),
+  ]);
+  const today = todayIso(student.timeZone);
   const items = records
     .map((record) => ({ record, card: evaluateUniversity(student.input, record, rates, today) }))
     .sort((a, b) => b.card.match.exact - a.card.match.exact);
@@ -84,5 +105,12 @@ export async function loadHome(student: Student): Promise<HomeData> {
   } catch {
     opportunities = null;
   }
-  return { items, facts, opportunities };
+  const tasks: HomeTaskSummary[] = (tasksRes.data ?? []).map((row) => ({
+    id: row.id,
+    title: row.title,
+    dueDate: row.due_date,
+    status: row.status,
+    priority: row.priority,
+  }));
+  return { items, facts, opportunities, tasks };
 }

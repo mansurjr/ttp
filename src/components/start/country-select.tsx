@@ -3,10 +3,10 @@
 // or the arrow keys and Enter. Every country is offered (user decision, 19 Dec 2026).
 // 16px text, so phones do not zoom in when the field gets focus. Nothing moves: the list just appears.
 import { useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { TextField } from "@/components/ui/field";
 import { Icon, icons } from "@/components/ui/icons";
 import { startText as s } from "@/content/start";
 import { countryName, searchCountries, type CountryOption } from "@/logic/countries";
-import { FieldError } from "./controls";
 
 export function CountrySelect({ label, value, onChange, error }: {
   label: string;
@@ -63,37 +63,32 @@ export function CountrySelect({ label, value, onChange, error }: {
   };
 
   return (
-    <div className="relative flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-sm font-medium text-muted">{label}</label>
-      <div className="relative">
-        <Icon icon={icons.search} size={18} className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-muted" />
-        <input
-          id={id}
-          type="text"
-          role="combobox"
-          aria-expanded={open}
-          aria-controls={listId}
-          aria-autocomplete="list"
-          aria-activedescendant={open && current ? optionId(current.code) : undefined}
-          aria-invalid={error ? true : undefined}
-          aria-describedby={error ? `${id}-error` : undefined}
-          autoComplete="off"
-          spellCheck={false}
-          placeholder={s.fields.countryPlaceholder}
-          value={query ?? (value ? countryName(value) : "")}
-          onChange={(event) => {
-            setQuery(event.target.value);
-            setActive(0);
-            setOpen(true);
-          }}
-          onClick={() => (open ? close() : show(results))}
-          onFocus={(event) => event.target.select()}
-          onBlur={close}
-          onKeyDown={onKeyDown}
-          className="h-12 w-full rounded-xl border border-line bg-page pr-10 pl-11 text-base text-ink outline-none placeholder:text-muted/70 hover:border-blue/40 hover:bg-card focus:border-blue focus:bg-card aria-invalid:border-bad"
-        />
-        <Icon icon={icons.expand} size={18} className="pointer-events-none absolute top-1/2 right-3.5 -translate-y-1/2 text-muted" />
-      </div>
+    <div className="relative">
+      <TextField
+        id={id}
+        label={label}
+        value={query ?? (value ? countryName(value) : "")}
+        onChange={(next) => {
+          setQuery(next);
+          setActive(0);
+          setOpen(true);
+        }}
+        error={error}
+        placeholder={s.fields.countryPlaceholder}
+        spellCheck={false}
+        role="combobox"
+        ariaExpanded={open}
+        ariaControls={listId}
+        ariaAutocomplete="list"
+        ariaActivedescendant={open && current ? optionId(current.code) : undefined}
+        onClick={() => (open ? close() : show(results))}
+        onFocus={(event) => event.target.select()}
+        onBlur={close}
+        onKeyDown={onKeyDown}
+        inputClassName="h-12 pr-10 pl-11 text-base"
+        leading={<Icon icon={icons.search} size={18} className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-muted" />}
+        trailing={<Icon icon={icons.expand} size={18} className="pointer-events-none absolute top-1/2 right-3.5 -translate-y-1/2 text-muted" />}
+      />
       {open ? (
         <ul
           ref={listRef}
@@ -130,7 +125,6 @@ export function CountrySelect({ label, value, onChange, error }: {
           )}
         </ul>
       ) : null}
-      <FieldError id={`${id}-error`} error={error} />
     </div>
   );
 }
