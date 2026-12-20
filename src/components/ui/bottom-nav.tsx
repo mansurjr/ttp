@@ -21,7 +21,12 @@ function TabFace({ item, active }: { item: Pick<NavItem, "icon" | "label">; acti
   );
 }
 
-export function BottomNav({ items, label, moreLabel }: { items: NavItem[]; label: string; moreLabel: string }) {
+export function BottomNav({ items, profileItems = [], label, moreLabel }: {
+  items: NavItem[];
+  profileItems?: NavItem[];
+  label: string;
+  moreLabel: string;
+}) {
   const pathname = usePathname();
   // The page the list was opened on: going to another page closes it without an extra render.
   const [openOn, setOpenOn] = useState<string | null>(null);
@@ -32,7 +37,8 @@ export function BottomNav({ items, label, moreLabel }: { items: NavItem[]; label
 
   const tabs = items.filter((item) => item.primary);
   const rest = items.filter((item) => !item.primary);
-  const restCurrent = rest.some((item) => isCurrent(pathname, item.href));
+  const moreItems = [...rest, ...profileItems];
+  const restCurrent = moreItems.some((item) => isCurrent(pathname, item.href));
 
   useEffect(() => {
     if (!open) return;
@@ -58,7 +64,7 @@ export function BottomNav({ items, label, moreLabel }: { items: NavItem[]; label
       aria-label={label}
       className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-card pb-[env(safe-area-inset-bottom,0px)] shadow-[0_-8px_24px_-16px_color-mix(in_oklab,var(--navy)_30%,transparent)] [--focus-offset:-3px] lg:hidden"
     >
-      <ul className={`mx-auto grid max-w-xl ${rest.length > 0 ? "grid-cols-5" : "grid-cols-4"}`}>
+      <ul className={`mx-auto grid max-w-xl ${moreItems.length > 0 ? "grid-cols-5" : "grid-cols-4"}`}>
         {tabs.map((item) => {
           const active = isCurrent(pathname, item.href);
           return (
@@ -73,7 +79,7 @@ export function BottomNav({ items, label, moreLabel }: { items: NavItem[]; label
             </li>
           );
         })}
-        {rest.length > 0 ? (
+        {moreItems.length > 0 ? (
           <li>
             <button
               ref={moreButton}
@@ -95,6 +101,27 @@ export function BottomNav({ items, label, moreLabel }: { items: NavItem[]; label
           className="absolute inset-x-3 bottom-full mx-auto mb-2 flex max-w-md flex-col gap-1 rounded-2xl border border-line bg-card p-2 shadow-xl [--focus-offset:2px]"
         >
           {rest.map((item) => {
+            const active = isCurrent(pathname, item.href);
+            return (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  aria-current={active ? "page" : undefined}
+                  onClick={() => setOpenOn(null)}
+                  className={`flex min-h-12 items-center gap-3 rounded-xl px-3 text-[15px] ${
+                    active ? "bg-info-soft font-semibold text-blue" : "font-medium text-ink hover:bg-page hover:text-blue"
+                  }`}
+                >
+                  <Icon icon={item.icon} size={20} className={active ? "text-blue" : "text-muted"} />
+                  {item.label}
+                </Link>
+              </li>
+            );
+          })}
+          {profileItems.length > 0 ? (
+            <li aria-hidden="true" className="my-1 border-t border-line" />
+          ) : null}
+          {profileItems.map((item) => {
             const active = isCurrent(pathname, item.href);
             return (
               <li key={item.href}>

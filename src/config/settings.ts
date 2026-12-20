@@ -70,5 +70,20 @@ export const EXPLORER = {
 export const BENCHMARKS_CACHE_HOURS = 6;
 export const STUDIO = { draftMaxWords: 1200, draftMaxChars: 30_000, shortAnswerMaxWords: 100, longSentenceWords: 35, repeatedWordMin: 4, sameSentenceMinWords: 6, iStartShare: 0.3, checkCacheHours: 24 } as const; // Essay Studio (spec 2.6): drafts up to 1,200 words, short answers, style numbers of the code checks, unsaved check memory
 
+// Advisor actions (user request, 20 Dec 2026): the advisor proposes changes, the student applies each one.
+export const ADVISOR_ACTIONS = {
+  /** Most changes one tool call may propose, so one answer never floods the chat with cards. */
+  maxPerCall: 6,
+  taskTitleMaxChars: 200,
+  /** Tasks the advisor reads about the student, open ones first. */
+  maxTasksRead: 40,
+} as const;
+
+/** "This week's plan": the open tasks code puts first, and what counts as "this week". */
+export const WEEK_PLAN = { size: 3, days: 7 } as const;
+
+/** Interview practice: questions per session, answer length, and AI checks a day. */
+export const INTERVIEW = { questionsPerSession: 5, answerMinWords: 25, answerMaxWords: 300, checksPerDay: 20 } as const;
+
 /** Public live numbers page: refreshed at most once a minute, sign-ups of the last two weeks. */
 export const LIVE_STATS = { ttlMs: 60_000, days: 14 } as const;

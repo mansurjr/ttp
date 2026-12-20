@@ -10,7 +10,7 @@ export interface SelectOption {
   label: string;
 }
 
-export function Select({ label, value, options, onChange, className = "", placeholder, error }: {
+export function Select({ label, value, options, onChange, className = "", placeholder, error, id: explicitId, hideLabel = false }: {
   label: string;
   value: string;
   options: SelectOption[];
@@ -20,12 +20,17 @@ export function Select({ label, value, options, onChange, className = "", placeh
   placeholder?: string;
   /** A message under the field; the field is marked invalid. */
   error?: string;
+  /** Optional explicit trigger id. */
+  id?: string;
+  /** Keep the label for screen readers while hiding it visually. */
+  hideLabel?: boolean;
 }) {
-  const id = useId();
+  const generatedId = useId();
+  const id = explicitId ?? generatedId;
   const selected = options.find((option) => option.value === value);
   return (
     <div className={`flex flex-col gap-1.5 ${className}`}>
-      <label htmlFor={id} className="text-sm font-medium text-muted">{label}</label>
+      <label htmlFor={id} className={hideLabel ? "sr-only" : "text-sm font-medium text-muted"}>{label}</label>
       <RadixSelect.Root value={value} onValueChange={onChange}>
         <RadixSelect.Trigger
           id={id}

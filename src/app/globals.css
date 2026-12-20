@@ -105,37 +105,57 @@
   --landing-cta-line: #22385e;
 }
 
-/* Keep the theme toggle icon and theme-matched screenshots in sync before React mounts (zero hydration mismatch).
-   Sun and moon stay mounted and swap with a short fade (user rule: no moving animations). */
+/* The icon and screenshots follow the pre-paint theme, even before React mounts. */
 .theme-only-dark { display: none; }
 .theme-only-light { display: block; }
-.theme-icon-sun,
-.theme-icon-moon {
-  position: absolute;
-  inset: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  transition: opacity 150ms ease;
-}
-.theme-icon-sun { opacity: 0; }
-.theme-icon-moon { opacity: 1; }
-
-:root[data-theme="dark"] .theme-icon-sun { opacity: 1; }
-:root[data-theme="dark"] .theme-icon-moon { opacity: 0; }
+:root[data-theme="dark"] { --show-sun: 1; }
 :root[data-theme="dark"] .theme-only-light { display: none; }
 :root[data-theme="dark"] .theme-only-dark { display: block; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .theme-icon-sun { opacity: 1; }
-  :root:not([data-theme="light"]) .theme-icon-moon { opacity: 0; }
+  :root:not([data-theme="light"]) { --show-sun: 1; }
   :root:not([data-theme="light"]) .theme-only-light { display: none; }
   :root:not([data-theme="light"]) .theme-only-dark { display: block; }
 }
 
-/* ThemeToggle: the colors cross-fade for a moment while the theme switches. Color only, no movement. */
-.theme-transitioning,
-.theme-transitioning * {
-  transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease, box-shadow 200ms ease, opacity 150ms ease !important;
+.theme-toggle {
+  --sun: var(--show-sun, 0);
+  color: light-dark(#234a86, #ffd47a);
+}
+@media (hover: hover) {
+  .theme-toggle:hover {
+    border-color: color-mix(in oklab, currentColor 42%, var(--line));
+    background-color: color-mix(in oklab, currentColor 8%, var(--card));
+  }
+}
+.theme-disc, .theme-rays, .theme-cutout {
+  transform-origin: 12px 12px;
+  transition: transform 380ms cubic-bezier(.2,.75,.2,1), opacity 220ms ease;
+}
+.theme-cutout { transform: translate(calc(12px * var(--sun)), calc(-12px * var(--sun))); }
+.theme-disc { transform: scale(calc(1 - .44 * var(--sun))); }
+.theme-rays {
+  opacity: var(--sun);
+  transform: rotate(calc((var(--sun) - 1) * 60deg)) scale(calc(.5 + .5 * var(--sun)));
+}
+
+/* Clip one snapshot so text and surfaces change together, including on long pages. */
+:root.theme-reveal :is(a, button, summary, input, select, textarea) {
+  transition: none;
+}
+:root.theme-reveal::view-transition { pointer-events: none; }
+:root.theme-reveal::view-transition-old(root),
+:root.theme-reveal::view-transition-new(root) {
+  mix-blend-mode: normal;
+  animation: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root.theme-reveal::view-transition-new(root) {
+    animation: theme-sweep 480ms cubic-bezier(.28,.65,.28,1) both;
+  }
+}
+@keyframes theme-sweep {
+  from { clip-path: circle(0 at var(--theme-origin)); }
+  to { clip-path: circle(var(--theme-radius) at var(--theme-origin)); }
 }
 
 /* Brand blue text on dark surfaces uses --blue-ink (#7db0ff) for AAA contrast, while filled bg-blue stays #0f65df. */
@@ -181,8 +201,7 @@
   --font-display: var(--font-bricolage);
 }
 
-/* Motion tokens. User rule: no moving animations, only opacity or color changes of 200 ms or less. Every
-   animation here is a fade; nothing slides, grows, scales or turns. Reduced motion turns them off (below). */
+/* Shared entrance and exit fades. The theme switch has its own motion above. */
 @theme {
   --animate-fade-in: fade-in 200ms ease-out both;
   --animate-collapsible-down: fade-in 150ms ease-out both;
@@ -221,8 +240,9 @@ body {
   position: relative;
   isolation: isolate;
   background:
-    radial-gradient(ellipse 75% 650px at 95% 0%, var(--landing-blob), transparent),
-    linear-gradient(to top, var(--landing-blob), transparent 480px);
+    linear-gradient(to bottom, light-dark(#e5f0ff, #101f38), transparent 26rem),
+    linear-gradient(to top, light-dark(#dcecff, #12284a), transparent 30rem),
+    var(--page);
 }
 
 /* Phones and tablets: the app tab bar is fixed to the bottom of the screen. Its height is a variable, so the page,
@@ -238,16 +258,27 @@ body {
   }
 }
 
-/* Fade the dots behind the reading column. */
+/* A single folded plane in the sky above the campus. Keep it clear of the phone header. */
 .student-shell::before {
   content: "";
   position: absolute;
-  inset: 0;
+  right: clamp(0px, 17vw - 11rem, 5.5rem);
+  top: 0;
+  width: min(46vw, 42rem);
+  aspect-ratio: 3;
   z-index: -1;
   pointer-events: none;
-  background: radial-gradient(var(--blue-ink) 1.1px, transparent 1.4px) center top / 18px 18px;
-  mask-image: linear-gradient(110deg, black, transparent 40%, black 90%);
-  opacity: 0.18;
+  background: var(--blue-ink);
+  mask: url("/illustrations/flight.svg") center / contain no-repeat;
+  opacity: 0.34;
+}
+@media (width < 64rem) {
+  .student-shell::before {
+    right: 0;
+    top: auto;
+    bottom: calc(var(--bottom-bar) + max(6.5rem, 16vw));
+    width: min(100%, 30rem);
+  }
 }
 
 /* Interactive parts change color, border, shadow and opacity smoothly. No transform: nothing moves. */

@@ -3,7 +3,8 @@
 // (src/logic/admin.ts filterUsers). Dates come formatted from the server, so both sides draw the same text.
 // Full emails are shown for registered users: the owner chose this (user decision, 20 Dec 2026). Only admins get here.
 import { useState } from "react";
-import { Icon, icons } from "@/components/ui/icons";
+import { Button } from "@/components/ui/button";
+import { SearchField } from "@/components/ui/field";
 import { adminText } from "@/content/admin";
 import { filterUsers, type UserFilter, type UserKind } from "@/logic/admin";
 
@@ -50,31 +51,27 @@ export function UsersTable({ rows, limit, loadedAll }: { rows: UserView[]; limit
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="inline-flex w-fit flex-wrap rounded-full bg-page p-1" role="group" aria-label={u.filterLabel}>
           {FILTERS.map((key) => (
-            <button
+            <Button
               key={key}
-              type="button"
+              variant="unstyled"
               aria-pressed={filter === key}
               onClick={() => setFilter(key)}
               className={`cursor-pointer rounded-full px-4 py-1.5 text-sm font-medium ${filter === key ? "bg-card text-navy shadow-sm" : "text-muted hover:text-navy"}`}
             >
               {u.filters[key]} <span className="tabular-nums">{counts[key].toLocaleString("en-US")}</span>
-            </button>
+            </Button>
           ))}
         </div>
-        <div className="relative w-full sm:max-w-xs">
-          <label htmlFor="admin-email-search" className="sr-only">{u.searchLabel}</label>
-          <Icon icon={icons.search} size={18} className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-muted" />
-          <input
-            id="admin-email-search"
-            type="search"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder={u.searchPlaceholder}
-            autoComplete="off"
-            spellCheck={false}
-            className="h-10 w-full appearance-none rounded-full border border-line bg-card pr-4 pl-10 text-sm text-ink outline-none placeholder:text-muted hover:border-blue/40 focus:border-blue"
-          />
-        </div>
+        <SearchField
+          id="admin-email-search"
+          label={u.searchLabel}
+          value={query}
+          onChange={setQuery}
+          onClear={() => setQuery("")}
+          placeholder={u.searchPlaceholder}
+          className="w-full sm:max-w-xs"
+          inputClassName="h-10"
+        />
       </div>
 
       <p className="text-sm text-muted" role="status">

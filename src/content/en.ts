@@ -8,12 +8,17 @@ export const t = {
     home: "Home",
     matches: "Matches",
     nextMove: "Next Best Move",
+    roadmap: "Roadmap",
     universities: "Universities",
+    studio: "Studio",
+    interview: "Interview practice",
     advisor: "Advisor",
     profile: "My Profile",
+    account: "Account",
     insights: "Insights",
     more: "More",
     label: "Main menu",
+    profileLabel: "Profile and account",
     skip: "Skip to content",
   },
   theme: {
@@ -100,6 +105,7 @@ export const t = {
     diploma_unknown: "Add your diploma type to check this rule",
     age_unknown: "Add your birth year to check this rule",
     budget_rate_missing: "No official rate for your budget currency yet, so the gap is not confirmed",
+    major_not_confirmed: "No confirmed bachelor's program in your chosen subject here yet. Shown as an alternative major.",
   } as Record<string, string>,
   // No demo student (user decision, 19 Dec 2026): pages without a plan ask the visitor to build one or sign in.
   startPlan: {
