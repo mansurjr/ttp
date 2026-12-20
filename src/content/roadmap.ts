@@ -1,0 +1,63 @@
+// Interface text for the student Roadmap task manager (spec F10, F22). Short sentences for IELTS 5.5 (spec 3.4).
+
+export const roadmapText = {
+  metaTitle: "Roadmap | TopTierPrep AI",
+  title: "Your roadmap",
+  lead: "Manage your application tasks, track deadlines, and mark steps done.",
+  backHome: "Back to Home",
+  askAdvisor: "Ask advisor for tasks",
+  empty: "No roadmap tasks yet. Add your own task below or ask the AI advisor to build a roadmap for your universities.",
+  filters: {
+    all: "All",
+    not_started: "Not started",
+    in_progress: "In progress",
+    done: "Done",
+  },
+  statuses: {
+    not_started: "Not started",
+    in_progress: "In progress",
+    done: "Done",
+  } as Record<"not_started" | "in_progress" | "done", string>,
+  priorities: {
+    urgent: "Urgent",
+    high: "High",
+    normal: "Normal",
+    low: "Low",
+  } as Record<"urgent" | "high" | "normal" | "low", string>,
+  fields: {
+    addHeading: "Add a task",
+    title: "Task title",
+    titlePlaceholder: "e.g. Ask math teacher for recommendation letter",
+    description: "Notes (optional)",
+    descriptionPlaceholder: "Short details or reminders for yourself",
+    dueDate: "Due date (optional)",
+    priority: "Priority",
+    university: "University (optional)",
+    noUniversity: "General task",
+    add: "Add task",
+    adding: "Adding...",
+    save: "Save changes",
+    saving: "Saving...",
+    cancel: "Cancel",
+    edit: "Edit",
+    delete: "Delete",
+    deleteConfirm: "Delete this task? This cannot be undone.",
+  },
+  due: "Due",
+  noDate: "No due date",
+  source: {
+    ai: "From advisor",
+    student: "Added by you",
+    code: "From your plan",
+  } as Record<string, string>,
+  errors: {
+    titleRequired: "Enter a task title.",
+    invalid: "Check the fields and try again.",
+    failed: "Could not save right now. Try again.",
+  },
+  summary: {
+    total: "Total tasks",
+    open: "Open",
+    done: "Done",
+  },
+};
