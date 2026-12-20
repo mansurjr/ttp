@@ -84,17 +84,19 @@ function Tiles({ report }: { report: AdminReport }) {
   const tiles = [
     { label: a.tiles.allUsers, value: t.allUsers },
     { label: a.tiles.registered, value: t.registered },
+    { label: a.tiles.google, value: t.google },
     { label: a.tiles.guests, value: t.guests },
     { label: a.tiles.newToday, value: t.newToday },
     { label: a.tiles.newRecent, value: t.newRecent },
     { label: a.tiles.activeRecent, value: t.activeRecent },
     { label: a.tiles.plansBuilt, value: t.plansBuilt, note: t.demoCopies ? a.tiles.demoCopies(t.demoCopies) : null },
     { label: a.tiles.advisorQuestions, value: t.advisorQuestions },
+    { label: a.tiles.countries, value: t.countries },
   ];
   return (
     <Panel labelledBy="admin-tiles">
       <h2 id="admin-tiles" className="sr-only">{a.tiles.label}</h2>
-      <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <dl className="grid grid-cols-2 gap-3 lg:grid-cols-5">
         {tiles.map((tile) => <Tile key={tile.label} {...tile} />)}
       </dl>
     </Panel>
@@ -156,6 +158,15 @@ function Growth({ report }: { report: AdminReport }) {
           <VisitorsChart data={daily} series={g.visitors.series} />
         </ChartBlock>
       </div>
+      <ChartBlock
+        id="admin-hourly"
+        title={g.hourly.title}
+        empty={g.hourly.empty}
+        hasData={report.hourly.some((h) => h.registered + h.guests > 0)}
+        table={report.hourly.map((h) => ({ key: h.hour, label: utcTime(`${h.hour}:00:00Z`) ?? h.hour, value: g.signUps.row(h.registered, h.guests) }))}
+      >
+        <SignUpsChart hourly data={report.hourly.map((h) => ({ ...h, date: h.hour }))} labels={{ registered: g.signUps.registered, guests: g.signUps.guests }} />
+      </ChartBlock>
     </Panel>
   );
 }

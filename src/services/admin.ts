@@ -88,6 +88,7 @@ export async function loadAdminData(): Promise<{ report: AdminReport; loadedAt: 
     })),
     events: events.map<AdminEvent>((e) => ({ event: e.event, createdAt: e.created_at, visitor: e.visitor, detail: e.detail })),
     today,
+    now: new Date().toISOString(),
     settings: ADMIN,
   });
   return { report, loadedAt: new Date().toISOString() };

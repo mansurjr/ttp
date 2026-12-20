@@ -47,7 +47,8 @@ describe("tiles", () => {
       ev("advisor_question", "2026-11-20T23:59:59Z", "v-b"),
     ];
     expect(report({ users, profiles, events }).tiles).toEqual({
-      allUsers: 4, registered: 2, guests: 2,
+      allUsers: 4, registered: 2, google: 1, guests: 2,
+      countries: 1, // a and b are both UZ; d is a demo copy
       newToday: 1,
       newRecent: 2, // a and b; c joined the day before the 7-day window
       activeRecent: 2, // c signed in, d visited a page; a and b did nothing recorded
@@ -235,5 +236,32 @@ describe("utcDate", () => {
     expect(utcDate("2026-12-20T23:30:00-02:00")).toBe("21 Dec 2026");
     expect(utcDate("2026-13-40")).toBeNull();
     expect(utcDate(null)).toBeNull();
+  });
+});
+
+describe("since launch", () => {
+  it("counts Google accounts, citizenship countries and new accounts per UTC hour up to now", () => {
+    const users = [
+      user("a", { kind: "google", createdAt: "2026-12-20T04:10:00Z" }),
+      user("b", { kind: "google", createdAt: "2026-12-20T04:50:00Z" }),
+      user("c", { kind: "guest", email: null, createdAt: "2026-12-20T02:00:00Z" }),
+      user("d", { createdAt: "2026-12-17T09:00:00Z" }),
+    ];
+    const profiles = [profile("a", { citizenship: "UZ" }), profile("b", { citizenship: "IN" }), profile("d", { citizenship: "UZ" })];
+    const r = buildAdminReport({
+      users, profiles, events: [], today: TODAY, now: "2026-12-20T05:30:00Z", settings: { ...SETTINGS, hours: 4 },
+    });
+    expect(r.tiles.google).toBe(2);
+    expect(r.tiles.countries).toBe(2);
+    expect(r.hourly).toEqual([
+      { hour: "2026-12-20T02", registered: 0, guests: 1 },
+      { hour: "2026-12-20T03", registered: 0, guests: 0 },
+      { hour: "2026-12-20T04", registered: 2, guests: 0 },
+      { hour: "2026-12-20T05", registered: 0, guests: 0 },
+    ]);
+  });
+
+  it("has no hourly bars without the read time", () => {
+    expect(report({ users: [user("a")] }).hourly).toEqual([]);
   });
 });

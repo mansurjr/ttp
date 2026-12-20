@@ -15,12 +15,14 @@ export const adminText = {
     label: "Key numbers",
     allUsers: "All users",
     registered: "Registered (email and Google)",
+    google: "Signed in with Google",
     guests: "Guests",
     newToday: "New today (UTC)",
     newRecent: "New in the last 7 days",
     activeRecent: "Active in the last 7 days",
     plansBuilt: "Plans built",
     advisorQuestions: "Advisor questions (30 days)",
+    countries: "Citizenship countries",
     demoCopies: (n: number) => `${plural(n, "old demo copy", "old demo copies")} not counted`,
   },
   countries: {
@@ -42,6 +44,7 @@ export const adminText = {
       row: (registered: number, guests: number) => `${registered} registered, ${guests} guests`,
     },
     visitors: { title: "Active visitors per day", series: "Visitors" },
+    hourly: { title: "New accounts per hour, last 48 hours (UTC)", empty: "No new accounts in the last 48 hours." },
     empty: "Nothing in the last 30 days yet.",
   },
   usage: {

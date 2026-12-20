@@ -5,6 +5,8 @@ export const ADMIN = {
   days: 30,
   /** "New" and "active" tiles: the last 7 days. */
   recentDays: 7,
+  /** "Since launch" chart: new accounts per hour over the last 48 hours. */
+  hours: 48,
   /** Countries in each country chart (the table below it lists all of them). */
   topCountries: 15,
   /** Rows in each usage list. */

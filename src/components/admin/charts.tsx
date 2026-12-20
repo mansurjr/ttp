@@ -6,6 +6,7 @@
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, XAxis, YAxis, type YAxisTickContentProps } from "recharts";
 import { ChartContainer, ChartLegend, ChartLegendContent, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/components/shadcn/chart";
 import { middleLabel } from "@/components/insights/label";
+import { utcTime } from "@/logic/admin";
 
 const BLUE = "var(--blue)";
 /** Second series (guests). Checked with the dataviz palette check against the light and the night card colors. */
@@ -65,21 +66,26 @@ export function RankedBars({ items, series }: { items: BarItem[]; series: string
 const day = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
 const dayLabel = (iso: string) => day.format(new Date(`${iso}T00:00:00Z`));
 const DAY_AXIS = { dataKey: "date", tickFormatter: dayLabel, tickLine: false, axisLine: false, tickMargin: 8, minTickGap: 28, tick: { fontSize: TEXT } } as const;
+/** Hour bars: the axis shows "05:00", the tooltip the full "20 Dec 2026, 05:00" (UTC). */
+const HOUR_AXIS = { ...DAY_AXIS, tickFormatter: (key: string) => `${key.slice(11, 13)}:00`, minTickGap: 40 } as const;
+const hourLabel = (key: string) => utcTime(`${key}:00:00Z`) ?? key;
 const COUNT_AXIS = { allowDecimals: false, tickLine: false, axisLine: false, width: 36, tick: { fontSize: TEXT } } as const;
 
 /** New accounts per day: registered and guests stacked, with a thin card-colored gap between the two. */
-export function SignUpsChart({ data, labels }: {
+export function SignUpsChart({ data, labels, hourly = false }: {
   data: { date: string; registered: number; guests: number }[];
   labels: { registered: string; guests: string };
+  /** `date` holds a UTC hour ("2026-12-20T05") instead of a day. */
+  hourly?: boolean;
 }) {
   const config = { registered: { label: labels.registered, color: BLUE }, guests: { label: labels.guests, color: ORANGE } } satisfies ChartConfig;
   return (
     <ChartContainer config={config} className={`aspect-auto h-64 w-full text-sm ${NO_TAP_RING}`}>
       <BarChart data={data} margin={{ left: 4, right: 12, top: 8, bottom: 0 }} accessibilityLayer={false}>
         <CartesianGrid vertical={false} stroke="var(--line)" />
-        <XAxis {...DAY_AXIS} />
+        <XAxis {...(hourly ? HOUR_AXIS : DAY_AXIS)} />
         <YAxis {...COUNT_AXIS} />
-        <ChartTooltip isAnimationActive={false} cursor={false} content={<ChartTooltipContent className="text-sm" labelFormatter={(value) => dayLabel(String(value))} />} />
+        <ChartTooltip isAnimationActive={false} cursor={false} content={<ChartTooltipContent className="text-sm" labelFormatter={(value) => (hourly ? hourLabel : dayLabel)(String(value))} />} />
         <ChartLegend itemSorter={null} content={<ChartLegendContent className="text-sm" />} />
         <Bar dataKey="registered" stackId="new" fill="var(--color-registered)" stroke="var(--card)" strokeWidth={2} isAnimationActive={false} />
         <Bar dataKey="guests" stackId="new" fill="var(--color-guests)" stroke="var(--card)" strokeWidth={2} radius={[4, 4, 0, 0]} isAnimationActive={false} />

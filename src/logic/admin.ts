@@ -55,6 +55,8 @@ export interface AdminReport {
   tiles: {
     allUsers: number;
     registered: number;
+    /** Registered accounts that signed in with Google: each one is a real, verified Gmail. */
+    google: number;
     guests: number;
     newToday: number;
     newRecent: number;
@@ -62,17 +64,22 @@ export interface AdminReport {
     plansBuilt: number;
     demoCopies: number;
     advisorQuestions: number;
+    /** Countries that at least one plan names as citizenship. */
+    countries: number;
   };
   countries: { citizenship: Count[]; residence: Count[]; table: CountryRow[]; plans: number; noCountry: number };
   daily: { date: string; registered: number; guests: number; visitors: number }[];
+  /** New accounts per UTC hour, the last `hours` hours up to `now` (empty without `now`). Shows the launch day live. */
+  hourly: { hour: string; registered: number; guests: number }[];
   usage: { events: Count[]; universities: Count[]; majors: Count[]; wantedCountries: Count[] };
   /** Every user, newest first. */
   users: AdminUserRow[];
 }
 
-export interface AdminSettings { days: number; recentDays: number; topCountries: number; topItems: number }
+export interface AdminSettings { days: number; recentDays: number; topCountries: number; topItems: number; hours?: number }
 
 const DAY_MS = 86_400_000;
+const HOUR_MS = 3_600_000;
 
 /** Supabase writes "…+00:00" or "…Z": compare times as numbers. Null when it is not a date. */
 const ms = (iso: string | null | undefined): number | null => {
@@ -120,6 +127,8 @@ export function buildAdminReport(input: {
   /** usage_events of the last `days` days. */
   events: AdminEvent[];
   today: string;
+  /** The time of the read, for the hourly chart. */
+  now?: string;
   settings: AdminSettings;
 }): AdminReport {
   const { users, profiles, events, today, settings } = input;
@@ -208,6 +217,18 @@ export function buildAdminReport(input: {
     return { date, registered: registeredPerDay.get(date) ?? 0, guests: guestsPerDay.get(date) ?? 0, visitors: visitorsPerDay.get(date)?.size ?? 0 };
   });
 
+  // The last hours, one bar per UTC hour ("2026-12-20T05"), also the empty ones.
+  const nowMs = ms(input.now);
+  const hours = settings.hours ?? 0;
+  const hourOf = (iso: string) => new Date(ms(iso) ?? 0).toISOString().slice(0, 13);
+  const registeredPerHour = new Map<string, number>();
+  const guestsPerHour = new Map<string, number>();
+  for (const u of users) if (ms(u.createdAt) != null) add(u.kind === "guest" ? guestsPerHour : registeredPerHour, hourOf(u.createdAt));
+  const hourly = nowMs == null || hours <= 0 ? [] : Array.from({ length: hours }, (_, i) => {
+    const hour = new Date(nowMs - (hours - 1 - i) * HOUR_MS).toISOString().slice(0, 13);
+    return { hour, registered: registeredPerHour.get(hour) ?? 0, guests: guestsPerHour.get(hour) ?? 0 };
+  });
+
   // Usage in the window.
   const eventCounts = new Map<string, number>();
   const universityViews = new Map<string, number>();
@@ -224,6 +245,7 @@ export function buildAdminReport(input: {
     tiles: {
       allUsers: users.length,
       registered: users.length - guests,
+      google: users.filter((u) => u.kind === "google").length,
       guests,
       newToday: users.filter((u) => joinedDay(u) === today).length,
       newRecent: users.filter((u) => (joinedDay(u) ?? "") >= recentFrom).length,
@@ -231,6 +253,7 @@ export function buildAdminReport(input: {
       plansBuilt: real.length,
       demoCopies: profiles.length - real.length,
       advisorQuestions,
+      countries: citizenship.size,
     },
     countries: {
       citizenship: ranked(citizenship, settings.topCountries),
@@ -240,6 +263,7 @@ export function buildAdminReport(input: {
       noCountry,
     },
     daily,
+    hourly,
     usage: {
       events: ranked(eventCounts, settings.topItems),
       universities: ranked(universityViews, settings.topItems),
