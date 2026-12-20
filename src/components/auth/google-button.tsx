@@ -3,6 +3,8 @@
 // Its own small form, so it never sends the email or password fields.
 import { useFormStatus } from "react-dom";
 import { signInWithGoogle } from "@/app/(auth)/actions";
+import { Button } from "@/components/ui/button";
+import { HiddenField } from "@/components/ui/field";
 import { Icon, icons } from "@/components/ui/icons";
 import { authText } from "@/content/auth";
 import { AUTH_BUTTON } from "./styles";
@@ -22,8 +24,9 @@ function Submit() {
   const { pending } = useFormStatus();
   return (
     // aria-disabled, not disabled, so keyboard focus stays on the button while Google opens.
-    <button
+    <Button
       type="submit"
+      variant="unstyled"
       aria-disabled={pending}
       aria-busy={pending}
       onClick={(event) => {
@@ -33,15 +36,15 @@ function Submit() {
     >
       {pending ? <Icon icon={icons.working} size={18} className="text-muted" /> : <GoogleMark />}
       {pending ? authText.google.pending : authText.google.button}
-    </button>
+    </Button>
   );
 }
 
 export function GoogleButton({ next, from, note }: { next: string; from: "signin" | "signup"; note?: string }) {
   return (
     <form action={signInWithGoogle} className="flex flex-col gap-2">
-      <input type="hidden" name="next" value={next} />
-      <input type="hidden" name="from" value={from} />
+      <HiddenField name="next" value={next} />
+      <HiddenField name="from" value={from} />
       <Submit />
       {note ? <p className="text-sm text-muted">{note}</p> : null}
     </form>

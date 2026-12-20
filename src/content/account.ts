@@ -15,9 +15,16 @@ export const accountText = {
   email: {
     title: "Your email",
     label: "Email",
-    confirmed: "Confirmed",
-    notConfirmed: "Not confirmed yet",
+    confirmed: "Verified",
+    activeUnverified: "Active · Email not verified",
+    activeUnverifiedHint: "Your account is active, so you can use your plan. Because we have not checked this inbox with a link yet, reminder emails stay off.",
+    notConfirmed: "Not verified yet",
     notConfirmedHint: "Open the link we sent to this email. After that, we can send you emails.",
+    verifyButton: "Send verification email",
+    verifying: "Sending...",
+    verifySent: "Verification link sent. Check your inbox and spam folder, then reload this page.",
+    verifyUnavailable: "Automatic verification emails are not turned on for this server yet. Reminder emails stay off until inbox verification is enabled.",
+    verifyFailed: "Could not send a verification email right now. Try again later.",
     changePending: (email: string) => `Waiting for you to confirm the new email ${email}.`,
   },
   emails: {

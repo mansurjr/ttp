@@ -8,6 +8,7 @@ import { accountText } from "@/content/account";
 import { checkRateLimit, RATE_LIMITS } from "@/lib/rate-limit";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import { signupsConfirmEmail } from "@/lib/email/signup-check";
 import { canReceiveEmail, mailUserFrom } from "@/logic/email-trust";
 import { isDeleteConfirmed, parseChangePassword, parseEmailSetting } from "@/logic/password-form";
 import { saveEmailSetting as saveSetting } from "./email-settings";
@@ -36,6 +37,36 @@ export async function saveEmailSetting(input: unknown): Promise<SettingResult> {
   if (saved === "missing") return { success: false, data: null, error: accountText.emails.notReady };
   if (saved === "failed") return { success: false, data: null, error: accountText.emails.saveFailed };
   return { success: true, data: parsed, error: null };
+}
+
+export type VerifyEmailResult =
+  | { success: true; data: { status: "sent" | "already_verified" | "unavailable"; message: string }; error: null }
+  | { success: false; data: null; error: string };
+
+/** Sends an inbox verification link when sign-in email verification is enabled on the auth server. */
+export async function requestEmailVerification(): Promise<VerifyEmailResult> {
+  const db = await createClient();
+  const { data } = await db.auth.getUser();
+  const user = data.user;
+  if (!user || user.is_anonymous || !user.email) return { success: false, data: null, error: e.signInAgain };
+  if (!checkRateLimit("account-verify-email", [{ key: `u|${user.id}`, limit: RATE_LIMITS.actionUser }]).allowed) {
+    return { success: false, data: null, error: e.tooManyTries };
+  }
+  if (canReceiveEmail(mailUserFrom(user))) {
+    return { success: true, data: { status: "already_verified", message: accountText.email.confirmed }, error: null };
+  }
+  const canConfirm = await signupsConfirmEmail();
+  if (!canConfirm || user.email_confirmed_at) {
+    // When MAILER_AUTOCONFIRM is on (or the address was already auto-confirmed without a link), resend cannot send a signup link.
+    return { success: true, data: { status: "unavailable", message: accountText.email.verifyUnavailable }, error: null };
+  }
+  const { error } = await db.auth.resend({ type: "signup", email: user.email });
+  if (error) {
+    if (error.status === 429) return { success: false, data: null, error: e.tooManyTries };
+    console.error("[account] email verification resend failed:", error.code ?? error.status ?? "unknown");
+    return { success: false, data: null, error: accountText.email.verifyFailed };
+  }
+  return { success: true, data: { status: "sent", message: accountText.email.verifySent }, error: null };
 }
 
 export interface PasswordState {

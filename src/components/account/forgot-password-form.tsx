@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useActionState, useEffect, useRef, useState, useTransition, type FormEvent } from "react";
 import { requestPasswordReset, type ForgotState } from "@/app/(app)/forgot-password/actions";
+import { Button } from "@/components/ui/button";
 import { accountText as a } from "@/content/account";
 import { FormMessage, PendingIcon, TextField } from "./fields";
 import { focusOnShow, useFocusFirstError } from "./form-focus";
@@ -38,7 +39,7 @@ export function ForgotPasswordForm({ signInHref }: { signInHref: string }) {
         <FormMessage tone="ok">{a.forgot.sent}</FormMessage>
         <p className="text-sm text-muted">{a.forgot.sentNote}</p>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
-          <button type="button" onClick={() => setAgain(state)} className={ACCOUNT_BUTTON.link}>{a.forgot.again}</button>
+          <Button variant="unstyled" onClick={() => setAgain(state)} className={ACCOUNT_BUTTON.link}>{a.forgot.again}</Button>
           <Link href={signInHref} className={ACCOUNT_BUTTON.link}>{a.forgot.back}</Link>
         </div>
       </div>
@@ -62,10 +63,10 @@ export function ForgotPasswordForm({ signInHref }: { signInHref: string }) {
         error={emailError}
       />
       {state.errors.form ? <FormMessage tone="bad">{state.errors.form}</FormMessage> : null}
-      <button type="submit" aria-disabled={pending} aria-busy={pending} className={`${ACCOUNT_BUTTON.primaryWide} mt-1`}>
+      <Button type="submit" variant="unstyled" aria-disabled={pending} aria-busy={pending} className={`${ACCOUNT_BUTTON.primaryWide} mt-1`}>
         {pending ? <PendingIcon /> : null}
         {pending ? a.forgot.pending : a.forgot.submit}
-      </button>
+      </Button>
       <p className="text-sm text-muted">
         <Link href={signInHref} className={ACCOUNT_BUTTON.link}>{a.forgot.back}</Link>
       </p>

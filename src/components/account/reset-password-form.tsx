@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useActionState, useRef, useState, useTransition, type FormEvent } from "react";
 import { setNewPassword, type ResetState } from "@/app/(app)/reset-password/actions";
+import { Button } from "@/components/ui/button";
 import { PASSWORD_LENGTH } from "@/config/auth";
 import { accountText as a } from "@/content/account";
 import { FormMessage, PasswordField, PendingIcon } from "./fields";
@@ -57,10 +58,10 @@ export function ResetPasswordForm() {
       />
       <PasswordField name="confirm" label={a.password.confirm} autoComplete="new-password" value={values.confirm} onChange={set("confirm")} error={errorFor("confirm")} />
       {state.errors.form ? <FormMessage tone="bad">{state.errors.form}</FormMessage> : null}
-      <button type="submit" aria-disabled={pending} aria-busy={pending} className={`${ACCOUNT_BUTTON.primaryWide} mt-1`}>
+      <Button type="submit" variant="unstyled" aria-disabled={pending} aria-busy={pending} className={`${ACCOUNT_BUTTON.primaryWide} mt-1`}>
         {pending ? <PendingIcon /> : null}
         {pending ? a.reset.pending : a.reset.submit}
-      </button>
+      </Button>
     </form>
   );
 }

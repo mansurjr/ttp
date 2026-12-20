@@ -4,6 +4,8 @@
 import Link from "next/link";
 import { useActionState } from "react";
 import { stopReminderEmails, type StopState } from "@/app/(app)/unsubscribe/actions";
+import { Button } from "@/components/ui/button";
+import { HiddenField } from "@/components/ui/field";
 import { accountText } from "@/content/account";
 import { FormMessage, PendingIcon } from "./fields";
 import { focusOnShow } from "./form-focus";
@@ -33,12 +35,13 @@ export function UnsubscribeForm({ token, maskedEmail }: { token: string; maskedE
 
   return (
     <form action={formAction} className="flex flex-col gap-4">
-      <input type="hidden" name="token" value={token} />
+      <HiddenField name="token" value={token} />
       <p className="text-sm text-ink">{u.ask(maskedEmail)}</p>
       {state.status === "failed" ? <FormMessage tone="bad">{u.failed}</FormMessage> : null}
       {/* aria-disabled, not disabled, so keyboard focus stays on the button while it sends. */}
-      <button
+      <Button
         type="submit"
+        variant="unstyled"
         aria-disabled={pending}
         aria-busy={pending}
         onClick={(event) => {
@@ -48,7 +51,7 @@ export function UnsubscribeForm({ token, maskedEmail }: { token: string; maskedE
       >
         {pending ? <PendingIcon /> : null}
         {pending ? u.pending : u.submit}
-      </button>
+      </Button>
     </form>
   );
 }

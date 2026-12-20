@@ -3,6 +3,7 @@
 // The student types the word, then confirms. Escape or Cancel closes the step and returns focus to the button.
 import { useActionState, useEffect, useRef, useState, useTransition, type FormEvent, type KeyboardEvent } from "react";
 import { deleteAccount, type DeleteState } from "@/app/(app)/account/actions";
+import { Button } from "@/components/ui/button";
 import { accountText } from "@/content/account";
 import { isDeleteConfirmed } from "@/logic/password-form";
 import { FormMessage, PendingIcon, TextField } from "./fields";
@@ -58,9 +59,9 @@ export function DeleteAccount() {
       <p className="max-w-2xl text-sm text-muted">{d.text}</p>
       {!open ? (
         <div>
-          <button ref={openButton} type="button" onClick={() => setOpen(true)} aria-expanded={false} className={ACCOUNT_BUTTON.danger}>
+          <Button ref={openButton} variant="unstyled" onClick={() => setOpen(true)} aria-expanded={false} className={ACCOUNT_BUTTON.danger}>
             {d.open}
-          </button>
+          </Button>
         </div>
       ) : (
         <div role="group" aria-labelledby="delete-confirm-title" onKeyDown={onKeyDown} className="flex max-w-md flex-col gap-4 rounded-lg border border-bad/30 bg-bad-soft/40 p-4">
@@ -81,13 +82,13 @@ export function DeleteAccount() {
             {state.errors.form ? <FormMessage tone="bad">{state.errors.form}</FormMessage> : null}
             <div className="flex flex-wrap items-center gap-3">
               {/* Off until the word is typed. While it sends it is only aria-disabled, so focus stays on it. */}
-              <button type="submit" disabled={!ready} aria-disabled={pending} aria-busy={pending} className={ACCOUNT_BUTTON.dangerFilled}>
+              <Button type="submit" variant="unstyled" disabled={!ready} aria-disabled={pending} aria-busy={pending} className={ACCOUNT_BUTTON.dangerFilled}>
                 {pending ? <PendingIcon /> : null}
                 {pending ? d.pending : d.submit}
-              </button>
-              <button type="button" onClick={close} aria-disabled={pending} className={ACCOUNT_BUTTON.secondary}>
+              </Button>
+              <Button variant="unstyled" onClick={close} aria-disabled={pending} className={ACCOUNT_BUTTON.secondary}>
                 {d.cancel}
-              </button>
+              </Button>
             </div>
           </form>
         </div>

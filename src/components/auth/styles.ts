@@ -14,6 +14,6 @@ export const AUTH_BUTTON = {
     "inline-flex h-11 w-full cursor-pointer items-center justify-center gap-3 rounded-full border border-line bg-card px-5 text-sm font-medium text-ink " +
     "hover:border-blue/40 hover:bg-page aria-disabled:cursor-not-allowed aria-disabled:opacity-50",
   secondary:
-    "inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg! border border-line bg-card px-3.5 text-sm font-medium text-navy " +
+    "inline-flex h-11 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg! border border-line bg-card px-3.5 text-sm font-medium text-navy lg:h-9 " +
     "hover:border-blue hover:text-blue",
 } as const;

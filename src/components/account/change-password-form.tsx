@@ -4,6 +4,7 @@
 import Link from "next/link";
 import { useActionState, useRef, useState, useTransition, type FormEvent } from "react";
 import { changePassword, type PasswordState } from "@/app/(app)/account/actions";
+import { Button } from "@/components/ui/button";
 import { PASSWORD_LENGTH } from "@/config/auth";
 import { accountText as a } from "@/content/account";
 import { FormMessage, PasswordField, PendingIcon } from "./fields";
@@ -62,10 +63,10 @@ export function ChangePasswordForm() {
       {state.errors.form ? <FormMessage tone="bad">{state.errors.form}</FormMessage> : null}
       {showDone ? <FormMessage tone="ok">{a.password.done}</FormMessage> : null}
       <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-        <button type="submit" aria-disabled={pending} aria-busy={pending} className={ACCOUNT_BUTTON.primary}>
+        <Button type="submit" variant="unstyled" aria-disabled={pending} aria-busy={pending} className={ACCOUNT_BUTTON.primary}>
           {pending ? <PendingIcon /> : null}
           {pending ? a.password.pending : a.password.submit}
-        </button>
+        </Button>
         <Link href="/forgot-password" className={`text-sm ${ACCOUNT_BUTTON.link}`}>{a.password.forgot}</Link>
       </div>
     </form>

@@ -24,7 +24,7 @@ export function AuthSplitFrame({ brand, form }: { brand: ReactNode; form: ReactN
           <Link
             href="/"
             aria-label={a.tabs.backLabel}
-            className="group pointer-events-auto inline-flex h-9 items-center gap-1.5 rounded-full border border-line bg-card px-3.5 text-sm font-medium text-navy hover:border-blue hover:text-blue hover:shadow-[0_6px_18px_-8px_color-mix(in_oklab,var(--blue)_45%,transparent)] active:scale-95"
+            className="group pointer-events-auto inline-flex h-11 items-center gap-1.5 rounded-full lg:h-9 border border-line bg-card px-3.5 text-sm font-medium text-navy hover:border-blue hover:text-blue hover:shadow-[0_6px_18px_-8px_color-mix(in_oklab,var(--blue)_45%,transparent)] active:scale-95"
           >
             <Icon icon={icons.back} size={15} className="transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-x-0.5" />
             <span>{a.tabs.back}</span>
@@ -35,7 +35,7 @@ export function AuthSplitFrame({ brand, form }: { brand: ReactNode; form: ReactN
         </div>
         <div className="w-full max-w-[380px]">
           <div className="mb-7 flex justify-center lg:hidden">
-            <Link href="/" aria-label="TopTierPrep AI home" className="inline-flex items-center gap-2.5">
+            <Link href="/" aria-label="TopTierPrep AI home" className="inline-flex min-h-11 items-center gap-2.5">
               {/* eslint-disable-next-line @next/next/no-img-element -- the official TopTierPrep mark */}
               <img src="/brand/toptier-mark.svg" alt="" width={32} height={32} className="rounded-[9px]" />
               <span className="font-display text-lg font-semibold tracking-tight text-navy">

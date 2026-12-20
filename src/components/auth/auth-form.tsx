@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useActionState, useRef, useState, useTransition, type FormEvent } from "react";
 import { signIn, signUp, type AuthFormState } from "@/app/(auth)/actions";
 import { useFocusFirstError } from "@/components/account/form-focus";
+import { Button } from "@/components/ui/button";
 import { Icon, icons } from "@/components/ui/icons";
 import { AFTER_SIGN_IN, PASSWORD_LENGTH } from "@/config/auth";
 import { authText as a } from "@/content/auth";
@@ -99,7 +100,7 @@ export function AuthForm({ mode, next, initialError, keepPlan = false }: {
           label={a.fields.password}
           labelAction={
             signingUp ? undefined : (
-              <Link href="/forgot-password" className="text-sm font-semibold text-blue hover:underline">
+              <Link href="/forgot-password" className="-my-3 inline-flex items-center py-3 text-sm font-semibold text-blue hover:underline">
                 {a.signIn.forgotPassword}
               </Link>
             )
@@ -119,10 +120,10 @@ export function AuthForm({ mode, next, initialError, keepPlan = false }: {
         ) : null}
 
         {/* aria-disabled, not disabled: a disabled button would drop keyboard focus to the top of the page. */}
-        <button type="submit" aria-disabled={pending} aria-busy={pending} className={`${AUTH_BUTTON.primary} mt-1`}>
+        <Button type="submit" variant="unstyled" aria-disabled={pending} aria-busy={pending} className={`${AUTH_BUTTON.primary} mt-1`}>
           {pending ? <Icon icon={icons.working} size={16} /> : null}
           {pending ? text.pending : text.submit}
-        </button>
+        </Button>
       </form>
 
       <p className="text-center text-sm text-muted">

@@ -6,7 +6,8 @@ import { AFTER_SIGN_IN } from "@/config/auth";
 import { authText as a } from "@/content/auth";
 import { safeNextPath } from "@/logic/auth-form";
 
-const TAB = "relative z-10 flex items-center justify-center rounded-full py-2 text-sm font-semibold outline-none transition-colors duration-300";
+// 44 px tall to tap on phones and tablets, the compact 36 px on a laptop.
+const TAB = "relative z-10 flex min-h-11 items-center justify-center rounded-full py-2 text-sm font-semibold outline-none transition-colors duration-300 lg:min-h-0";
 
 export function AuthTabs() {
   const pathname = usePathname();

@@ -9,12 +9,13 @@ import { ChangePasswordForm } from "@/components/account/change-password-form";
 import { DeleteAccount } from "@/components/account/delete-account";
 import { EmailSwitches } from "@/components/account/email-switches";
 import { FormMessage } from "@/components/account/fields";
+import { VerifyEmailButton } from "@/components/account/verify-email-button";
 import { Icon, icons } from "@/components/ui/icons";
 import { PageHeader, Panel, SectionTitle, Stat } from "@/components/ui/surface";
 import { Badge } from "@/components/ui/ui";
 import { accountText as a } from "@/content/account";
 import { createClient } from "@/lib/supabase/server";
-import { canReceiveEmail, mailUserFrom } from "@/logic/email-trust";
+import { canReceiveEmail, emailVerificationStatus, mailUserFrom } from "@/logic/email-trust";
 import { loadEmailSettings } from "./email-settings";
 
 export const metadata: Metadata = { title: a.meta.account };
@@ -52,13 +53,22 @@ function AccountLoading() {
 
 async function AccountPanels({ user, email }: { user: User; email: string }) {
   const db = await createClient();
-  const confirmed = Boolean(user.email_confirmed_at);
+  const mailUser = mailUserFrom(user);
+  const status = emailVerificationStatus(mailUser);
   // Confirmed by a link we sent (or by Google). An email confirmed without a link cannot get our mail.
-  const canEmail = canReceiveEmail(mailUserFrom(user));
+  const canEmail = canReceiveEmail(mailUser);
   const providers: unknown = user.app_metadata?.providers;
   // Someone who only ever signed in with Google has no password to change.
   const hasPassword = !Array.isArray(providers) || providers.includes("email");
   const settings = await loadEmailSettings(db, user.id);
+
+  const badgeTone = status === "verified" ? "ok" : "warn";
+  const badgeText =
+    status === "verified"
+      ? a.email.confirmed
+      : status === "active_unverified"
+        ? a.email.activeUnverified
+        : a.email.notConfirmed;
 
   return (
     <div className="flex flex-col gap-6">
@@ -67,10 +77,12 @@ async function AccountPanels({ user, email }: { user: User; email: string }) {
         <dl className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <Stat label={a.email.label} value={<span className="break-all">{email}</span>} size="medium" />
           <div className="shrink-0">
-            <Badge tone={confirmed ? "ok" : "warn"}>{confirmed ? a.email.confirmed : a.email.notConfirmed}</Badge>
+            <Badge tone={badgeTone}>{badgeText}</Badge>
           </div>
         </dl>
-        {!confirmed ? <p className="text-sm text-muted">{a.email.notConfirmedHint}</p> : null}
+        {status === "unconfirmed" ? <p className="text-sm text-muted">{a.email.notConfirmedHint}</p> : null}
+        {status === "active_unverified" ? <p className="text-sm text-muted">{a.email.activeUnverifiedHint}</p> : null}
+        {status !== "verified" ? <VerifyEmailButton /> : null}
         {user.new_email ? (
           <p className="flex items-start gap-2 text-sm text-muted">
             <Icon icon={icons.info} size={16} className="mt-0.5 text-info" />
@@ -87,8 +99,8 @@ async function AccountPanels({ user, email }: { user: User; email: string }) {
           <FormMessage tone="bad">{a.emails.loadFailed}</FormMessage>
         ) : (
           <>
-            {!confirmed ? <FormMessage tone="info">{a.emails.confirmFirst}</FormMessage> : null}
-            {confirmed && !canEmail ? <FormMessage tone="info">{a.emails.notChecked}</FormMessage> : null}
+            {status === "unconfirmed" ? <FormMessage tone="info">{a.emails.confirmFirst}</FormMessage> : null}
+            {status === "active_unverified" ? <FormMessage tone="info">{a.emails.notChecked}</FormMessage> : null}
             <EmailSwitches initial={settings} canTurnOn={canEmail} />
           </>
         )}
