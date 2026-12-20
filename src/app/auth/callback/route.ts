@@ -6,7 +6,7 @@ import { siteOrigin } from "@/app/(app)/account/guards";
 import { AFTER_SIGN_IN } from "@/config/auth";
 import { checkRateLimit, RATE_LIMITS, requestVisitorIp } from "@/lib/rate-limit";
 import { createClient } from "@/lib/supabase/server";
-import { safeNextPath } from "@/logic/auth-form";
+import { googleJoinedUnprovenAccount, safeNextPath } from "@/logic/auth-form";
 import { welcomeAfterResponse } from "@/services/welcome";
 
 const Code = z.string().min(1).max(512);
@@ -29,6 +29,18 @@ export async function GET(request: NextRequest) {
   if (parsed.success) {
     const db = await createClient();
     const { data, error } = await db.auth.exchangeCodeForSession(parsed.data);
+    // A Google sign-in that was joined to an older password account whose email nobody proved: someone else may
+    // hold that password, so do not let the Google user in (googleJoinedUnprovenAccount explains the case).
+    const isGoogle = data.user?.identities?.some((i) => i.provider === "google") ?? false;
+    if (!error && isGoogle && googleJoinedUnprovenAccount(data.user)) {
+      await db.auth.signOut();
+      const taken = new URL("/signin", origin);
+      taken.searchParams.set("error", "google_taken");
+      const res = NextResponse.redirect(taken);
+      res.headers.set("Referrer-Policy", "no-referrer");
+      res.headers.set("Cache-Control", "no-store");
+      return res;
+    }
     if (!error) {
       welcomeAfterResponse(data.user?.id, origin);
       // First-time Google sign-in without a profile lands on /start when no explicit next was requested.
