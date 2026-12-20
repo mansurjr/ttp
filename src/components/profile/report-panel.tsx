@@ -6,6 +6,7 @@
 import Link from "next/link";
 import { useState, useTransition, type ReactNode } from "react";
 import { refreshReport } from "@/app/(app)/profile/actions";
+import { Button } from "@/components/ui/button";
 import { Icon, icons } from "@/components/ui/icons";
 import { BUTTON, Panel, SectionTitle, TILE } from "@/components/ui/surface";
 import { Badge } from "@/components/ui/ui";
@@ -90,6 +91,11 @@ function Report({ report }: { report: ReportView }) {
               <Link href="/start" className={`${BUTTON.link} ml-1`}>
                 {r.addMissing} <Icon icon={icons.next} size={14} />
               </Link>
+              {report.missing_information.includes(p.missingLabels.activities) ? (
+                <a href="#activities" className={`${BUTTON.link} ml-1`}>
+                  {r.addActivities} <Icon icon={icons.next} size={14} />
+                </a>
+              ) : null}
             </div>
           ) : (
             <p className="text-sm text-ink">{r.noMissing}</p>
@@ -127,10 +133,10 @@ export function ReportPanel({ initial }: { initial: ReportState }) {
               {note}
             </span>
           ) : null}
-          <button type="button" onClick={refresh} disabled={pending} aria-busy={pending} className={BUTTON.secondary}>
+          <Button variant="secondary" onClick={refresh} disabled={pending} aria-busy={pending}>
             <Icon icon={pending ? icons.working : icons.refresh} size={15} />
             {pending ? r.refreshing : r.refresh}
-          </button>
+          </Button>
         </div>
       </div>
 

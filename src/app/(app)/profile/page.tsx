@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { toAiProfile, type ProfileRows } from "@/ai/profile";
 import { ProfileAccountCard } from "@/components/profile/account-actions";
+import { ActivitiesPanel } from "@/components/profile/activities-panel";
 import { ProfileFacts } from "@/components/profile/profile-facts";
 import { ReportPanel } from "@/components/profile/report-panel";
 import { ReportSkeleton } from "@/components/profile/profile-skeleton";
@@ -12,6 +13,8 @@ import { StartPlanPrompt } from "@/components/ui/start-plan-prompt";
 import { PageHeader } from "@/components/ui/surface";
 import { profileText as p } from "@/content/profile";
 import { getAccount } from "@/lib/supabase/account";
+import { createClient } from "@/lib/supabase/server";
+import type { SavedActivity } from "./actions";
 import { loadProfileRows } from "@/services/advisor-tools";
 import { loadProfileReport } from "@/services/report";
 import { getStudent, type Student } from "@/services/student";
@@ -45,6 +48,19 @@ export default async function ProfilePage() {
     );
   }
 
+  const db = await createClient();
+  const { data: activityRows } = await db
+    .from("activities")
+    .select("id, name, category, role, description, hours_per_week, weeks_per_year")
+    .eq("profile_id", student.profileId)
+    .order("sort_order")
+    .order("name")
+    .returns<SavedActivity[]>();
+  const activities: SavedActivity[] = (activityRows ?? []).map((item) => ({
+    ...item,
+    hours_per_week: item.hours_per_week != null ? Number(item.hours_per_week) : null,
+  }));
+
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-8">
       <PageHeader title={p.title} art="idCard" />
@@ -52,6 +68,7 @@ export default async function ProfilePage() {
       <Suspense fallback={<ReportSkeleton />}>
         <Report student={student} rows={rows} />
       </Suspense>
+      <ActivitiesPanel initial={activities} />
       {signedIn?.email ? <ProfileAccountCard email={signedIn.email} firstName={signedIn.firstName} /> : null}
     </div>
   );

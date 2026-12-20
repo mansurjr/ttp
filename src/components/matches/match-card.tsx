@@ -6,6 +6,7 @@ import { BUTTON, InfoTip, Panel } from "@/components/ui/surface";
 import { Badge, LEVEL_TONE } from "@/components/ui/ui";
 import { matchesText as m } from "@/content/matches";
 import { t } from "@/content/en";
+import { majorName } from "@/ai/profile";
 import type { StudentInput, UniversityCard, UniversityRecord } from "@/logic/evaluate";
 import { DeadlineLine } from "./deadline-line";
 import { pickProgram, reasonsFor, warningFor, whereYouStand, type CardWarning, type Reason } from "./derive";
@@ -91,8 +92,13 @@ export function MatchCard({ record, card, student }: { record: UniversityRecord;
         <ScoreBlock card={card} />
       </div>
 
-      <div>
+      <div className="flex flex-wrap items-center gap-2">
         <LevelBadge card={card} />
+        {card.programMatch.isAlternative ? (
+          <Badge tone="warn">
+            {m.card.alternativeMajor(majorName(card.programMatch.requestedMajor) ?? "your chosen subject")}
+          </Badge>
+        ) : null}
       </div>
 
       {reasons.length ? (

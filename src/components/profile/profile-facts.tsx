@@ -71,6 +71,9 @@ export function ProfileFacts({ profile }: { profile: AiProfile }) {
           size="text"
         />
         <Stat className={TILE} label={f.major} value={major} size="text" tone={profile.major ? "text-navy" : "text-muted"} />
+        {profile.graduation_year != null ? (
+          <Stat className={TILE} label={f.graduation} value={String(profile.graduation_year)} size="medium" tone="text-navy" />
+        ) : null}
       </dl>
     </Panel>
   );

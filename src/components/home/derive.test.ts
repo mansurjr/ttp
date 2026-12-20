@@ -111,6 +111,7 @@ describe("checklistItems", () => {
     expect(checklistItems(demo, "/x").find((i) => i.key === "advisor")).toEqual({ key: "advisor", done: false, href: "/advisor" });
     expect(checklistItems({ ...demo, advisorAnswers: 1 }, "/x").find((i) => i.key === "advisor")?.done).toBe(true);
     expect(checklistItems(demo, "/x").find((i) => i.key === "roadmap")).toEqual({ key: "roadmap", done: false, href: "/advisor" });
+    expect(checklistItems({ ...demo, roadmapTasks: 2 }, "/x").find((i) => i.key === "roadmap")).toEqual({ key: "roadmap", done: true, href: "/advisor", doneHref: "/roadmap" });
     expect(checklistItems({ ...demo, xrayOpened: true, advisorAnswers: 1, roadmapTasks: 1 }, "/x").filter((i) => i.done)).toHaveLength(6);
   });
 });

@@ -3,12 +3,15 @@ import { Icon, icons } from "@/components/ui/icons";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Art } from "@/components/ui/art";
-import { BUTTON, InfoTip, Panel, Stat, TILE } from "@/components/ui/surface";
+import { InfoTip, Panel, Stat, TILE } from "@/components/ui/surface";
 import { AWARD_TONE, Badge } from "@/components/ui/ui";
 import { t } from "@/content/en";
 import { nm } from "@/content/next-move";
 import { date, deadlineTime } from "@/lib/format";
+import type { SourceRow } from "@/logic/evaluate";
 import type { Change, OpenedProgram, OpportunityPath, PathDeadline } from "@/logic/opportunities";
+import { shortName } from "@/components/matches/derive";
+import { ChoosePathControls } from "./choose-path-button";
 import { actionText, confirmedText, fundingText, nowTarget, type PathContext } from "./describe";
 import { GROUP_TONE } from "./tones";
 
@@ -44,12 +47,39 @@ function DeadlineText({ deadline, lastCycle }: { deadline: PathDeadline | null; 
   return <span className="text-muted">{nm.deadlineNotConfirmed}</span>;
 }
 
-function OpenedDetails({ program, change }: { program: OpenedProgram; change: Change }) {
+function programSources(program: OpenedProgram, sources?: Record<string, SourceRow>): SourceRow[] {
+  if (!sources) return [];
+  const ids = [
+    program.deadline?.sourceId,
+    program.lastCycle?.sourceId,
+    ...program.funding.map((f) => f.sourceId),
+    ...program.confirmed.map((c) => c.sourceId),
+  ];
+  const seen = new Set<string>();
+  const out: SourceRow[] = [];
+  for (const id of ids) {
+    if (!id) continue;
+    const src = sources[id];
+    if (!src?.url || seen.has(src.url)) continue;
+    seen.add(src.url);
+    out.push(src);
+  }
+  return out.slice(0, 3);
+}
+
+function OpenedDetails({ program, change, sources }: { program: OpenedProgram; change: Change; sources?: Record<string, SourceRow> }) {
+  const cited = programSources(program, sources);
   return (
     <article className={`${TILE} space-y-4 text-sm`}>
-      <header className="min-w-0">
-        <h4 className="font-semibold text-navy">{program.name}</h4>
-        <p className="text-muted">{[program.programName, program.country].filter(Boolean).join(" · ")}</p>
+      <header className="flex flex-wrap items-baseline justify-between gap-2">
+        <div className="min-w-0">
+          <h4 className="font-semibold text-navy">
+            <Link href={`/universities/${program.slug}`} className="hover:text-blue hover:underline">
+              {program.name}
+            </Link>
+          </h4>
+          <p className="text-muted">{[program.programName, program.country].filter(Boolean).join(" · ")}</p>
+        </div>
       </header>
       <dl className="space-y-3">
         <Row label={nm.moneyEffect}>
@@ -83,6 +113,23 @@ function OpenedDetails({ program, change }: { program: OpenedProgram; change: Ch
             {program.notConfirmed.map((n) => nm.notConfirmedFact(n.code, n.detail)).join(", ")}
           </Row>
         ) : null}
+        {cited.length ? (
+          <Row label={nm.sources}>
+            <ul className="flex flex-wrap gap-x-3 gap-y-1 text-xs">
+              {cited.map((src) => (
+                <li key={src.id}>
+                  <a href={src.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-0.5 font-medium text-blue hover:underline">
+                    {src.page_title?.trim().slice(0, 40) || "Official source"}
+                    <Icon icon={icons.external} size={11} />
+                  </a>
+                  <span className="ml-1 text-muted">
+                    ({[src.academic_year, nm.checkedOn(date(src.checked_on))].filter(Boolean).join(" · ")})
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </Row>
+        ) : null}
       </dl>
     </article>
   );
@@ -100,20 +147,29 @@ function MoveValue({ change, ctx }: { change: Change; ctx: PathContext }) {
   );
 }
 
-export function PathCard({ path, best = false, ctx }: { path: OpportunityPath; best?: boolean; ctx: PathContext }) {
+export function PathCard({ path, best = false, chosen = false, sources, ctx }: {
+  path: OpportunityPath;
+  best?: boolean;
+  chosen?: boolean;
+  sources?: Record<string, SourceRow>;
+  ctx: PathContext;
+}) {
   const { change, opened, tooLate } = path;
   const longMove = change.kind === "country" || change.kind === "major";
 
   return (
-    <Panel ring={best ? "strong" : "quiet"} className="flex flex-col gap-5">
+    <Panel ring={chosen ? "accent" : best ? "strong" : "quiet"} className="flex flex-col gap-5">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 space-y-2">
-          {best ? (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-info-soft px-3 py-1 text-xs font-semibold text-info">
-              <Icon icon={icons.nextMove} size={14} />
-              {nm.best}
-            </span>
-          ) : null}
+          <div className="flex flex-wrap items-center gap-2">
+            {best ? (
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-info-soft px-3 py-1 text-xs font-semibold text-info">
+                <Icon icon={icons.nextMove} size={14} />
+                {nm.best}
+              </span>
+            ) : null}
+            {chosen ? <Badge tone="ok">{nm.chosen}</Badge> : null}
+          </div>
           <h3 className="font-display text-lg font-semibold text-navy">{actionText(change)}</h3>
         </div>
         {/* The best card sits above the fold: load its medal at once (it can be the LCP image). */}
@@ -125,7 +181,7 @@ export function PathCard({ path, best = false, ctx }: { path: OpportunityPath; b
         <Stat className={TILE} label={nm.newPrograms} value={`+${opened.length}`} tone={opened.length ? "text-ok" : "text-navy"} />
       </dl>
 
-      {opened.length ? <div className="space-y-3">{opened.map((o) => <OpenedDetails key={o.slug} program={o} change={change} />)}</div> : null}
+      {opened.length ? <div className="space-y-3">{opened.map((o) => <OpenedDetails key={o.slug} program={o} change={change} sources={sources} />)}</div> : null}
 
       {tooLate.length ? (
         <div className="rounded-xl bg-warn-soft px-4 py-3 text-sm text-warn" role="note">
@@ -142,11 +198,12 @@ export function PathCard({ path, best = false, ctx }: { path: OpportunityPath; b
       ) : null}
 
       {opened.length ? (
-        <div className="mt-auto pt-1">
-          <Link href={`/universities/${opened[0].slug}`} className={BUTTON.primary}>
-            {nm.choose} <Icon icon={icons.next} size={14} />
-          </Link>
-        </div>
+        <ChoosePathControls
+          pathId={path.id}
+          initialChosen={chosen}
+          firstSlug={opened[0].slug}
+          firstName={shortName(opened[0].name)}
+        />
       ) : null}
     </Panel>
   );

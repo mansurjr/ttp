@@ -45,7 +45,16 @@ export function Checklist({ items, className = "" }: { items: ChecklistItem[]; c
             </span>
             <span className={`min-w-0 flex-1 text-sm ${item.done ? "text-muted" : "text-ink"}`}>{text.items[item.key]}</span>
             {item.done ? (
-              <span className="shrink-0 text-xs font-medium text-muted">{text.done}</span>
+              item.doneHref ? (
+                <Link
+                  href={item.doneHref}
+                  className="shrink-0 text-xs font-semibold text-blue hover:underline"
+                >
+                  {text.manage}
+                </Link>
+              ) : (
+                <span className="shrink-0 text-xs font-medium text-muted">{text.done}</span>
+              )
             ) : item.href ? (
               <Link
                 href={item.href}

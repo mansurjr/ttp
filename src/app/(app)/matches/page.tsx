@@ -2,15 +2,18 @@
 // Every number comes from src/logic through evaluateAll; this page only sorts cards into sections.
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { majorName } from "@/ai/profile";
 import { AlsoWorthCard } from "@/components/matches/also-worth";
 import { groupByList, listHealth } from "@/components/matches/derive";
 import { HealthCheck } from "@/components/matches/health-check";
 import { MatchCard } from "@/components/matches/match-card";
 import { NotFitList } from "@/components/matches/not-fit-list";
 import { NotYetCard } from "@/components/matches/not-yet-card";
+import { Disclosure } from "@/components/ui/disclosure";
 import { StartPlanPrompt } from "@/components/ui/start-plan-prompt";
 import { EmptyArt, PageHeader, SectionTitle } from "@/components/ui/surface";
 import { matchesText as m } from "@/content/matches";
+import { isRequestedMatch } from "@/logic/evaluate";
 import { evaluateAll, getStudent } from "@/services/student";
 import { trackPageView } from "@/services/tracking";
 
@@ -32,9 +35,19 @@ export default async function MatchesPage() {
   if (!student) return <StartPlanPrompt page="matches" />;
   await trackPageView("matches_opened");
 
-  const { items } = await evaluateAll(student.input);
+  const { items } = await evaluateAll(student.input, student.timeZone);
   const lists = groupByList(items);
-  const health = listHealth(lists.match);
+  const requestedMatches = lists.match.filter((i) => isRequestedMatch(i.card));
+  const alternativeMatches = lists.match.filter((i) => !isRequestedMatch(i.card));
+  const requestedAlsoWorth = lists.not_chosen.filter((i) => !i.card.programMatch.isAlternative);
+  const requestedNotYet = lists.not_yet.filter((i) => !i.card.programMatch.isAlternative);
+  const alternativeOther = [
+    ...lists.not_chosen.filter((i) => i.card.programMatch.isAlternative),
+    ...lists.not_yet.filter((i) => i.card.programMatch.isAlternative),
+  ];
+  const allAlternatives = [...alternativeMatches, ...alternativeOther];
+  const requestedMajorLabel = majorName(student.input.majorGroup) ?? "your chosen subject";
+  const health = listHealth(requestedMatches);
   const input = student.input;
 
   return (
@@ -45,12 +58,12 @@ export default async function MatchesPage() {
         <EmptyArt art="target" title={m.empty.title} />
       ) : (
         <>
-          <HealthCheck health={health} matchCount={lists.match.length} />
+          <HealthCheck health={health} matchCount={requestedMatches.length} />
 
-          <Section id="list-match" title={m.sections.match} count={lists.match.length}>
-            {lists.match.length ? (
+          <Section id="list-match" title={m.sections.match} count={requestedMatches.length}>
+            {requestedMatches.length ? (
               <div className="grid gap-6 lg:grid-cols-2">
-                {lists.match.map(({ record, card }) => (
+                {requestedMatches.map(({ record, card }) => (
                   <MatchCard key={record.university.id} record={record} card={card} student={input} />
                 ))}
               </div>
@@ -59,20 +72,41 @@ export default async function MatchesPage() {
             )}
           </Section>
 
-          {lists.not_chosen.length ? (
-            <Section id="list-also" title={m.sections.alsoWorth} count={lists.not_chosen.length}>
+          {allAlternatives.length ? (
+            <section aria-labelledby="list-alternatives" className="space-y-4">
+              <SectionTitle
+                id="list-alternatives"
+                title={m.sections.alternatives}
+                count={allAlternatives.length}
+                countLabel={m.sections.count(allAlternatives.length)}
+              />
+              <p className="rounded-2xl bg-warn-soft/60 px-5 py-4 text-sm text-ink">
+                {m.sections.alternativesHint(requestedMajorLabel)}
+              </p>
+              <Disclosure summary={m.sections.alternativesToggle(allAlternatives.length, requestedMajorLabel)}>
+                <div className="grid gap-6 pt-4 lg:grid-cols-2">
+                  {allAlternatives.map(({ record, card }) => (
+                    <MatchCard key={record.university.id} record={record} card={card} student={input} />
+                  ))}
+                </div>
+              </Disclosure>
+            </section>
+          ) : null}
+
+          {requestedAlsoWorth.length ? (
+            <Section id="list-also" title={m.sections.alsoWorth} count={requestedAlsoWorth.length}>
               <div className="grid gap-6 lg:grid-cols-2">
-                {lists.not_chosen.map(({ record, card }) => (
+                {requestedAlsoWorth.map(({ record, card }) => (
                   <AlsoWorthCard key={record.university.id} record={record} card={card} student={input} />
                 ))}
               </div>
             </Section>
           ) : null}
 
-          <Section id="list-not-yet" title={m.sections.notYet} count={lists.not_yet.length}>
-            {lists.not_yet.length ? (
+          <Section id="list-not-yet" title={m.sections.notYet} count={requestedNotYet.length}>
+            {requestedNotYet.length ? (
               <div className="grid gap-6 lg:grid-cols-2">
-                {lists.not_yet.map(({ record, card }) => (
+                {requestedNotYet.map(({ record, card }) => (
                   <NotYetCard key={record.university.id} record={record} card={card} student={input} />
                 ))}
               </div>

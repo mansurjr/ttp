@@ -40,6 +40,7 @@ export const homeText = {
     counterLabel: (done: number, total: number) => `${done} of ${total} done`,
     done: "Done",
     start: "Start",
+    manage: "Manage",
     soon: "Soon",
     items: {
       basics: "Add your basics",
@@ -55,6 +56,13 @@ export const homeText = {
     empty: "No deadlines ahead",
     daysLeft: (days: number) => (days === 0 ? "Today" : days === 1 ? "1 day left" : `${days} days left`),
     lastCycleHelp: "Date from the last cycle. This year's date is not confirmed.",
+  },
+  roadmap: {
+    title: "Your roadmap",
+    manage: "Manage tasks",
+    openCount: (open: number, total: number) => `${open} open of ${total}`,
+    empty: "No saved tasks yet. Add your own or ask the AI advisor.",
+    due: "Due",
   },
   rounds: {
     priority: "Priority round",

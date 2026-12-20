@@ -12,6 +12,11 @@ export const matchesText = {
     notFit: "Not a Fit",
     alsoWorth: "Also worth a look",
     alsoWorthLink: "See it in your Next Best Move",
+    alternatives: "Alternative majors (outside your chosen subject)",
+    alternativesToggle: (n: number, major: string) =>
+      `Show ${plural(n, "alternative university", "alternative universities")} in other subjects (no confirmed ${major} program)`,
+    alternativesHint: (major: string) =>
+      `None of these checked universities have a confirmed bachelor's program in ${major} yet. They are excluded from your Matches count unless you explore them as alternatives below.`,
     count: (n: number) => plural(n, "university", "universities"),
   },
   health: {
@@ -25,6 +30,7 @@ export const matchesText = {
   card: {
     matchScore: "Match score",
     programNotConfirmed: "Program not confirmed",
+    alternativeMajor: (requested: string) => `Alternative major · ${requested} not confirmed`,
     reasons: "Why it fits",
     warning: "Check this",
     details: "See all facts",

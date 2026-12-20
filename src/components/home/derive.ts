@@ -118,6 +118,8 @@ export interface ChecklistItem {
   done: boolean;
   /** Where "Start" goes. null = the screen is not built yet. */
   href: string | null;
+  /** Optional link shown even when done (e.g. managing saved roadmap tasks). */
+  doneHref?: string | null;
 }
 
 /** The six Getting Started items of spec F22, all ticked automatically from real saved student data. */
@@ -128,6 +130,6 @@ export function checklistItems(facts: ChecklistFacts, xrayHref: string): Checkli
     { key: "budget", done: facts.budget, href: "/start" },
     { key: "xray", done: facts.xrayOpened, href: xrayHref },
     { key: "advisor", done: facts.advisorAnswers > 0, href: "/advisor" },
-    { key: "roadmap", done: facts.roadmapTasks > 0, href: "/advisor" },
+    { key: "roadmap", done: facts.roadmapTasks > 0, href: "/advisor", ...(facts.roadmapTasks > 0 ? { doneHref: "/roadmap" } : {}) },
   ];
 }

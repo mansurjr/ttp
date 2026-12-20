@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useTransition } from "react";
 import { Logout01Icon } from "@hugeicons/core-free-icons";
 import { signOut } from "@/app/actions";
+import { Button } from "@/components/ui/button";
 import { Icon, icons } from "@/components/ui/icons";
 import { BUTTON, Panel } from "@/components/ui/surface";
 import { authText } from "@/content/auth";
@@ -27,15 +28,15 @@ export function ProfileAccountCard({ email, firstName }: { email: string; firstN
           <Icon icon={icons.profile} size={16} />
           {a.account}
         </Link>
-        <button
-          type="button"
+        <Button
+          variant="danger"
           disabled={pending}
           onClick={() => startTransition(() => signOut())}
-          className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full border border-line bg-card px-5 py-2.5 text-sm font-medium text-bad hover:border-bad hover:bg-bad-soft disabled:cursor-wait disabled:opacity-60"
+          className="px-5 py-2.5 disabled:cursor-wait"
         >
           <Icon icon={pending ? icons.working : Logout01Icon} size={16} />
           {pending ? a.signingOut : a.signOut}
-        </button>
+        </Button>
       </div>
     </Panel>
   );
