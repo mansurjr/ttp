@@ -223,7 +223,7 @@ function Composer({
 
   return (
     <form onSubmit={onSubmit}>
-      <div className="rounded-[26px] border border-line bg-card p-2 pl-4 shadow-2xs transition-colors duration-150 focus-within:border-line-strong">
+      <div className="chat-box rounded-[26px] border border-line bg-card p-2 pl-4 shadow-2xs transition-colors duration-150 focus-within:border-line-strong">
         <div className="flex items-end gap-2">
           <label htmlFor="advisor-question" className="sr-only">{a.input.label}</label>
           <textarea

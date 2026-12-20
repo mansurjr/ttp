@@ -271,6 +271,13 @@ a, button, summary, input, select, textarea {
 .lp-cta { --focus-color: #ffffff; }
 /* List options sit edge to edge inside their list. */
 [role="option"] { --focus-offset: -2px; }
+/* The advisor's round message box: one ring around the whole box, not a square one inside it (user report, 20 Dec 2026).
+   The ring still shows for the keyboard, and the send button keeps its own. */
+.chat-box textarea:focus-visible { outline: none; }
+.chat-box:has(textarea:focus-visible) {
+  outline: 2px solid var(--focus-color, var(--blue-ink));
+  outline-offset: 2px;
+}
 
 /* Filled buttons and button-like links: pill shape and a subtle glow on hover. Blue gets darker on hover, so
    white text stays readable. Only for a real mouse: on a touch screen the hover look would stay after a tap. */
