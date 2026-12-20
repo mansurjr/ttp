@@ -3,7 +3,7 @@
 import { Icon, icons } from "@/components/ui/icons";
 import Link from "next/link";
 import { BUTTON, InfoTip, Panel } from "@/components/ui/surface";
-import { Badge, LEVEL_TONE } from "@/components/ui/ui";
+import { Badge, LEVEL_TONE, Note } from "@/components/ui/ui";
 import { matchesText as m } from "@/content/matches";
 import { t } from "@/content/en";
 import { majorName } from "@/ai/profile";
@@ -116,13 +116,8 @@ export function MatchCard({ record, card, student }: { record: UniversityRecord;
       ) : null}
 
       {warning ? (
-        <p className="flex gap-2 rounded-xl bg-warn-soft px-4 py-3 text-sm text-warn">
-          <Icon icon={icons.warning} size={16} className="mt-0.5" />
-          <span>
-            <span className="font-semibold">{m.card.warning}: </span>
-            {warningText(warning)}
-          </span>
-        </p>
+        <Note><span className="font-semibold">{m.card.warning}: </span>
+            {warningText(warning)}</Note>
       ) : null}
 
       <WhereYouStand stand={stand} />

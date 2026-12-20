@@ -9,7 +9,7 @@ import { refreshReport } from "@/app/(app)/profile/actions";
 import { Button } from "@/components/ui/button";
 import { Icon, icons } from "@/components/ui/icons";
 import { BUTTON, Panel, SectionTitle, TILE } from "@/components/ui/surface";
-import { Badge } from "@/components/ui/ui";
+import { Badge, Note } from "@/components/ui/ui";
 import { profileText as p } from "@/content/profile";
 import type { ReportPoint, ReportState, ReportView } from "./types";
 
@@ -142,10 +142,7 @@ export function ReportPanel({ initial }: { initial: ReportState }) {
 
       {/* Spec 6.7: the saved example says plainly that it is not live; Refresh above tries the AI again. */}
       {ready?.origin === "example" ? (
-        <p role="status" className="flex gap-2 rounded-xl bg-warn-soft px-4 py-3 text-sm text-warn">
-          <Icon icon={icons.warning} size={16} className="mt-0.5 shrink-0" />
-          <span>{r.savedExampleTip}</span>
-        </p>
+        <Note role="status">{r.savedExampleTip}</Note>
       ) : null}
 
       {ready ? (
@@ -153,10 +150,7 @@ export function ReportPanel({ initial }: { initial: ReportState }) {
           <Report report={ready.report} />
         </div>
       ) : (
-        <p role="alert" className="flex gap-2 rounded-xl bg-warn-soft px-4 py-3 text-sm text-warn">
-          <Icon icon={icons.warning} size={16} className="mt-0.5 shrink-0" />
-          <span>{state.status === "limit" ? r.limit : state.status === "no_student" ? r.noStudent : r.busy}</span>
-        </p>
+        <Note role="alert">{state.status === "limit" ? r.limit : state.status === "no_student" ? r.noStudent : r.busy}</Note>
       )}
     </Panel>
   );

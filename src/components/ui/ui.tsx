@@ -1,6 +1,7 @@
 // Small shared UI pieces. Color always comes with text (spec 3.2).
 import type { ReactNode } from "react";
 import type { UniversityCard } from "@/logic/evaluate";
+import { Icon, icons } from "./icons";
 import { statusFor, type Tone } from "./status";
 
 export { LEVEL_TONE } from "./status";
@@ -30,3 +31,24 @@ export function StatusBadge({ level, list }: { level: UniversityCard["level"]["l
 }
 
 export const AWARD_TONE: Record<string, Tone> = { eligible: "ok", possibly_eligible: "warn", not_eligible: "bad", closed: "off" };
+
+const NOTE_TONE = {
+  warn: "bg-warn-soft text-warn",
+  bad: "bg-bad-soft text-bad",
+  info: "bg-info-soft text-info",
+} as const;
+
+/** One short note with an icon: a warning, an error or a hint under a card or a form. Color always comes with text. */
+export function Note({ tone = "warn", role, className = "", children }: {
+  tone?: keyof typeof NOTE_TONE;
+  role?: "status" | "alert";
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <p role={role} className={`flex gap-2 rounded-xl px-4 py-3 text-sm ${NOTE_TONE[tone]} ${className}`.trim()}>
+      <Icon icon={tone === "info" ? icons.info : icons.warning} size={16} className="mt-0.5 shrink-0" />
+      <span>{children}</span>
+    </p>
+  );
+}

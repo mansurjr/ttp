@@ -3,10 +3,9 @@
 // so every number changes at once with no page reload.
 import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Icon, icons } from "@/components/ui/icons";
 import { Stat, TILE } from "@/components/ui/surface";
 import { Toggle } from "@/components/ui/toggle";
-import { Badge } from "@/components/ui/ui";
+import { Badge, Note } from "@/components/ui/ui";
 import { t } from "@/content/en";
 import { ut } from "@/content/universities";
 import { money, moneyRange, partialRange } from "@/lib/format";
@@ -173,10 +172,7 @@ export function FutureProof({ costLines, fundingBlocks, years, costsComplete }: 
       {/* Risk flags (spec 2.5): code writes the sentence and the number. */}
       <div aria-live="polite" className={flags.length || unusable.length ? "flex flex-col gap-2" : "sr-only"}>
         {flags.map((flag) => (
-          <p key={flag.blockId} className="flex gap-2 rounded-xl bg-warn-soft px-4 py-3 text-sm text-warn">
-            <Icon icon={icons.warning} size={16} className="mt-0.5" />
-            <span>{fp.dependsOn(nameOf(flag.blockId), moneyRange(flag.gapWithout))}</span>
-          </p>
+          <Note key={flag.blockId}>{fp.dependsOn(nameOf(flag.blockId), moneyRange(flag.gapWithout))}</Note>
         ))}
         {unusable.map((u) => (
           <p key={u.blockId} className="rounded-xl bg-page px-4 py-3 text-sm text-ink">
