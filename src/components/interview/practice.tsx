@@ -5,8 +5,9 @@
 import { useMemo, useRef, useState, useTransition } from "react";
 import { checkInterviewAnswer } from "@/app/(app)/interview/actions";
 import type { InterviewFeedback } from "@/ai/interview-check";
+import { Button } from "@/components/ui/button";
 import { TextareaField } from "@/components/ui/field";
-import { BUTTON, PANEL } from "@/components/ui/surface";
+import { PANEL } from "@/components/ui/surface";
 import { INTERVIEW } from "@/config/settings";
 import { INTERVIEW_GROUPS, interviewText as T } from "@/content/interview";
 import { answerStats, pickQuestions, type InterviewGroupFilter } from "@/logic/interview";
@@ -60,15 +61,15 @@ export function InterviewPractice({ seed }: { seed: string }) {
     <div className="space-y-6">
       <div role="group" aria-label={T.groupsLabel} className="flex flex-wrap gap-2">
         {FILTERS.map((f) => (
-          <button
+          <Button
             key={f}
-            type="button"
+            variant="unstyled"
             aria-pressed={group === f}
             onClick={() => restart(f, round)}
             className={`${CHIP} ${group === f ? "border-blue bg-info-soft text-blue" : "border-line bg-card text-navy hover:border-blue"}`}
           >
             {T.groups[f]}
-          </button>
+          </Button>
         ))}
       </div>
 
@@ -93,12 +94,12 @@ export function InterviewPractice({ seed }: { seed: string }) {
               </p>
             </div>
             <div className="flex flex-wrap gap-3">
-              <button type="button" onClick={check} disabled={pending || stats.tooShort || stats.tooLong} className={`${BUTTON.primary} disabled:opacity-60`}>
+              <Button variant="primary" onClick={check} disabled={pending || stats.tooShort || stats.tooLong}>
                 {pending ? T.checking : T.check}
-              </button>
-              <button type="button" onClick={next} disabled={pending} className={`${BUTTON.secondary} disabled:opacity-60`}>
+              </Button>
+              <Button variant="secondary" onClick={next} disabled={pending}>
                 {T.next}
-              </button>
+              </Button>
             </div>
             {result && "error" in result ? <p role="alert" className="text-sm font-medium text-bad">{result.error}</p> : null}
             {result && "feedback" in result ? <FeedbackPanel feedback={result.feedback} /> : null}
@@ -106,7 +107,7 @@ export function InterviewPractice({ seed }: { seed: string }) {
         ) : (
           <div className="space-y-4">
             <p className="text-base text-ink">{T.done}</p>
-            <button type="button" onClick={() => restart(group, round + 1)} className={BUTTON.primary}>{T.newSet}</button>
+            <Button variant="primary" onClick={() => restart(group, round + 1)}>{T.newSet}</Button>
           </div>
         )}
       </section>
