@@ -1,10 +1,10 @@
 // Display text for the Explorer (spec F21). Formatting only: the numbers come from src/logic/explorer.ts.
 // Unknown values become "Not confirmed", never 0 (spec 1.6 rule 2).
 import { ut } from "@/content/universities";
-import { moneyRange } from "@/lib/format";
+import { currencyAmount, moneyRange, USD } from "@/lib/format";
 import { EXPLORER } from "@/config/settings";
 import { admitPercent, nameWords, type ExplorerFilters, type ExplorerItem, type FilterKey } from "@/logic/explorer";
-import { humanize, label, originalRange } from "../format";
+import { humanize, label, originalRange, publishedPrice } from "../format";
 
 const e = ut.explorer;
 
@@ -19,11 +19,11 @@ export interface Stat {
 
 const notConfirmed: Stat = { value: ut.page.notConfirmed, known: false };
 
-const dollars = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
 const shortDates = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 
-/** Whole dollars, for amounts that are exact (a published US price, a slider value). */
-export const usd = (wholeDollars: number) => dollars.format(wholeDollars);
+// The URL stores a USD threshold so sharing a filter never changes the set of schools.
+export const tuitionLimit = (wholeDollars: number, currency = USD) =>
+  currencyAmount(wholeDollars * currency.unitsPerUsd, currency.code);
 
 export const shortDate = (iso: string) => shortDates.format(new Date(`${iso}T00:00:00Z`));
 
@@ -41,21 +41,27 @@ export function admitStat(item: ExplorerItem): Stat {
   return { value: `${percent.toLocaleString("en-US", { maximumFractionDigits: 1 })}%`, known: true };
 }
 
-export function tuitionStat(item: ExplorerItem, rates: Record<string, number>, rateDates: Record<string, string> = {}): Stat {
+export function tuitionStat(item: ExplorerItem, rates: Record<string, number>, rateDates: Record<string, string> = {}, currency = USD): Stat {
   if (item.tuitionWaived) return { value: e.waived, title: e.waivedTitle, known: true };
   const tuition = item.tuition;
   if (!tuition) return notConfirmed;
   const { original, usdCents } = tuition;
   const published = originalRange(original.amountMin, original.amountMax, original.currency);
   const year = original.year ? e.details.tuitionYear(original.year) : undefined;
-  if (original.currency === "USD") return { value: published, title: year, known: true };
-  // Another currency: the dollar value is an estimate, so it is rounded and says "about" (spec F6).
-  const rate = rates[original.currency];
-  if (!usdCents || !rate) return { value: published, title: e.details.noRate, known: true };
-  const value = moneyRange(usdCents);
-  const rateText = `${rate.toLocaleString("en-US", { maximumFractionDigits: 4 })} ${original.currency}`;
-  const rateDate = rateDates[original.currency] ? shortDate(rateDates[original.currency]) : null;
-  return { value: e.approx(value), title: e.convertedTitle(value, published, original.year ?? "", rateText, rateDate), known: true };
+  if (original.currency === currency.code) {
+    const value = publishedPrice(original.amountMin, original.amountMax, original.currency, { currency, rates });
+    return value ? { value, title: year, known: true } : notConfirmed;
+  }
+  if (!usdCents) return { ...notConfirmed, title: e.details.noRate };
+  const value = moneyRange(usdCents, currency);
+  const conversions = [original.currency, currency.code].filter((code) => code !== "USD").map((code) => {
+    const rate = code === currency.code ? currency.unitsPerUsd : rates[code];
+    if (!(rate > 0) || !Number.isFinite(rate)) return null;
+    const when = code === currency.code ? currency.rateDate : rateDates[code];
+    return e.exchange(rate.toLocaleString("en-US", { maximumFractionDigits: 4 }), code, when ? shortDate(when) : null);
+  });
+  if (conversions.includes(null)) return { ...notConfirmed, title: e.details.noRate };
+  return { value: e.approx(value), title: e.convertedTitle(value, published, original.year, conversions.join(", ")), known: true };
 }
 
 export function satStat(item: ExplorerItem): Stat {
@@ -85,10 +91,10 @@ export const admitValueText = (f: ExplorerFilters) =>
   f.admit.min <= EXPLORER.admitPercent.min && f.admit.max >= EXPLORER.admitPercent.max ? e.filters.all : percentRange(f);
 export const satValueText = (f: ExplorerFilters) =>
   f.sat.min <= EXPLORER.sat.min && f.sat.max >= EXPLORER.sat.max ? e.filters.all : satRange(f);
-export const tuitionValueText = (max: number | null) => (max == null ? e.filters.all : e.filters.upTo(usd(max)));
+export const tuitionValueText = (max: number | null, currency = USD) => (max == null ? e.filters.all : e.filters.upTo(tuitionLimit(max, currency)));
 
 /** Short words for one active filter, for the removable chips above the list. */
-export function filterChipLabel(key: FilterKey, f: ExplorerFilters, labels: FilterLabels): string {
+export function filterChipLabel(key: FilterKey, f: ExplorerFilters, labels: FilterLabels, currency = USD): string {
   switch (key) {
     case "q": return e.chips.search(f.q);
     case "country": return e.chips.country(labels.countries.find((c) => c.code === f.country)?.name ?? f.country ?? "");
@@ -96,7 +102,7 @@ export function filterChipLabel(key: FilterKey, f: ExplorerFilters, labels: Filt
     case "satOptional": return e.quick.satOptional;
     case "admit": return e.chips.admit(percentRange(f));
     case "sat": return e.chips.sat(satRange(f));
-    case "tuitionMax": return tuitionValueText(f.tuitionMax);
+    case "tuitionMax": return tuitionValueText(f.tuitionMax, currency);
     case "closingSoon": return e.quick.closingSoon;
     case "bestFunding": return e.quick.bestFunding;
   }

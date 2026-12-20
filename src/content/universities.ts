@@ -87,8 +87,10 @@ export const ut = {
     satOrMore: (n: number) => `${n}+`,
     /** Short, for the stat column; the hover text and the details say "about" in words. */
     approx: (amount: string) => `≈${amount}`,
-    convertedTitle: (amount: string, original: string, year: string, rate: string, rateDate: string | null) =>
-      `About ${amount} per year. Published as ${original}${year ? ` (${year})` : ""}, converted at 1 USD = ${rate}${rateDate ? ` (official rate of ${rateDate})` : ""}.`,
+    exchange: (rate: string, code: string, when: string | null) =>
+      `1 USD = ${rate} ${code}${when ? ` (official rate of ${when})` : ""}`,
+    convertedTitle: (amount: string, original: string, year: string | null, rates: string) =>
+      `About ${amount} per year. Published as ${original}${year ? ` (${year})` : ""}, converted at ${rates}.`,
     waived: "Waived",
     waivedTitle: "Tuition is waived by policy for students who meet the rules. Check them on the university page.",
     details: {
@@ -99,10 +101,8 @@ export const ut = {
       satPolicy: "SAT policy",
       tuition: "Tuition per year",
       tuitionYear: (year: string) => `Academic year ${year}`,
-      tuitionInUsd: (amount: string) => `In US dollars: about ${amount}`,
       noRate: "No saved exchange rate for this currency yet.",
-      usdNotConfirmed: "In US dollars: Not confirmed",
-      noTuition: "Not confirmed. We never count a missing cost as $0.",
+      noTuition: "Not confirmed. We never count a missing cost as zero.",
       waived: "Tuition waived by policy for students who meet the rules.",
       deadline: "Next deadline",
       noDeadline: "Not confirmed. Check the official website.",
@@ -207,7 +207,8 @@ export const ut = {
     allProgramsOnline: "All programs on the official website",
     noPrograms: "No programs listed yet. Check the official website.",
     noRequirements: "No requirements listed yet. Check the official website.",
-    noCosts: "Costs are not confirmed yet. We never count a missing cost as $0.",
+    noCosts: "Costs are not confirmed yet. We never count a missing cost as zero.",
+    publishedPrice: (amount: string, code: string) => `Published as ${amount} (${code}).`,
     noFunding: "No funding listed yet. Funding: Not confirmed.",
     noDeadlines: "Deadlines are not confirmed yet. Check the official website.",
     noParts: "Not confirmed yet. Check the official website.",

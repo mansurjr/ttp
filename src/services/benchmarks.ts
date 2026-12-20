@@ -59,8 +59,8 @@ export function loadBenchmarks(): Promise<Benchmarks> {
 }
 
 /** This university's figures next to the benchmarks, in the same units. */
-export async function loadCompare(record: UniversityRecord): Promise<{ benchmarks: Benchmarks; figures: BenchmarkRow }> {
-  const [benchmarks, { rates }] = await Promise.all([loadBenchmarks(), loadRates()]);
+export async function loadCompare(record: UniversityRecord, rates: Record<string, number>): Promise<{ benchmarks: Benchmarks; figures: BenchmarkRow }> {
+  const benchmarks = await loadBenchmarks();
   // select("*") also returns program_id, which the shared row types leave out.
   const withProgram = <T extends object>(row: T) => row as T & { program_id?: string | null };
   const tuition = record.costs

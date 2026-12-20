@@ -10,13 +10,15 @@ import { ResultRow } from "@/components/universities/explorer/result-row";
 import { EmptyResults, ResultsBar } from "@/components/universities/explorer/results-bar";
 import { SearchBar } from "@/components/universities/explorer/search-bar";
 import { PageHeader } from "@/components/ui/surface";
+import { CurrencyProvider } from "@/components/ui/display-currency";
+import { currencyFor } from "@/lib/format";
 import { EXPLORER } from "@/config/settings";
 import { ut } from "@/content/universities";
 import { applyFilters, effectiveSort, paginate, sortItems, withKnownOptions } from "@/logic/explorer";
 import { parseFilters } from "@/logic/explorer-params";
 import { getExplorerIndex } from "@/services/explorer";
 import { getAccount } from "@/lib/supabase/account";
-import { todayIso } from "@/services/student";
+import { loadBudgetCurrency, todayIso } from "@/services/student";
 
 export const metadata: Metadata = {
   title: "Universities | TopTierPrep AI",
@@ -24,7 +26,9 @@ export const metadata: Metadata = {
 };
 
 export default async function UniversitiesPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const [params, index, account] = await Promise.all([searchParams, getExplorerIndex(), getAccount()]);
+  const viewer = getAccount();
+  const [params, index, account, code] = await Promise.all([searchParams, getExplorerIndex(), viewer, viewer.then(loadBudgetCurrency)]);
+  const currency = currencyFor(code, index.rates, index.rateDates);
   // A country or major the data does not have is dropped like any other bad value.
   const filters = withKnownOptions(parseFilters(params), index.options);
   const sort = effectiveSort(filters);
@@ -32,7 +36,7 @@ export default async function UniversitiesPage({ searchParams }: { searchParams:
   const matching = sortItems(applyFilters(index.items, filters, todayIso(), ut.majors), sort, filters.q);
   const page = paginate(matching, filters.page, EXPLORER.pageSize);
 
-  return (
+  const content = (
     // A page number past the end shows the last page, and the controls know it.
     <ExplorerProvider filters={{ ...filters, page: page.page }}>
       <div className="flex flex-col gap-6">
@@ -52,7 +56,7 @@ export default async function UniversitiesPage({ searchParams }: { searchParams:
               <ResultsBar total={page.total} query={filters.q} page={page.page} pages={page.pages} options={index.options} />
               {page.items.length ? (
                 <ul className="flex flex-col gap-3">
-                  {page.items.map((item) => <ResultRow key={item.id} item={item} rates={index.rates} rateDates={index.rateDates} />)}
+                  {page.items.map((item) => <ResultRow key={item.id} item={item} currency={currency} rates={index.rates} rateDates={index.rateDates} />)}
                 </ul>
               ) : (
                 <EmptyResults hasData={index.items.length > 0} />
@@ -65,4 +69,5 @@ export default async function UniversitiesPage({ searchParams }: { searchParams:
       </div>
     </ExplorerProvider>
   );
+  return <CurrencyProvider currency={currency}>{content}</CurrencyProvider>;
 }

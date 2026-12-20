@@ -3,6 +3,7 @@
 // controls. Every change goes to the URL, so the server filters the whole list (src/logic/explorer.ts).
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { useCurrency } from "@/components/ui/display-currency";
 import { Icon, icons } from "@/components/ui/icons";
 import { Select, type SelectOption } from "@/components/ui/select";
 import { Sheet, SheetClose } from "@/components/ui/sheet";
@@ -14,7 +15,7 @@ import {
   SORTS, activeFilterKeys, effectiveSort, resetFilters,
   type ExplorerFilters, type ExplorerOptions,
 } from "@/logic/explorer";
-import { admitValueText, majorLabel, satValueText, tuitionValueText, usd } from "./format";
+import { admitValueText, majorLabel, satValueText, tuitionLimit, tuitionValueText } from "./format";
 import { useExplorer } from "./provider";
 
 const f = ut.explorer.filters;
@@ -61,6 +62,7 @@ function DebouncedSlider({ committed, toFilters, valueText, hint, ...slider }: {
 }
 
 export function FilterControls({ options }: { options: ExplorerOptions }) {
+  const currency = useCurrency();
   const { filters, update, change } = useExplorer();
   const { admitPercent: admit, sat, tuitionUsd: tuition } = EXPLORER;
   const canReset = filters.sort != null || activeFilterKeys(filters).some((key) => key !== "q");
@@ -119,8 +121,8 @@ export function FilterControls({ options }: { options: ExplorerOptions }) {
           max={tuition.max}
           step={tuition.step}
           thumbLabels={[f.thumbs.tuitionMax]}
-          thumbValueText={(max) => (max >= tuition.max ? f.noLimit : usd(max))}
-          valueText={([max]) => tuitionValueText(max >= tuition.max ? null : max)}
+          thumbValueText={(max) => (max >= tuition.max ? f.noLimit : tuitionLimit(max, currency))}
+          valueText={([max]) => tuitionValueText(max >= tuition.max ? null : max, currency)}
           hint={([max]) => (max < tuition.max ? f.hidesUnknownTuition : undefined)}
           toFilters={([max]) => ({ tuitionMax: max >= tuition.max ? null : max })}
         />

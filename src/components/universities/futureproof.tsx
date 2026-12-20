@@ -3,12 +3,13 @@
 // so every number changes at once with no page reload.
 import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { useCurrency } from "@/components/ui/display-currency";
 import { Stat, TILE } from "@/components/ui/surface";
 import { Toggle } from "@/components/ui/toggle";
 import { Badge, Note } from "@/components/ui/ui";
 import { t } from "@/content/en";
 import { ut } from "@/content/universities";
-import { money, moneyRange, partialRange } from "@/lib/format";
+import { currencyAmount, money, moneyRange, partialRange, type DisplayCurrency } from "@/lib/format";
 import { applyPreset, riskFlags, toggleBlock, type CostLine, type FundingBlock } from "@/logic/funding";
 import { summarizePlan, type PlanSummary } from "./plan";
 
@@ -26,12 +27,15 @@ interface Props {
   fundingBlocks: FundingBlock[];
   years: number;
   costsComplete: boolean;
+  familyBudget: number | null;
 }
 
-function amountText(block: FundingBlock): string {
+function amountText(block: FundingBlock, currency: DisplayCurrency, familyBudget: number | null): string {
+  // Avoid rounding a family's own entry twice by converting it back from USD cents.
+  if (block.id === "family") return familyBudget == null ? t.xray.notConfirmed : currencyAmount(familyBudget, currency.code);
   if (block.amount.kind === "full_need") return ut.fp.fullNeed;
   if (block.amount.kind === "full_tuition") return ut.fp.fullTuition;
-  return money(block.amount.cents);
+  return money(block.amount.cents, currency);
 }
 
 function Switch({ on, disabled, label, onChange }: { on: boolean; disabled?: boolean; label: string; onChange: (on: boolean) => void }) {
@@ -46,20 +50,21 @@ type Shown = { text: string; sentence: boolean; decided?: boolean };
  * Total gap over the years with a number. When the university decides some years (full need), the total is
  * "at least", and a $0 there is not a fact: the university decides (spec F6, never $0 for full need).
  */
-function totalGapText(summary: PlanSummary, complete: boolean, short = false): Shown {
+function totalGapText(summary: PlanSummary, complete: boolean, currency: DisplayCurrency, short = false): Shown {
   if (summary.decidedYears && summary.knownGap.high === 0) return { text: ut.fp.decided, sentence: true, decided: true };
-  if (summary.decidedYears) return { text: `${AT_LEAST}${moneyRange(summary.knownGap)}`, sentence: false };
-  return partialRange(summary.knownGap, complete, short);
+  if (summary.decidedYears) return { text: `${AT_LEAST}${moneyRange(summary.knownGap, currency)}`, sentence: false };
+  return partialRange(summary.knownGap, complete, short, currency);
 }
 
-function worstYearText(summary: PlanSummary, complete: boolean): Shown {
-  if (summary.worstYear) return partialRange(summary.worstYear.gap, complete);
+function worstYearText(summary: PlanSummary, complete: boolean, currency: DisplayCurrency): Shown {
+  if (summary.worstYear) return partialRange(summary.worstYear.gap, complete, false, currency);
   // No known year has a gap: either the university decides those years, or the gap really is $0.
   if (summary.decidedYears) return { text: ut.fp.decided, sentence: true, decided: true };
-  return partialRange({ low: 0, high: 0 }, complete);
+  return partialRange({ low: 0, high: 0 }, complete, false, currency);
 }
 
-export function FutureProof({ costLines, fundingBlocks, years, costsComplete }: Props) {
+export function FutureProof({ costLines, fundingBlocks, years, costsComplete, familyBudget }: Props) {
+  const currency = useCurrency();
   // "My plan" = exactly the switches the student chose (spec 2.5). The shown blocks may come from a preset.
   const [plan, setPlan] = useState<FundingBlock[]>(fundingBlocks);
   const [blocks, setBlocks] = useState<FundingBlock[]>(fundingBlocks);
@@ -70,9 +75,9 @@ export function FutureProof({ costLines, fundingBlocks, years, costsComplete }: 
   const flags = useMemo(() => riskFlags({ costs: costLines, blocks }), [costLines, blocks]);
   const nameOf = (id: string) => fundingBlocks.find((b) => b.id === id)?.name ?? id;
   const atLeast = costsComplete ? "" : AT_LEAST;
-  const totalGap = totalGapText(summary, costsComplete);
+  const totalGap = totalGapText(summary, costsComplete, currency);
   const totalGapTone = gapTone(!!totalGap.decided, summary.knownGap.high);
-  const worst = worstYearText(summary, costsComplete);
+  const worst = worstYearText(summary, costsComplete, currency);
 
   function choose(next: FundingBlock[]) {
     setBlocks(next);
@@ -147,7 +152,7 @@ export function FutureProof({ costLines, fundingBlocks, years, costsComplete }: 
                   <p className="font-medium text-navy">{block.id === "family" ? fp.familyName : block.name}</p>
                   <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
                     <Badge tone={STATUS_TONE[block.status]}>{fp.status[block.status]}</Badge>
-                    <span className="font-medium text-ink">{amountText(block)}</span>
+                    <span className="font-medium text-ink">{amountText(block, currency, familyBudget)}</span>
                   </div>
                 </div>
                 <div className="flex flex-wrap items-center gap-4">
@@ -172,11 +177,11 @@ export function FutureProof({ costLines, fundingBlocks, years, costsComplete }: 
       {/* Risk flags (spec 2.5): code writes the sentence and the number. */}
       <div aria-live="polite" className={flags.length || unusable.length ? "flex flex-col gap-2" : "sr-only"}>
         {flags.map((flag) => (
-          <Note key={flag.blockId}>{fp.dependsOn(nameOf(flag.blockId), moneyRange(flag.gapWithout))}</Note>
+          <Note key={flag.blockId}>{fp.dependsOn(nameOf(flag.blockId), moneyRange(flag.gapWithout, currency))}</Note>
         ))}
         {unusable.map((u) => (
           <p key={u.blockId} className="rounded-xl bg-page px-4 py-3 text-sm text-ink">
-            {fp.unusable(nameOf(u.blockId), moneyRange(u.amount))}
+            {fp.unusable(nameOf(u.blockId), moneyRange(u.amount, currency))}
           </p>
         ))}
       </div>
@@ -197,20 +202,20 @@ export function FutureProof({ costLines, fundingBlocks, years, costsComplete }: 
             {summary.years.map((y) => (
               <tr key={y.year} className="align-top">
                 <td className="py-3 pr-3 font-medium text-navy">{y.year}</td>
-                <td className="py-3 pr-3 text-right text-ink">{atLeast}{moneyRange(y.cost)}</td>
-                <td className="py-3 pr-3 text-right text-ink">{y.decided ? fp.decided : moneyRange(y.moneyIn)}</td>
+                <td className="py-3 pr-3 text-right text-ink">{atLeast}{moneyRange(y.cost, currency)}</td>
+                <td className="py-3 pr-3 text-right text-ink">{y.decided ? fp.decided : moneyRange(y.moneyIn, currency)}</td>
                 <td className={`py-3 text-right font-semibold ${gapTone(y.decided, y.gap.high)}`}>
-                  {y.decided ? fp.decided : partialRange(y.gap, costsComplete, true).text}
+                  {y.decided ? fp.decided : partialRange(y.gap, costsComplete, true, currency).text}
                 </td>
               </tr>
             ))}
             <tr className="font-semibold">
               <td className="py-3 pr-3 text-navy">{fp.table.total}</td>
-              <td className="py-3 pr-3 text-right text-ink">{atLeast}{moneyRange(summary.totalCost)}</td>
+              <td className="py-3 pr-3 text-right text-ink">{atLeast}{moneyRange(summary.totalCost, currency)}</td>
               <td className="py-3 pr-3 text-right text-ink">
-                {summary.decidedYears && summary.knownMoneyIn.high === 0 ? fp.decided : `${summary.decidedYears ? AT_LEAST : ""}${moneyRange(summary.knownMoneyIn)}`}
+                {summary.decidedYears && summary.knownMoneyIn.high === 0 ? fp.decided : `${summary.decidedYears ? AT_LEAST : ""}${moneyRange(summary.knownMoneyIn, currency)}`}
               </td>
-              <td className={`py-3 text-right ${totalGapTone}`}>{totalGapText(summary, costsComplete, true).text}</td>
+              <td className={`py-3 text-right ${totalGapTone}`}>{totalGapText(summary, costsComplete, currency, true).text}</td>
             </tr>
           </tbody>
         </table>
@@ -219,10 +224,10 @@ export function FutureProof({ costLines, fundingBlocks, years, costsComplete }: 
           {summary.years.map((y) => (
             <li key={y.year} className="rounded-xl bg-page p-4 text-sm">
               <p className="font-semibold text-navy">{fp.table.year} {y.year}</p>
-              <p className="text-ink">{fp.table.cost}: {atLeast}{moneyRange(y.cost)}</p>
-              <p className="text-ink">{fp.table.moneyIn}: {y.decided ? fp.decided : moneyRange(y.moneyIn)}</p>
+              <p className="text-ink">{fp.table.cost}: {atLeast}{moneyRange(y.cost, currency)}</p>
+              <p className="text-ink">{fp.table.moneyIn}: {y.decided ? fp.decided : moneyRange(y.moneyIn, currency)}</p>
               <p className={`font-semibold ${gapTone(y.decided, y.gap.high)}`}>
-                {fp.table.gap}: {y.decided ? fp.decided : partialRange(y.gap, costsComplete, true).text}
+                {fp.table.gap}: {y.decided ? fp.decided : partialRange(y.gap, costsComplete, true, currency).text}
               </p>
             </li>
           ))}
@@ -231,7 +236,7 @@ export function FutureProof({ costLines, fundingBlocks, years, costsComplete }: 
 
       {/* Under the table (spec 2.5 part 3): big numbers, small labels. */}
       <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat className={TILE} label={fp.totalCost} value={`${atLeast}${moneyRange(summary.totalCost)}`} />
+        <Stat className={TILE} label={fp.totalCost} value={`${atLeast}${moneyRange(summary.totalCost, currency)}`} />
         <Stat className={TILE} label={fp.totalGap} value={totalGap.text} size={totalGap.sentence ? "text" : "normal"} tone={totalGapTone} />
         <Stat
           className={TILE}

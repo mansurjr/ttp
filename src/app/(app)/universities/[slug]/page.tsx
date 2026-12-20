@@ -7,6 +7,7 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import { z } from "zod";
 import { Art } from "@/components/ui/art";
+import { CurrencyProvider } from "@/components/ui/display-currency";
 import { ApplicationCheckLink } from "@/components/studio/application-check-link";
 import { Compare } from "@/components/universities/compare";
 import { CostXray } from "@/components/universities/cost-xray";
@@ -19,7 +20,7 @@ import { StatusBadge } from "@/components/ui/ui";
 import { t } from "@/content/en";
 import { compareText } from "@/content/compare";
 import { ut } from "@/content/universities";
-import { date } from "@/lib/format";
+import { currencyFor, date } from "@/lib/format";
 import { loadCompare } from "@/services/benchmarks";
 import { trackPageView } from "@/services/tracking";
 import type { ProgramRow } from "@/logic/evaluate";
@@ -62,16 +63,18 @@ export default async function UniversityPage({ params }: { params: Promise<{ slu
   if (data.card) await trackPageView("cost_xray_opened", { slug: parsed.data });
 
   const { record, card, student, isChecked, programTotal, rates, rateDates } = data;
-  const compare = await loadCompare(record);
+  const compare = await loadCompare(record, rates);
   const u = record.university;
-  // Build a clear exchange-rate note when costs, awards, or the student's budget were converted into USD (spec 4.5).
+  const currency = currencyFor(student?.input.budget.currency, rates, rateDates);
+  const display = { currency, rates };
+  // Preserve both rates for a cross-currency conversion through USD (spec 4.5).
   const usedCurrencies = [
     ...new Set([
       ...record.costs.map((c) => c.currency),
       ...record.scholarships.map((s) => s.currency).filter((c): c is string => Boolean(c)),
       ...(student?.input.budget.currency ? [student.input.budget.currency] : []),
     ]),
-  ].filter((c) => c !== "USD" && rates[c] != null);
+  ].filter((c) => c !== "USD" && Number.isFinite(rates[c]) && rates[c] > 0);
   const rateSummary = usedCurrencies.length
     ? usedCurrencies
         .map((c) => `1 USD = ${rates[c]} ${c}${rateDates[c] ? ` (${date(rateDates[c])})` : ""}`)
@@ -82,7 +85,7 @@ export default async function UniversityPage({ params }: { params: Promise<{ slu
   const rawYears = Math.round(Number(programs.find((p) => p.degree_level === "bachelor" && p.duration_years)?.duration_years ?? 0));
   const years = rawYears >= 1 ? rawYears : DEFAULT_DEGREE_YEARS;
 
-  return (
+  const content = (
     <div className="flex flex-col gap-8">
       <Link href="/universities" className={`${BUTTON.link} self-start`}>
         <Icon icon={icons.back} size={14} />
@@ -148,7 +151,13 @@ export default async function UniversityPage({ params }: { params: Promise<{ slu
               <Art name="coins" size="sm" eager className="-my-3 hidden sm:block" />
             </div>
             {card.costLines.length ? (
-              <FutureProof costLines={card.costLines} fundingBlocks={card.fundingBlocks} years={years} costsComplete={card.xray.costsComplete} />
+              <FutureProof
+                costLines={card.costLines}
+                fundingBlocks={card.fundingBlocks}
+                years={years}
+                costsComplete={card.xray.costsComplete}
+                familyBudget={student.budgetKnown && student.input.budget.currency === currency.code ? student.input.budget.amount : null}
+              />
             ) : (
               <p className="text-sm text-ink">{card.xray.tuitionWaived ? t.xray.tuitionWaived : ut.xray.noCosts}</p>
             )}
@@ -167,10 +176,11 @@ export default async function UniversityPage({ params }: { params: Promise<{ slu
       <Overview record={record} />
       <Programs record={record} total={programTotal} />
       <Requirements record={record} />
-      <Costs record={record} rateSummary={rateSummary} />
-      <Funding record={record} card={card} />
+      <Costs record={record} display={display} rateSummary={rateSummary} />
+      <Funding record={record} display={display} card={card} />
       <Deadlines record={record} />
       <Parts record={record} />
     </div>
   );
+  return <CurrencyProvider currency={currency}>{content}</CurrencyProvider>;
 }

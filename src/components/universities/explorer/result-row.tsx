@@ -5,11 +5,11 @@ import type { ReactNode } from "react";
 import { ExpandableCard } from "@/components/ui/expandable";
 import { UniversityLogo } from "@/components/universities/logo";
 import { Icon, icons } from "@/components/ui/icons";
-import { BUTTON } from "@/components/ui/surface";
+import { BUTTON, InfoTip } from "@/components/ui/surface";
 import { ut } from "@/content/universities";
-import { date, moneyRange } from "@/lib/format";
+import { date, type DisplayCurrency } from "@/lib/format";
 import { isBindingRound, type ExplorerItem } from "@/logic/explorer";
-import { label, originalRange } from "../format";
+import { label } from "../format";
 import { admitStat, deadlineStat, satStat, tuitionStat, type Stat } from "./format";
 
 const e = ut.explorer;
@@ -53,20 +53,14 @@ function websiteLink(website: string | null) {
   }
 }
 
-function TuitionDetail({ item, rates, rateDates }: { item: ExplorerItem; rates: Record<string, number>; rateDates: Record<string, string> }) {
+function TuitionDetail({ item, stat }: { item: ExplorerItem; stat: Stat }) {
   if (item.tuitionWaived) return <span>{d.waived}</span>;
   if (!item.tuition) return <NotConfirmed text={d.noTuition} />;
-  const { original, usdCents } = item.tuition;
-  // Another currency: the published amount first, then the converted estimate (spec F6). The rate is on hover.
-  const converted = original.currency !== "USD" && usdCents ? tuitionStat(item, rates, rateDates) : null;
-  const dollars = usdCents ? moneyRange(usdCents) : null;
   return (
-    <>
-      <span className="font-medium">{originalRange(original.amountMin, original.amountMax, original.currency)}</span>
-      {original.currency !== "USD" ? (
-        <span className="text-muted" title={converted?.title}>{dollars ? d.tuitionInUsd(dollars) : d.usdNotConfirmed}</span>
-      ) : null}
-    </>
+    <span className="inline-flex flex-wrap items-center gap-1.5 font-medium">
+      {stat.value}
+      {stat.title ? <InfoTip text={stat.title} /> : null}
+    </span>
   );
 }
 
@@ -83,8 +77,9 @@ function DeadlineDetail({ item }: { item: ExplorerItem }) {
   );
 }
 
-export function ResultRow({ item, rates, rateDates }: {
+export function ResultRow({ item, rates, rateDates, currency }: {
   item: ExplorerItem;
+  currency: DisplayCurrency;
   rates: Record<string, number>;
   /** The date of each saved rate, for the hover text of a converted amount (spec 4.5). */
   rateDates: Record<string, string>;
@@ -93,6 +88,7 @@ export function ResultRow({ item, rates, rateDates }: {
   // "Hong Kong, Hong Kong" says the same thing twice.
   const place = item.city && item.city !== item.country ? `${item.city}, ${item.country}` : item.country;
   const website = websiteLink(item.website);
+  const tuition = tuitionStat(item, rates, rateDates, currency);
 
   const header = (
     <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:gap-6">
@@ -113,7 +109,7 @@ export function ResultRow({ item, rates, rateDates }: {
       </div>
       <dl className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-4 xl:w-[480px] xl:shrink-0">
         <StatCell term={e.stats.admit} stat={admitStat(item)} />
-        <StatCell term={e.stats.tuition} stat={tuitionStat(item, rates, rateDates)} />
+        <StatCell term={e.stats.tuition} stat={tuition} />
         <StatCell term={e.stats.sat} stat={satStat(item)} />
         <StatCell term={e.stats.deadline} stat={deadlineStat(item)} />
       </dl>
@@ -140,7 +136,7 @@ export function ResultRow({ item, rates, rateDates }: {
                 </a>
               ) : <NotConfirmed />}
             </Detail>
-            <Detail term={d.tuition}><TuitionDetail item={item} rates={rates} rateDates={rateDates} /></Detail>
+            <Detail term={d.tuition}><TuitionDetail item={item} stat={tuition} /></Detail>
             <Detail term={d.deadline}><DeadlineDetail item={item} /></Detail>
             <Detail term={d.satPolicy}><span>{label(ut.sat, item.satPolicy)}</span></Detail>
             {isChecked ? (

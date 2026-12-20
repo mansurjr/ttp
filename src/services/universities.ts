@@ -75,16 +75,12 @@ export interface UniversityPageData {
 }
 
 export async function loadUniversityPage(slug: string): Promise<UniversityPageData | null> {
-  const [found, student] = await Promise.all([loadAnyRecord(slug), getStudent()]);
+  // Guests need the same conversion rates for public prices as students do (spec F4).
+  const [found, student, { rates, dates: rateDates }] = await Promise.all([loadAnyRecord(slug), getStudent(), loadRates()]);
   if (!found) return null;
   const isChecked = found.record.university.data_tier === MATCHING_DATA_TIER;
   let card: UniversityCard | null = null;
-  let rates: Record<string, number> = {};
-  let rateDates: Record<string, string> = {};
   if (student && isChecked) {
-    const loaded = await loadRates();
-    rates = loaded.rates;
-    rateDates = loaded.dates;
     card = evaluateUniversity(student.input, found.record, rates, todayIso(student.timeZone));
   }
   return { ...found, isChecked, student, card, rates, rateDates };

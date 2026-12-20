@@ -2,6 +2,7 @@
 // Above the list: how many universities match, which filters are on (each one removable), and on a phone
 // the button that opens the filters. Plus the empty state with a reset (spec 3.3).
 import { Button } from "@/components/ui/button";
+import { useCurrency } from "@/components/ui/display-currency";
 import { Icon, icons } from "@/components/ui/icons";
 import { EmptyArt } from "@/components/ui/surface";
 import { ut } from "@/content/universities";
@@ -21,6 +22,7 @@ export function ResultsBar({ total, query, page, pages, options }: {
   options: ExplorerOptions;
 }) {
   const { filters, change } = useExplorer();
+  const currency = useCurrency();
   const active = activeFilterKeys(filters);
 
   return (
@@ -41,7 +43,7 @@ export function ResultsBar({ total, query, page, pages, options }: {
       {active.length ? (
         <div className="flex flex-wrap items-center gap-2" role="group" aria-label={e.filters.active}>
           {active.map((key) => {
-            const text = filterChipLabel(key, filters, options);
+            const text = filterChipLabel(key, filters, options, currency);
             return (
               <Button
                 key={key}

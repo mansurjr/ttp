@@ -1,7 +1,9 @@
 // Display text for the Explorer list: unknown values say "Not confirmed", never $0 or 0% (spec 1.6 rule 2).
 import { describe, expect, it } from "vitest";
 import type { ExplorerItem } from "@/logic/explorer";
-import { admitStat, deadlineStat, initials, satStat, shortDate, tuitionStat } from "./format";
+import { currencyFor, USD } from "@/lib/format";
+import { publishedPrice } from "../format";
+import { admitStat, deadlineStat, initials, satStat, shortDate, tuitionLimit, tuitionStat } from "./format";
 
 const base: ExplorerItem = {
   id: "u", slug: "u", name: "U", country: "United States", countryCode: "US", city: null, tier: "official_bulk", type: null, logo: null,
@@ -43,6 +45,32 @@ describe("stat columns", () => {
     expect(stat.title).toContain("About $33,200 per year");
     expect(stat.title).toContain("HK$260,000 (2027-28)");
     expect(stat.title).toContain("1 USD = 7.8352 HKD (official rate of 1 Dec 2026)");
+  });
+
+  it("uses the same selected currency on lists, cost lines and the tuition slider", () => {
+    const rates = { HKD: 8, KZT: 500 };
+    const dates = { HKD: "2026-12-01", KZT: "2026-12-02" };
+    const currency = currencyFor("KZT", rates, dates);
+    const original = { amountMin: 260000, amountMax: 260000, currency: "HKD", year: "2027-28", sourceId: null };
+    const school = item({ tuition: { original, usdCents: { low: 3_250_000, high: 3_250_000 } } });
+    const stat = tuitionStat(school, rates, dates, currency);
+    expect(stat.value).toBe("≈KZT 16,250,000");
+    expect(stat.title).toContain("8 HKD (official rate of 1 Dec 2026)");
+    expect(stat.title).toContain("500 KZT (official rate of 2 Dec 2026)");
+    expect(publishedPrice(260000, null, "HKD", { currency, rates })).toBe(stat.value);
+    expect(tuitionLimit(32_500, currency)).toBe("KZT 16,250,000");
+    expect(tuitionStat(school, rates, dates, currencyFor("HKD", rates)).value).toBe("HKD 260,000");
+    expect(tuitionStat(school, rates).value).toBe("≈$32,500");
+    expect(publishedPrice(null, 260000, "HKD", { currency: USD, rates })).toBe("≈$32,500");
+  });
+
+  it("keeps a missing price or source rate unknown, and preserves a real zero", () => {
+    const display = { currency: USD, rates: {} };
+    expect(publishedPrice(null, null, "USD", display)).toBeNull();
+    expect(publishedPrice(260000, 260000, "HKD", display)).toBeNull();
+    expect(publishedPrice(0, 0, "USD", display)).toBe("$0");
+    const original = { amountMin: 260000, amountMax: 260000, currency: "HKD", year: null, sourceId: null };
+    expect(tuitionStat(item({ tuition: { original, usdCents: null } }), {}).known).toBe(false);
   });
 
   it("tuition waived by policy", () => {

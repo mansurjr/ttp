@@ -3,6 +3,7 @@
 // The only info icon is on "Confirmed gap", which says why it is "Not confirmed" (spec 1.6 rule 2).
 import { useMemo, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
+import { useCurrency } from "@/components/ui/display-currency";
 import { InfoTip, Stat, TILE } from "@/components/ui/surface";
 import { Badge } from "@/components/ui/ui";
 import { t } from "@/content/en";
@@ -34,7 +35,8 @@ export function CostXray({ xray, costLines, fundingBlocks, years, rateSummary }:
   const whole = useMemo(() => (costLines.length ? xrayForDegree(costLines, fundingBlocks, years) : null), [costLines, fundingBlocks, years]);
   const x = t.xray;
   // "at least" when some costs are not published, and never "at least $0" (spec F6): same rule as Matches.
-  const shown = (range: Range) => partialRange(range, xray.costsComplete);
+  const currency = useCurrency();
+  const shown = (range: Range) => partialRange(range, xray.costsComplete, false, currency);
 
   if (!xray.gapToday || !whole) {
     return (
