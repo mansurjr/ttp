@@ -1,6 +1,6 @@
 // Text for the admin panel (user decision, 20 Dec 2026: users, their countries and analytics for the owner and the
 // jury; not in spec v4.0). Only admins see it.
-const plural = (n: number, one: string, many: string) => `${n.toLocaleString("en-US")} ${n === 1 ? one : many}`;
+import { plural } from "@/lib/format";
 
 export const adminText = {
   metaTitle: "Admin | TopTierPrep AI",

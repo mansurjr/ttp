@@ -1,13 +1,12 @@
 // Text for the Application Studio, Essay Studio part (spec 2.6, 6.8). Short sentences for a student with IELTS 5.5
 // (spec 3.4). The logic returns codes and numbers; the words are here.
+import { number as n, plural } from "@/lib/format";
 import type { InstantCheck, Severity } from "@/logic/essay-checks";
 import type { EssayFocus, EssayKind, LimitUnit } from "@/logic/essay-kinds";
 import type { Level, RubricPointId } from "@/logic/essay-rubric";
 import type { EssayStatus } from "@/logic/studio-list";
 import type { MarkTone, PanelTab } from "@/logic/studio-marks";
 
-const n = (value: number) => value.toLocaleString("en-US");
-const plural = (count: number, one: string, many: string) => `${n(count)} ${count === 1 ? one : many}`;
 const unitWord = (unit: LimitUnit, count: number) => (unit === "words" ? plural(count, "word", "words") : plural(count, "character", "characters"));
 
 export const studioText = {

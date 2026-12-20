@@ -1,7 +1,6 @@
 // Interface text for Matches (spec F5, F6). One place, so Uzbek and Russian can follow (spec 3.4).
 // Short sentences that a student with IELTS 5.5 can understand. No helper lines: the numbers and labels speak.
-
-const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+import { plural } from "@/lib/format";
 
 export const matchesText = {
   title: "Matches",

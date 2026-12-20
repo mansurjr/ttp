@@ -1,5 +1,5 @@
 // Text for the public "Live numbers" page (user decision, 20 Dec 2026).
-const plural = (n: number, one: string, many: string) => `${n.toLocaleString("en-US")} ${n === 1 ? one : many}`;
+import { plural } from "@/lib/format";
 
 export const liveText = {
   metaTitle: "Live numbers | TopTierPrep AI",

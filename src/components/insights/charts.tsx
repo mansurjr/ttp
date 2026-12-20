@@ -6,6 +6,7 @@
 // it would add a tab stop that nobody can hear.
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, XAxis, YAxis, type YAxisTickContentProps } from "recharts";
 import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/components/shadcn/chart";
+import { shortDay } from "@/lib/format";
 import { shortLabel } from "./label";
 
 const BLUE = "var(--blue)";
@@ -63,8 +64,6 @@ export function RankedBars({ items, series }: { items: BarItem[]; series: string
   );
 }
 
-const day = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
-const dayLabel = (iso: string) => day.format(new Date(`${iso}T00:00:00Z`));
 
 /** Actions per day as a soft area, so a trend reads at a glance. */
 export function DailyArea({ data, series }: { data: { date: string; events: number }[]; series: string }) {
@@ -79,9 +78,9 @@ export function DailyArea({ data, series }: { data: { date: string; events: numb
           </linearGradient>
         </defs>
         <CartesianGrid vertical={false} stroke="var(--line)" />
-        <XAxis dataKey="date" tickFormatter={dayLabel} tickLine={false} axisLine={false} tickMargin={8} minTickGap={24} tick={{ fontSize: 12 }} />
+        <XAxis dataKey="date" tickFormatter={shortDay} tickLine={false} axisLine={false} tickMargin={8} minTickGap={24} tick={{ fontSize: 12 }} />
         <YAxis allowDecimals={false} tickLine={false} axisLine={false} width={32} tick={{ fontSize: 12 }} />
-        <ChartTooltip isAnimationActive={false} cursor={{ stroke: "var(--line)" }} content={<ChartTooltipContent labelFormatter={(value) => dayLabel(String(value))} />} />
+        <ChartTooltip isAnimationActive={false} cursor={{ stroke: "var(--line)" }} content={<ChartTooltipContent labelFormatter={(value) => shortDay(String(value))} />} />
         <Area dataKey="events" type="monotone" stroke="var(--color-events)" strokeWidth={2} fill="url(#insights-daily)" isAnimationActive={false} />
       </AreaChart>
     </ChartContainer>

@@ -6,6 +6,7 @@
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, XAxis, YAxis, type YAxisTickContentProps } from "recharts";
 import { ChartContainer, ChartLegend, ChartLegendContent, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/components/shadcn/chart";
 import { middleLabel } from "@/components/insights/label";
+import { shortDay } from "@/lib/format";
 import { utcTime } from "@/logic/admin";
 
 const BLUE = "var(--blue)";
@@ -63,9 +64,7 @@ export function RankedBars({ items, series }: { items: BarItem[]; series: string
   );
 }
 
-const day = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
-const dayLabel = (iso: string) => day.format(new Date(`${iso}T00:00:00Z`));
-const DAY_AXIS = { dataKey: "date", tickFormatter: dayLabel, tickLine: false, axisLine: false, tickMargin: 8, minTickGap: 28, tick: { fontSize: TEXT } } as const;
+const DAY_AXIS = { dataKey: "date", tickFormatter: shortDay, tickLine: false, axisLine: false, tickMargin: 8, minTickGap: 28, tick: { fontSize: TEXT } } as const;
 /** Hour bars: the axis shows "05:00", the tooltip the full "20 Dec 2026, 05:00" (UTC). */
 const HOUR_AXIS = { ...DAY_AXIS, tickFormatter: (key: string) => `${key.slice(11, 13)}:00`, minTickGap: 40 } as const;
 const hourLabel = (key: string) => utcTime(`${key}:00:00Z`) ?? key;
@@ -85,7 +84,7 @@ export function SignUpsChart({ data, labels, hourly = false }: {
         <CartesianGrid vertical={false} stroke="var(--line)" />
         <XAxis {...(hourly ? HOUR_AXIS : DAY_AXIS)} />
         <YAxis {...COUNT_AXIS} />
-        <ChartTooltip isAnimationActive={false} cursor={false} content={<ChartTooltipContent className="text-sm" labelFormatter={(value) => (hourly ? hourLabel : dayLabel)(String(value))} />} />
+        <ChartTooltip isAnimationActive={false} cursor={false} content={<ChartTooltipContent className="text-sm" labelFormatter={(value) => (hourly ? hourLabel : shortDay)(String(value))} />} />
         <ChartLegend itemSorter={null} content={<ChartLegendContent className="text-sm" />} />
         <Bar dataKey="registered" stackId="new" fill="var(--color-registered)" stroke="var(--card)" strokeWidth={2} isAnimationActive={false} />
         <Bar dataKey="guests" stackId="new" fill="var(--color-guests)" stroke="var(--card)" strokeWidth={2} radius={[4, 4, 0, 0]} isAnimationActive={false} />
@@ -109,7 +108,7 @@ export function VisitorsChart({ data, series }: { data: { date: string; visitors
         <CartesianGrid vertical={false} stroke="var(--line)" />
         <XAxis {...DAY_AXIS} />
         <YAxis {...COUNT_AXIS} />
-        <ChartTooltip isAnimationActive={false} cursor={{ stroke: "var(--line)" }} content={<ChartTooltipContent className="text-sm" labelFormatter={(value) => dayLabel(String(value))} />} />
+        <ChartTooltip isAnimationActive={false} cursor={{ stroke: "var(--line)" }} content={<ChartTooltipContent className="text-sm" labelFormatter={(value) => shortDay(String(value))} />} />
         <Area dataKey="visitors" type="monotone" stroke="var(--color-visitors)" strokeWidth={2} fill="url(#admin-visitors)" isAnimationActive={false} />
       </AreaChart>
     </ChartContainer>

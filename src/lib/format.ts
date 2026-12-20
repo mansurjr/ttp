@@ -36,3 +36,14 @@ export function deadlineTime(time: string, zone: string | null): string {
 export function date(iso: string): string {
   return new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 }
+
+/** "12,345": a whole number with thousands separators, the same everywhere. */
+export const number = (value: number) => value.toLocaleString("en-US");
+
+/** "1 plan", "2,417 universities": a count with the right word. */
+export const plural = (count: number, one: string, many: string) => `${number(count)} ${count === 1 ? one : many}`;
+
+const SHORT_DAY = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+
+/** "2026-12-20" -> "20 Dec" (UTC), for chart axes and tooltips. */
+export const shortDay = (iso: string) => SHORT_DAY.format(new Date(`${iso}T00:00:00Z`));

@@ -1,6 +1,7 @@
 // Text and the question bank of Interview practice. Short sentences for a student with IELTS 5.5 (spec 3.4).
 // The logic (src/logic/interview.ts) picks questions and counts words; the words are here.
 // The student writes, the AI checks: no text on this page offers to write or improve an answer.
+import { plural } from "@/lib/format";
 
 export const INTERVIEW_GROUPS = ["about_you", "why_us", "activities", "future"] as const;
 export type InterviewGroup = (typeof INTERVIEW_GROUPS)[number];
@@ -34,8 +35,6 @@ export const INTERVIEW_QUESTIONS: readonly InterviewQuestion[] = [
   { id: "fut-4", group: "future", text: "What will you do if your first plan does not work?" },
   { id: "fut-5", group: "future", text: "Do you have any questions for us?" },
 ];
-
-const plural = (count: number, one: string, many: string) => `${count.toLocaleString("en-US")} ${count === 1 ? one : many}`;
 
 export type InterviewError =
   | "no_student" | "bad_input" | "too_short" | "too_long" | "write_for_me" | "too_fast" | "limit" | "unavailable"

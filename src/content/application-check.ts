@@ -1,15 +1,13 @@
 // Text for the Application Check (spec 2.6 Part 4, F38). Short sentences for a student with IELTS 5.5 (spec 3.4).
 // The logic returns codes and numbers (src/logic/application-check.ts); the words are here. No line predicts
 // admission (spec 1.6 rule 3).
-import { date, deadlineTime } from "@/lib/format";
+import { date, deadlineTime, number as n, plural } from "@/lib/format";
 import type { CheckLine, CheckSection, EnglishTest, EssayRef, LineLink, LineStatus, NonEssayPart } from "@/logic/application-check";
 import type { EssayKind, LimitUnit } from "@/logic/essay-kinds";
 import { COMMON_SHORT_NAMES, shortUniversityName } from "@/logic/essay-names";
 import { studioText } from "./studio";
 import { ut } from "./universities";
 
-const n = (value: number) => value.toLocaleString("en-US");
-const plural = (count: number, one: string, many: string) => `${n(count)} ${count === 1 ? one : many}`;
 const unitWord = (unit: LimitUnit, count: number) => (unit === "words" ? plural(count, "word", "words") : plural(count, "character", "characters"));
 
 /** "A", "A and B", "A, B and C". */
