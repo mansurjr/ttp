@@ -69,6 +69,7 @@ export function CheckOverview({ ai, ucas, actions }: { ai: EssayAiState | null; 
     <div className="space-y-6">
       {result.sensitive ? <Note tone="info">{studioText.sensitive}</Note> : null}
       {ai.origin === "stored" ? <Note>{studioText.ai.stored}</Note> : null}
+      {ai.origin === "practice" ? <Note>{studioText.ai.practice}</Note> : null}
       {result.scorer.map((s) => (
         <section key={s.answer} aria-label={ucas ? studioText.answer(s.answer + 1) : undefined} className="space-y-5">
           {ucas ? <h3 className="font-display text-lg font-semibold text-navy">{studioText.answer(s.answer + 1)}</h3> : null}

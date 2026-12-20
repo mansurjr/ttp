@@ -13,6 +13,7 @@ import { createClient } from "@/lib/supabase/server";
 import { instantChecks, readyForAiCheck, type InstantCheck } from "@/logic/essay-checks";
 import { RUBRIC_VERSION } from "@/logic/essay-rubric";
 import { addAiTokens } from "./advisor-tools";
+import { practiceReview } from "./essay-examples";
 import { loadEssayTarget, loadNameIndex, loadOtherEssays, loadProfileSummary } from "./essays-context";
 import { EssayDraftInput, currentModelVersion, essayInputKey, findStoredCheck, recallCheck, rememberCheck, resolveDraft, type StudioResult } from "./essays-draft";
 import { claimEssayCheck, releaseEssayCheck } from "./essays-usage";
@@ -20,7 +21,7 @@ import { getStudent } from "./student";
 
 /** The AI part of a check, as the check panel shows it. */
 export type EssayAiState =
-  | { status: "ready"; origin: "new" | "stored"; result: EssayAiResult }
+  | { status: "ready"; origin: "new" | "stored" | "practice"; result: EssayAiResult }
   /** "Write it for me": one friendly sentence and questions instead (studioText.refusal, spec 2.6). */
   | { status: "refused" }
   | { status: "not_requested" | "empty" | "too_long" | "busy" | "format" }
@@ -71,6 +72,13 @@ export async function checkEssayDraft(body: unknown, deps: { runner: JsonJobRunn
   // No AI call and no daily check for a "please write it" request (spec 2.6).
   if (asksToWriteForMe(texts)) return view({ status: "refused" });
   const modelVersion = currentModelVersion();
+  const sample = practiceReview(input.kind, texts);
+  if (sample) {
+    // Use the current student's instant checks and normal Save version key, even for a practice draft.
+    const key = modelVersion ? essayInputKey(draft, modelVersion) : null;
+    if (key) rememberCheck(student.profileId, key, { result: sample, instant });
+    return view({ status: "ready", origin: "practice", result: sample }, key);
+  }
   if (!modelVersion || !deps.runner) return view({ status: "busy" });
 
   const key = essayInputKey(draft, modelVersion);

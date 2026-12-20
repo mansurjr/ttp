@@ -3,7 +3,7 @@ import { textToDoc } from "@/logic/essay-doc";
 import { buildNameIndex } from "@/logic/essay-names";
 import { checkEssayDraft } from "./essays-check";
 import { addAiTokens } from "./advisor-tools";
-import { releaseEssayCheck } from "./essays-usage";
+import { claimEssayCheck, releaseEssayCheck } from "./essays-usage";
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/supabase/server", () => ({ createClient: async () => ({}) }));
@@ -21,7 +21,7 @@ vi.mock("./essays-context", () => ({
 }));
 vi.mock("./advisor-tools", () => ({ addAiTokens: vi.fn() }));
 vi.mock("./essays-usage", () => ({
-  claimEssayCheck: async () => ({ allowed: true, used: 1 }),
+  claimEssayCheck: vi.fn(async () => ({ allowed: true, used: 1 })),
   releaseEssayCheck: vi.fn(),
 }));
 
@@ -31,6 +31,20 @@ const draft = {
 };
 
 afterEach(() => vi.clearAllMocks());
+
+it("shows a labeled exact practice match with live instant checks and no quota, then treats an edit normally", async () => {
+  const { practiceEssay } = await import("./essay-examples");
+  const sample = practiceEssay("short_answer");
+  const input = { kind: "short_answer", draft: sample.draft, limit: { value: 10, unit: "words" } };
+  const result = await checkEssayDraft(input, { runner: null });
+  expect(result).toMatchObject({ ok: true, data: { ai: { status: "ready", origin: "practice" } } });
+  if (result.ok) expect(result.data.instant).toContainEqual(expect.objectContaining({ code: "length", severity: "fix" }));
+  expect(claimEssayCheck).not.toHaveBeenCalled();
+  expect((await checkEssayDraft({ ...input, ai: false }, { runner: null }))).toMatchObject({ data: { ai: { status: "not_requested" } } });
+  const edited = { ...input, draft: { answers: [{ question: "", doc: textToDoc("Here is my own story.") }] } };
+  await checkEssayDraft(edited, { runner: async () => ({ ok: false, reason: "busy", tokens: 0, model: null }) });
+  expect(claimEssayCheck).toHaveBeenCalledExactlyOnceWith("student");
+});
 
 describe("essay checks without a usable review", () => {
   it.each(["format", "busy"] as const)("returns %s and restores the check even when the provider used tokens", async (reason) => {

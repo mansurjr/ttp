@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Panel } from "@/components/ui/surface";
 import { studioUi } from "@/content/studio";
-import { docToText, type RichDoc } from "@/logic/essay-doc";
+import { docToText, type Draft, type RichDoc } from "@/logic/essay-doc";
 import { counterState } from "@/logic/studio-counter";
 import { tabForItem, type PanelTab } from "@/logic/studio-marks";
 import { draftStorageKey, kindsForRow } from "@/logic/studio-row";
@@ -37,6 +37,7 @@ export interface WorkspaceProps {
   universityId: string | null;
   essay: Pick<EssayDetail, "id" | "status" | "versions"> | null;
   latest: EssayVersionView | null;
+  practiceDraft?: Draft;
 }
 
 const storedCheck = (v: EssayVersionView | null): CheckData | null =>
@@ -64,13 +65,13 @@ export function Workspace(props: WorkspaceProps) {
   return <WorkspaceEditor {...props} />;
 }
 
-function WorkspaceEditor({ row, universityId, essay, latest }: WorkspaceProps) {
+function WorkspaceEditor({ row, universityId, essay, latest, practiceDraft }: WorkspaceProps) {
   const router = useRouter();
   const wide = useWide();
   const prefix = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const count = row.answers;
   const ucas = row.kind === "ucas";
-  const storageKey = draftStorageKey(row, universityId);
+  const storageKey = draftStorageKey(row, universityId) + (practiceDraft ? ":practice" : "");
   const basedOn = latest?.number ?? null;
   const kinds = kindsForRow(row);
 
@@ -80,8 +81,9 @@ function WorkspaceEditor({ row, universityId, essay, latest }: WorkspaceProps) {
     title: row.title ?? "",
     limit: row.limit?.origin === "student" ? { value: String(row.limit.value), unit: row.limit.unit } : { value: "", unit: "words" },
   };
-  const startDocs = (latest?.draft.answers.map((a) => a.doc) ?? []).slice(0, count);
-  const startQuestions = Array.from({ length: count }, (_, i) => latest?.draft.answers[i]?.question ?? "");
+  const initialAnswers = latest?.draft.answers ?? practiceDraft?.answers ?? [];
+  const startDocs = initialAnswers.slice(0, count).map((a) => a.doc);
+  const startQuestions = Array.from({ length: count }, (_, i) => initialAnswers[i]?.question ?? "");
 
   const [initialLocal] = useState(() => {
     const local = readLocalDraft(storageKey);

@@ -100,6 +100,8 @@ export const studioText = {
   sensitive: "Thank you for trusting us with this. If you are not safe, please talk to a trusted adult, a teacher or a counselor.",
 
   ai: {
+    practice: "Saved practice feedback for this sample. No daily check used.",
+    practiceDraft: "Fictional practice draft with intentional mistakes. Check it to see saved feedback. Editing the text or changing its type uses the normal checker.",
     busy: "The AI check is busy. The instant checks above still work. Try again in a few minutes.",
     format: "We couldn't verify the AI feedback. Your draft is unchanged. Run the check again to get a fresh review.",
     limit: (perDay: number) => `You used all ${n(perDay)} essay checks for today. The instant checks still work. Try again tomorrow.`,

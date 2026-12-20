@@ -1,0 +1,1442 @@
+{
+  "personal_statement": {
+    "title": "The Blue Dot",
+    "focus": "why_us",
+    "university": {
+      "id": "51826ba0-5d6a-5538-995b-36dbc58f89a7",
+      "slug": "hkust",
+      "name": "HKUST"
+    },
+    "words": 120,
+    "answers": [
+      {
+        "question": "Why do you want to study computer science at HKUST? Describe an experience that shaped your interest.",
+        "text": "The first version of my bus tracker said my grandmother had already arrived home. She was standing beside me at the bus stop in Tashkent.\n\nI had used the timetable to predict where each bus should be. My grandmother tapped the little blue dot and asked, \"Has anyone actually seen it?\" For a week, my friends and I sent each other the times we saw the bus. I changed the dot into a line showing the last two stops where someone had seen it. On Friday she checked the screen and decided she had time to buy bread.\n\nAt MIT, I want to study computer science and build tools people can trust. Your world-class education and diverse community will help me reach my full potential. I still keep a screenshot of that first blue dot."
+      }
+    ],
+    "result": {
+      "rubricVersion": "essay-rubric-v1",
+      "promptVersion": "essay-check-v2",
+      "scorer": [
+        {
+          "answer": 0,
+          "answersQuestion": "partly",
+          "missing": [
+            {
+              "id": "a0-m1",
+              "text": "Why HKUST specifically, rather than another university"
+            }
+          ],
+          "points": [
+            {
+              "id": "a0-p-answers_question",
+              "point": "answers_question",
+              "level": "getting_there",
+              "reason": "You tell a vivid story about computer science, but you name the wrong university and do not explain why HKUST fits.",
+              "evidence": {
+                "quote": "At MIT, I want to study computer science",
+                "range": {
+                  "answer": 0,
+                  "start": 513,
+                  "end": 553
+                }
+              }
+            },
+            {
+              "id": "a0-p-specific_details",
+              "point": "specific_details",
+              "level": "strong",
+              "reason": "Your story includes precise and believable details about coding, testing, and your grandmother.",
+              "evidence": {
+                "quote": "She was standing beside me at the bus",
+                "range": {
+                  "answer": 0,
+                  "start": 82,
+                  "end": 119
+                }
+              }
+            },
+            {
+              "id": "a0-p-reflection",
+              "point": "reflection",
+              "level": "solid",
+              "reason": "You explain what your project taught you about building tools people can rely on.",
+              "evidence": {
+                "quote": "build tools people can trust",
+                "range": {
+                  "answer": 0,
+                  "start": 558,
+                  "end": 586
+                }
+              }
+            },
+            {
+              "id": "a0-p-structure",
+              "point": "structure",
+              "level": "solid",
+              "reason": "Your narrative flows logically from the mistake to the fix, though the university section feels disconnected.",
+              "evidence": {
+                "quote": "The first version of my bus tracker",
+                "range": {
+                  "answer": 0,
+                  "start": 0,
+                  "end": 35
+                }
+              }
+            },
+            {
+              "id": "a0-p-own_voice",
+              "point": "own_voice",
+              "level": "solid",
+              "reason": "Your personality shines in the story, but the college closing uses standard brochure language.",
+              "evidence": {
+                "quote": "world-class education and diverse community",
+                "range": {
+                  "answer": 0,
+                  "start": 593,
+                  "end": 636
+                }
+              }
+            },
+            {
+              "id": "a0-p-clear_language",
+              "point": "clear_language",
+              "level": "strong",
+              "reason": "Your sentences are clear, concise, and easy to read throughout.",
+              "evidence": {
+                "quote": "I changed the dot into a line",
+                "range": {
+                  "answer": 0,
+                  "start": 356,
+                  "end": 385
+                }
+              }
+            },
+            {
+              "id": "a0-p-specific_fit",
+              "point": "specific_fit",
+              "level": "needs_work",
+              "reason": "You mention MIT instead of HKUST and only give generic reasons for choosing the school.",
+              "evidence": {
+                "quote": "Your world-class education and diverse community",
+                "range": {
+                  "answer": 0,
+                  "start": 588,
+                  "end": 636
+                }
+              }
+            }
+          ],
+          "topFixes": [
+            {
+              "id": "a0-f1",
+              "point": "specific_fit",
+              "fix": "Remove the reference to MIT and name specific academic or research opportunities that attract you to HKUST.",
+              "question": "Which specific course, lab, or professor at HKUST matches your goal of building trustworthy software?"
+            },
+            {
+              "id": "a0-f2",
+              "point": "answers_question",
+              "fix": "Explain why HKUST is the right place for you to pursue computer science.",
+              "question": "What makes HKUST's computer science program distinct for the kind of tools you want to create?"
+            },
+            {
+              "id": "a0-f3",
+              "point": "own_voice",
+              "fix": "Replace generic phrases about a world-class education with your own concrete plans.",
+              "question": "What specific project do you want to build using resources available at HKUST?"
+            }
+          ],
+          "flags": [
+            "generic_sentences"
+          ]
+        }
+      ],
+      "coach": {
+        "comments": [
+          {
+            "id": "c1",
+            "quote": "At MIT, I want to study",
+            "range": {
+              "answer": 0,
+              "start": 513,
+              "end": 536
+            },
+            "text": "You named MIT, but this application prompt asks why you want to study at HKUST. Make sure to address the correct university.",
+            "kind": "problem"
+          },
+          {
+            "id": "c2",
+            "quote": "Your world-class education and diverse community",
+            "range": {
+              "answer": 0,
+              "start": 588,
+              "end": 636
+            },
+            "text": "This could describe almost any university. What specific courses, labs, professors, or programs at HKUST connect to your goals?",
+            "kind": "generic"
+          },
+          {
+            "id": "c3",
+            "quote": "decided she had time to buy bread",
+            "range": {
+              "answer": 0,
+              "start": 477,
+              "end": 510
+            },
+            "text": "This is a great, vivid detail showing how your project helped someone in real life.",
+            "kind": "strength"
+          }
+        ],
+        "language": [],
+        "facts": [],
+        "topics": [],
+        "anyUniversity": [
+          {
+            "id": "u1",
+            "quote": "Your world-class education and diverse community will",
+            "range": {
+              "answer": 0,
+              "start": 588,
+              "end": 641
+            }
+          }
+        ]
+      },
+      "sensitive": false
+    }
+  },
+  "supplemental": {
+    "title": "The Quiet Table",
+    "focus": "community",
+    "university": {
+      "id": "a92c77cc-7c8e-532b-8019-7f96bcd8ee2f",
+      "slug": "massachusetts-institute-of-technology",
+      "name": "MIT"
+    },
+    "words": 100,
+    "answers": [
+      {
+        "question": "How have you contributed to a community, and what did you learn from it?",
+        "text": "At lunch, the loudest table in our school was the chess table. The quietest one was next to it. Three students sat there every day watching us play. I thought they wanted to be left alone.\n\nOne afternoon I put a spare board between the tables and taped a note to it. Beginners welcome. By Friday, we was running out of chairs. A seventh grader drew a map of how the pieces move and left it under the board.\n\nThis experience taught me the importance of teamwork. Teamwork is very important, and I will bring my passion for teamwork to MIT."
+      }
+    ],
+    "result": {
+      "rubricVersion": "essay-rubric-v1",
+      "promptVersion": "essay-check-v2",
+      "scorer": [
+        {
+          "answer": 0,
+          "answersQuestion": "yes",
+          "missing": [],
+          "points": [
+            {
+              "id": "a0-p-answers_question",
+              "point": "answers_question",
+              "level": "solid",
+              "reason": "You answer both parts, but your final lesson about teamwork does not clearly match the chess story.",
+              "evidence": {
+                "quote": "taught me the importance of teamwork",
+                "range": {
+                  "answer": 0,
+                  "start": 424,
+                  "end": 460
+                }
+              }
+            },
+            {
+              "id": "a0-p-specific_details",
+              "point": "specific_details",
+              "level": "solid",
+              "reason": "The story has great details about the board and note, but your takeaway at the end is very generic.",
+              "evidence": {
+                "quote": "A seventh grader drew a map",
+                "range": {
+                  "answer": 0,
+                  "start": 327,
+                  "end": 354
+                }
+              }
+            },
+            {
+              "id": "a0-p-clear_language",
+              "point": "clear_language",
+              "level": "solid",
+              "reason": "The writing is mostly easy to read, but one sentence has a subject-verb agreement error.",
+              "evidence": {
+                "quote": "we was running out of chairs",
+                "range": {
+                  "answer": 0,
+                  "start": 297,
+                  "end": 325
+                }
+              }
+            },
+            {
+              "id": "a0-p-uses_space",
+              "point": "uses_space",
+              "level": "getting_there",
+              "reason": "Repeating that teamwork is important wastes words in a short limit instead of adding new meaning.",
+              "evidence": {
+                "quote": "Teamwork is very important",
+                "range": {
+                  "answer": 0,
+                  "start": 462,
+                  "end": 488
+                }
+              }
+            }
+          ],
+          "topFixes": [
+            {
+              "id": "a0-f1",
+              "point": "uses_space",
+              "fix": "Remove the sentence repeating that teamwork is important and state a more specific lesson from your action.",
+              "question": "What did welcoming those students teach you about including people that goes beyond teamwork?"
+            },
+            {
+              "id": "a0-f2",
+              "point": "specific_details",
+              "fix": "Explain what you actually learned from seeing the beginners join and the younger student leave a note.",
+              "question": "How did seeing the beginners gather change the way you thought about your chess table?"
+            },
+            {
+              "id": "a0-f3",
+              "point": "clear_language",
+              "fix": "Correct the verb agreement mistake in your sentence about running out of chairs.",
+              "question": "What is the correct past-tense verb to use with the word we?"
+            }
+          ],
+          "flags": [
+            "generic_sentences",
+            "cliche"
+          ]
+        }
+      ],
+      "coach": {
+        "comments": [
+          {
+            "id": "c1",
+            "quote": "loudest table in our school was",
+            "range": {
+              "answer": 0,
+              "start": 14,
+              "end": 45
+            },
+            "text": "This opening creates a clear, lively scene right away.",
+            "kind": "strength"
+          },
+          {
+            "id": "c2",
+            "quote": "I put a spare board between",
+            "range": {
+              "answer": 0,
+              "start": 204,
+              "end": 231
+            },
+            "text": "This shows a specific, direct action you took to include others.",
+            "kind": "strength"
+          },
+          {
+            "id": "c3",
+            "quote": "taught me the importance of teamwork",
+            "range": {
+              "answer": 0,
+              "start": 424,
+              "end": 460
+            },
+            "text": "Your story shows welcome and inclusion, not teamwork. How did this experience actually change how you view community or reaching out to quiet people?",
+            "kind": "unclear"
+          },
+          {
+            "id": "c4",
+            "quote": "Teamwork is very important, and I",
+            "range": {
+              "answer": 0,
+              "start": 462,
+              "end": 495
+            },
+            "text": "This sounds like a generic moral. Focus on what you personally learned from connecting these two tables.",
+            "kind": "cliche"
+          },
+          {
+            "id": "c5",
+            "quote": "bring my passion for teamwork to MIT",
+            "range": {
+              "answer": 0,
+              "start": 501,
+              "end": 537
+            },
+            "text": "This conclusion feels tacked on. What specific lesson from this chess lunch will you carry forward?",
+            "kind": "generic"
+          }
+        ],
+        "language": [
+          {
+            "id": "l1",
+            "wrong": "we was running out",
+            "right": "we were running out",
+            "rule": "Use 'were' with the plural pronoun 'we'.",
+            "range": {
+              "answer": 0,
+              "start": 297,
+              "end": 315
+            }
+          },
+          {
+            "id": "l2",
+            "wrong": "pieces move and left it",
+            "right": "pieces moved and left it",
+            "rule": "Keep past tense consistent with 'drew' and 'left'.",
+            "range": {
+              "answer": 0,
+              "start": 366,
+              "end": 389
+            }
+          }
+        ],
+        "facts": [],
+        "topics": [],
+        "anyUniversity": []
+      },
+      "sensitive": false
+    }
+  },
+  "short_answer": {
+    "title": "After the Last Bell",
+    "focus": "activity",
+    "university": null,
+    "words": 50,
+    "answers": [
+      {
+        "question": "What do you do for fun, and why?",
+        "text": "I record the sounds of my neighborhood. My favorite is the click of the metal shutters when the bakery opens. I also love reading, swimming, chess, coding, basketball and music. These hobby makes me a very well-rounded person and help me develop many important skills for my future career."
+      }
+    ],
+    "result": {
+      "rubricVersion": "essay-rubric-v1",
+      "promptVersion": "essay-check-v2",
+      "scorer": [
+        {
+          "answer": 0,
+          "answersQuestion": "partly",
+          "missing": [
+            {
+              "id": "a0-m1",
+              "text": "Why you find recording sounds or your other hobbies fun"
+            }
+          ],
+          "points": [
+            {
+              "id": "a0-p-answers_question",
+              "point": "answers_question",
+              "level": "getting_there",
+              "reason": "You state what you do for fun, but you do not explain why it brings you joy.",
+              "evidence": null
+            },
+            {
+              "id": "a0-p-specific_details",
+              "point": "specific_details",
+              "level": "getting_there",
+              "reason": "The detail about the bakery shutters is great, but the list of other hobbies is too broad.",
+              "evidence": {
+                "quote": "click of the metal shutters",
+                "range": {
+                  "answer": 0,
+                  "start": 59,
+                  "end": 86
+                }
+              }
+            },
+            {
+              "id": "a0-p-clear_language",
+              "point": "clear_language",
+              "level": "solid",
+              "reason": "Your sentences are easy to understand, though there is a small grammar mistake in the final sentence.",
+              "evidence": {
+                "quote": "These hobby makes me",
+                "range": {
+                  "answer": 0,
+                  "start": 178,
+                  "end": 198
+                }
+              }
+            },
+            {
+              "id": "a0-p-uses_space",
+              "point": "uses_space",
+              "level": "getting_there",
+              "reason": "Listing six hobbies and generic career benefits wastes space that could explain why you enjoy the sound recordings.",
+              "evidence": {
+                "quote": "develop many important skills",
+                "range": {
+                  "answer": 0,
+                  "start": 238,
+                  "end": 267
+                }
+              }
+            }
+          ],
+          "topFixes": [
+            {
+              "id": "a0-f1",
+              "point": "answers_question",
+              "fix": "Explain why recording neighborhood sounds brings you joy instead of listing future career skills.",
+              "question": "Why do you enjoy listening to and capturing neighborhood sounds like the opening bakery?"
+            },
+            {
+              "id": "a0-f2",
+              "point": "specific_details",
+              "fix": "Cut the long list of hobbies and focus deeply on your favorite unique activity.",
+              "question": "What other specific sound in your neighborhood do you love to capture?"
+            },
+            {
+              "id": "a0-f3",
+              "point": "uses_space",
+              "fix": "Remove the generic sentence about being well-rounded and building career skills.",
+              "question": "What feeling do you get in the moment when you record these daily sounds?"
+            }
+          ],
+          "flags": [
+            "generic_sentences"
+          ]
+        }
+      ],
+      "coach": {
+        "comments": [
+          {
+            "id": "c1",
+            "quote": "I record the sounds of my neighborhood",
+            "range": {
+              "answer": 0,
+              "start": 0,
+              "end": 38
+            },
+            "text": "This is a unique and specific activity that immediately grabs attention.",
+            "kind": "strength"
+          },
+          {
+            "id": "c2",
+            "quote": "click of the metal shutters when",
+            "range": {
+              "answer": 0,
+              "start": 59,
+              "end": 91
+            },
+            "text": "This sensory detail shows keen observation and makes your interest vivid.",
+            "kind": "strength"
+          },
+          {
+            "id": "c3",
+            "quote": "reading, swimming, chess, coding, basketball and music",
+            "range": {
+              "answer": 0,
+              "start": 122,
+              "end": 176
+            },
+            "text": "Listing many common hobbies weakens the focus. Why not focus on why field recording is fun for you?",
+            "kind": "generic"
+          },
+          {
+            "id": "c4",
+            "quote": "makes me a very well-rounded person",
+            "range": {
+              "answer": 0,
+              "start": 190,
+              "end": 225
+            },
+            "text": "This sounds like an application buzzword rather than a genuine reason for having fun.",
+            "kind": "cliche"
+          },
+          {
+            "id": "c5",
+            "quote": "important skills for my future career",
+            "range": {
+              "answer": 0,
+              "start": 251,
+              "end": 288
+            },
+            "text": "The prompt asks what you do for fun and why. What joy or feeling does this hobby give you right now?",
+            "kind": "question"
+          }
+        ],
+        "language": [
+          {
+            "id": "l1",
+            "wrong": "These hobby makes",
+            "right": "These hobbies make",
+            "rule": "Use the plural noun 'hobbies' with 'these' and plural verb 'make'.",
+            "range": {
+              "answer": 0,
+              "start": 178,
+              "end": 195
+            }
+          },
+          {
+            "id": "l2",
+            "wrong": "and help me",
+            "right": "and helps me",
+            "rule": "If the subject is singular, use 'helps'; if plural ('hobbies'), use 'help'.",
+            "range": {
+              "answer": 0,
+              "start": 226,
+              "end": 237
+            }
+          }
+        ],
+        "facts": [],
+        "topics": [],
+        "anyUniversity": []
+      },
+      "sensitive": false
+    }
+  },
+  "statement_of_purpose": {
+    "title": "The Missing Hour",
+    "focus": "why_major",
+    "university": null,
+    "words": 100,
+    "answers": [
+      {
+        "question": "What academic problem do you hope to investigate, and how have you prepared for it?",
+        "text": "Every Thursday, our classroom air sensor recorded a perfect row of zeroes from two to three. I was proud of our clean air until the caretaker showed me that he unplugged the sensor to charge the floor cleaner.\n\nI marked the missing hour on our graph. The blank space made our results more honest, but it also made it harder to compare days.\n\nI want to study computer science because technology is the future. My research interests is artificial intelligence, robotics, cybersecurity and data science. I will solve all of these problems and make the world a better place."
+      }
+    ],
+    "result": {
+      "rubricVersion": "essay-rubric-v1",
+      "promptVersion": "essay-check-v2",
+      "scorer": [
+        {
+          "answer": 0,
+          "answersQuestion": "partly",
+          "missing": [
+            {
+              "id": "a0-m1",
+              "text": "One specific academic problem to investigate"
+            }
+          ],
+          "points": [
+            {
+              "id": "a0-p-answers_question",
+              "point": "answers_question",
+              "level": "getting_there",
+              "reason": "You describe your preparation with data, but you list broad subfields instead of one clear academic problem.",
+              "evidence": {
+                "quote": "artificial intelligence, robotics, cybersecurity and data science",
+                "range": {
+                  "answer": 0,
+                  "start": 434,
+                  "end": 499
+                }
+              }
+            },
+            {
+              "id": "a0-p-specific_details",
+              "point": "specific_details",
+              "level": "getting_there",
+              "reason": "Your story about the air sensor is clear, but your research goals become vague and broad.",
+              "evidence": {
+                "quote": "make the world a better place",
+                "range": {
+                  "answer": 0,
+                  "start": 540,
+                  "end": 569
+                }
+              }
+            },
+            {
+              "id": "a0-p-clear_language",
+              "point": "clear_language",
+              "level": "solid",
+              "reason": "Your writing is simple to follow, with only a minor grammar mistake.",
+              "evidence": {
+                "quote": "My research interests is",
+                "range": {
+                  "answer": 0,
+                  "start": 409,
+                  "end": 433
+                }
+              }
+            },
+            {
+              "id": "a0-p-uses_space",
+              "point": "uses_space",
+              "level": "getting_there",
+              "reason": "You spend the final sentences on broad statements that add no new information about your goals.",
+              "evidence": {
+                "quote": "because technology is the future",
+                "range": {
+                  "answer": 0,
+                  "start": 375,
+                  "end": 407
+                }
+              }
+            }
+          ],
+          "topFixes": [
+            {
+              "id": "a0-f1",
+              "point": "answers_question",
+              "fix": "Focus on one specific research question instead of listing four large fields of computer science.",
+              "question": "What exact puzzle or data flaw from your sensor project do you want to explore further?"
+            },
+            {
+              "id": "a0-f2",
+              "point": "specific_details",
+              "fix": "Replace the general goal of helping the world with a concrete outcome of your future research.",
+              "question": "What practical task do you want your future computer programs or data models to handle?"
+            },
+            {
+              "id": "a0-f3",
+              "point": "clear_language",
+              "fix": "Fix the subject-verb agreement error in your sentence about research interests.",
+              "question": "How should you change the verb to match the plural noun in that sentence?"
+            }
+          ],
+          "flags": [
+            "cliche",
+            "generic_sentences"
+          ]
+        }
+      ],
+      "coach": {
+        "comments": [
+          {
+            "id": "c1",
+            "quote": "Every Thursday, our classroom air sensor",
+            "range": {
+              "answer": 0,
+              "start": 0,
+              "end": 40
+            },
+            "text": "This opening story is specific and memorable. It shows honest data collection.",
+            "kind": "strength"
+          },
+          {
+            "id": "c2",
+            "quote": "technology is the future",
+            "range": {
+              "answer": 0,
+              "start": 383,
+              "end": 407
+            },
+            "text": "This phrase is used very often. What specific technical problem do you want to explore?",
+            "kind": "cliche"
+          },
+          {
+            "id": "c3",
+            "quote": "artificial intelligence, robotics, cybersecurity and data",
+            "range": {
+              "answer": 0,
+              "start": 434,
+              "end": 491
+            },
+            "text": "Listing four broad fields weakens your focus. Which single area connects to your story or preparation?",
+            "kind": "problem"
+          },
+          {
+            "id": "c4",
+            "quote": "make the world a better place",
+            "range": {
+              "answer": 0,
+              "start": 540,
+              "end": 569
+            },
+            "text": "Anyone can write this. How does your specific research goal help people?",
+            "kind": "generic"
+          }
+        ],
+        "language": [
+          {
+            "id": "l1",
+            "wrong": "My research interests is",
+            "right": "My research interests are",
+            "rule": "Use 'are' with plural subjects like 'interests'.",
+            "range": {
+              "answer": 0,
+              "start": 409,
+              "end": 433
+            }
+          }
+        ],
+        "facts": [],
+        "topics": [],
+        "anyUniversity": []
+      },
+      "sensitive": false
+    }
+  },
+  "scholarship": {
+    "title": "One More Shift",
+    "focus": "challenge",
+    "university": null,
+    "words": 90,
+    "answers": [
+      {
+        "question": "What barrier would this scholarship help you overcome, and how would you use the funding?",
+        "text": "On Saturdays I help my aunt repair phones. She handles the customers while I sort screws into an ice cube tray. Last autumn I took an extra shift to cover the bus fare to a programming class. I missed the first hour of class three weeks in a row.\n\nThe scholarship would mean everything to me. It would help me follow my dreams and achieve my goals. I am hardworking, passionate and determined. I have always worked very hard and I promise to work very hard in the future."
+      }
+    ],
+    "result": {
+      "rubricVersion": "essay-rubric-v1",
+      "promptVersion": "essay-check-v2",
+      "scorer": [
+        {
+          "answer": 0,
+          "answersQuestion": "partly",
+          "missing": [
+            {
+              "id": "a0-m1",
+              "text": "how you would use the funding"
+            }
+          ],
+          "points": [
+            {
+              "id": "a0-p-answers_question",
+              "point": "answers_question",
+              "level": "getting_there",
+              "reason": "You explain the financial barrier you face, but you do not explain how you would spend the scholarship money.",
+              "evidence": null
+            },
+            {
+              "id": "a0-p-specific_details",
+              "point": "specific_details",
+              "level": "getting_there",
+              "reason": "The first paragraph has vivid details about phone repairs and bus fare, but the second paragraph is entirely generic.",
+              "evidence": {
+                "quote": "follow my dreams and achieve my goals",
+                "range": {
+                  "answer": 0,
+                  "start": 310,
+                  "end": 347
+                }
+              }
+            },
+            {
+              "id": "a0-p-clear_language",
+              "point": "clear_language",
+              "level": "strong",
+              "reason": "Your sentences are clear, easy to read, and grammatically correct throughout the entire draft.",
+              "evidence": {
+                "quote": "sort screws into an ice cube tray",
+                "range": {
+                  "answer": 0,
+                  "start": 77,
+                  "end": 110
+                }
+              }
+            },
+            {
+              "id": "a0-p-uses_space",
+              "point": "uses_space",
+              "level": "getting_there",
+              "reason": "You spend your limited word count on repetitive statements about working hard instead of answering the second prompt question.",
+              "evidence": {
+                "quote": "promise to work very hard",
+                "range": {
+                  "answer": 0,
+                  "start": 431,
+                  "end": 456
+                }
+              }
+            }
+          ],
+          "topFixes": [
+            {
+              "id": "a0-f1",
+              "point": "answers_question",
+              "fix": "Explain specifically what costs the scholarship funding would cover.",
+              "question": "Which exact expenses, such as tuition, transportation, or equipment, would you pay for with this award?"
+            },
+            {
+              "id": "a0-f2",
+              "point": "specific_details",
+              "fix": "Replace generic statements about dreams and goals with concrete details about your educational plans.",
+              "question": "What specific course, program, or tool do you plan to pursue next?"
+            },
+            {
+              "id": "a0-f3",
+              "point": "uses_space",
+              "fix": "Cut the repeated phrases about being hardworking and use those words to answer how funding helps.",
+              "question": "What could you achieve in your programming studies if you did not have to take extra shifts?"
+            }
+          ],
+          "flags": [
+            "generic_sentences",
+            "cliche"
+          ]
+        }
+      ],
+      "coach": {
+        "comments": [
+          {
+            "id": "c1",
+            "quote": "sort screws into an ice cube tray",
+            "range": {
+              "answer": 0,
+              "start": 77,
+              "end": 110
+            },
+            "text": "This is a vivid, specific detail that immediately shows your environment.",
+            "kind": "strength"
+          },
+          {
+            "id": "c2",
+            "quote": "cover the bus fare to a programming class",
+            "range": {
+              "answer": 0,
+              "start": 149,
+              "end": 190
+            },
+            "text": "This clearly illustrates the financial and logistical barrier you face.",
+            "kind": "strength"
+          },
+          {
+            "id": "c3",
+            "quote": "would mean everything to me",
+            "range": {
+              "answer": 0,
+              "start": 264,
+              "end": 291
+            },
+            "text": "This phrase is overused. Explain instead specifically how the funds will be allocated.",
+            "kind": "cliche"
+          },
+          {
+            "id": "c4",
+            "quote": "follow my dreams and achieve my goals",
+            "range": {
+              "answer": 0,
+              "start": 310,
+              "end": 347
+            },
+            "text": "Anyone could write this. What specific goals or academic plans will this money support?",
+            "kind": "generic"
+          },
+          {
+            "id": "c5",
+            "quote": "hardworking, passionate and determined",
+            "range": {
+              "answer": 0,
+              "start": 354,
+              "end": 392
+            },
+            "text": "Telling the reader these traits is less effective than showing them through your actions.",
+            "kind": "generic"
+          },
+          {
+            "id": "c6",
+            "quote": "The scholarship would mean everything",
+            "range": {
+              "answer": 0,
+              "start": 248,
+              "end": 285
+            },
+            "text": "The prompt asks how you would use the funding, but you do not state how you will spend it.",
+            "kind": "problem"
+          }
+        ],
+        "language": [],
+        "facts": [],
+        "topics": [],
+        "anyUniversity": []
+      },
+      "sensitive": false
+    }
+  },
+  "ucas": {
+    "title": "A Map of the Rain",
+    "focus": "other",
+    "university": null,
+    "words": null,
+    "answers": [
+      {
+        "question": "Why do you want to study this course or subject?",
+        "text": "When rain flooded the street outside our school, my route planner sent me straight through the deepest water. I drew a second map with a pencil, marking the kerbs that stayed dry. I want to study computer science at MIT because it is the best university in the world."
+      },
+      {
+        "question": "How have your qualifications and studies helped you to prepare for this course or subject?",
+        "text": "In mathematics I learned to represent a street network as a graph. I gave every crossing a time cost and compared two routes to school. The shortest route took longer because of one traffic light. My results was surprising. I also studied physics, English, chemistry and geography. All these subjects gave me lots of useful skills which will be valuable at university."
+      },
+      {
+        "question": "What else have you done to prepare outside of education, and why are these experiences useful?",
+        "text": "My friends and I walked the neighborhood after the next storm. We marked the flooded crossings on a paper map and shared a photograph in our class chat. It was a great experience. I learned a lot about teamwork."
+      }
+    ],
+    "result": {
+      "rubricVersion": "essay-rubric-v1",
+      "promptVersion": "essay-check-v2",
+      "scorer": [
+        {
+          "answer": 0,
+          "answersQuestion": "partly",
+          "missing": [
+            {
+              "id": "a0-m1",
+              "text": "Academic reasons for wanting to study computer science"
+            },
+            {
+              "id": "a0-m2",
+              "text": "Independent exploration or preparation for the course"
+            }
+          ],
+          "points": [
+            {
+              "id": "a0-p-answers_question",
+              "point": "answers_question",
+              "level": "getting_there",
+              "reason": "You state your desired subject, but you do not yet explain why the subject itself interests you academically.",
+              "evidence": {
+                "quote": "I want to study computer science",
+                "range": {
+                  "answer": 0,
+                  "start": 180,
+                  "end": 212
+                }
+              }
+            },
+            {
+              "id": "a0-p-specific_details",
+              "point": "specific_details",
+              "level": "getting_there",
+              "reason": "The flooded street and pencil map are concrete, but the rest of the draft lacks academic details.",
+              "evidence": {
+                "quote": "I drew a second map with a pencil",
+                "range": {
+                  "answer": 0,
+                  "start": 110,
+                  "end": 143
+                }
+              }
+            },
+            {
+              "id": "a0-p-reflection",
+              "point": "reflection",
+              "level": "needs_work",
+              "reason": "You describe drawing a map, but you do not explain how that moment connects to computer science concepts.",
+              "evidence": {
+                "quote": "marking the kerbs that stayed dry",
+                "range": {
+                  "answer": 0,
+                  "start": 145,
+                  "end": 178
+                }
+              }
+            },
+            {
+              "id": "a0-p-structure",
+              "point": "structure",
+              "level": "getting_there",
+              "reason": "The draft is very short and jumps suddenly from a personal anecdote to naming a university.",
+              "evidence": {
+                "quote": "I want to study computer science at MIT",
+                "range": {
+                  "answer": 0,
+                  "start": 180,
+                  "end": 219
+                }
+              }
+            },
+            {
+              "id": "a0-p-own_voice",
+              "point": "own_voice",
+              "level": "getting_there",
+              "reason": "The opening anecdote sounds genuine, but calling a university the best in the world sounds generic.",
+              "evidence": {
+                "quote": "it is the best university in the world",
+                "range": {
+                  "answer": 0,
+                  "start": 228,
+                  "end": 266
+                }
+              }
+            },
+            {
+              "id": "a0-p-clear_language",
+              "point": "clear_language",
+              "level": "strong",
+              "reason": "Your sentences are clear, concise, and easy to understand.",
+              "evidence": {
+                "quote": "sent me straight through the deepest water",
+                "range": {
+                  "answer": 0,
+                  "start": 66,
+                  "end": 108
+                }
+              }
+            },
+            {
+              "id": "a0-p-evidence_for_course",
+              "point": "evidence_for_course",
+              "level": "needs_work",
+              "reason": "You do not mention any relevant reading, coding projects, or coursework related to computer science.",
+              "evidence": null
+            }
+          ],
+          "topFixes": [
+            {
+              "id": "a0-f1",
+              "point": "evidence_for_course",
+              "fix": "Add examples of specific topics, projects, books, or problems in computer science you have explored.",
+              "question": "What project, book, or problem in computing have you explored on your own?"
+            },
+            {
+              "id": "a0-f2",
+              "point": "reflection",
+              "fix": "Explain how your experience with the faulty route planner sparked your curiosity about computer science algorithms.",
+              "question": "What did that routing error make you want to learn about how navigation software works?"
+            },
+            {
+              "id": "a0-f3",
+              "point": "own_voice",
+              "fix": "Remove the generic praise of the university and focus entirely on your interest in the subject.",
+              "question": "Which specific area of computer science excites you the most, and why?"
+            }
+          ],
+          "flags": [
+            "generic_sentences"
+          ]
+        },
+        {
+          "answer": 1,
+          "answersQuestion": "partly",
+          "missing": [
+            {
+              "id": "a1-m1",
+              "text": "How subjects other than mathematics prepared you for the course"
+            },
+            {
+              "id": "a1-m2",
+              "text": "Which specific course or subject you are preparing for"
+            }
+          ],
+          "points": [
+            {
+              "id": "a1-p-answers_question",
+              "point": "answers_question",
+              "level": "getting_there",
+              "reason": "You describe one math project well, but you only list other subjects without explaining how they prepare you.",
+              "evidence": {
+                "quote": "All these subjects gave me lots of",
+                "range": {
+                  "answer": 1,
+                  "start": 282,
+                  "end": 316
+                }
+              }
+            },
+            {
+              "id": "a1-p-specific_details",
+              "point": "specific_details",
+              "level": "getting_there",
+              "reason": "Your street network example has clear details, but the rest of the text becomes very general.",
+              "evidence": {
+                "quote": "represent a street network as a graph",
+                "range": {
+                  "answer": 1,
+                  "start": 28,
+                  "end": 65
+                }
+              }
+            },
+            {
+              "id": "a1-p-reflection",
+              "point": "reflection",
+              "level": "getting_there",
+              "reason": "You note that your results were surprising, but you do not explain what this project taught you about your subject.",
+              "evidence": {
+                "quote": "My results was surprising",
+                "range": {
+                  "answer": 1,
+                  "start": 197,
+                  "end": 222
+                }
+              }
+            },
+            {
+              "id": "a1-p-structure",
+              "point": "structure",
+              "level": "getting_there",
+              "reason": "The draft starts with a focused story but ends abruptly with a list of unrelated subjects.",
+              "evidence": {
+                "quote": "I also studied physics, English, chemistry",
+                "range": {
+                  "answer": 1,
+                  "start": 224,
+                  "end": 266
+                }
+              }
+            },
+            {
+              "id": "a1-p-own_voice",
+              "point": "own_voice",
+              "level": "solid",
+              "reason": "You sound genuine when you describe your route to school experiment.",
+              "evidence": {
+                "quote": "compared two routes to school",
+                "range": {
+                  "answer": 1,
+                  "start": 105,
+                  "end": 134
+                }
+              }
+            },
+            {
+              "id": "a1-p-clear_language",
+              "point": "clear_language",
+              "level": "solid",
+              "reason": "Your sentences are mostly clear and easy to follow, with only a minor grammar error.",
+              "evidence": {
+                "quote": "My results was surprising",
+                "range": {
+                  "answer": 1,
+                  "start": 197,
+                  "end": 222
+                }
+              }
+            },
+            {
+              "id": "a1-p-evidence_for_course",
+              "point": "evidence_for_course",
+              "level": "getting_there",
+              "reason": "You show relevant analytical work in math, but you do not link it directly to your chosen university degree.",
+              "evidence": {
+                "quote": "valuable at university",
+                "range": {
+                  "answer": 1,
+                  "start": 345,
+                  "end": 367
+                }
+              }
+            }
+          ],
+          "topFixes": [
+            {
+              "id": "a1-f1",
+              "point": "evidence_for_course",
+              "fix": "Name the university subject you want to study and explain how your graph project connects to it.",
+              "question": "What specific university degree are you applying for, and which topic from it relates to your graph project?"
+            },
+            {
+              "id": "a1-f2",
+              "point": "reflection",
+              "fix": "Explain what you learned from finding out that the shortest route was slower.",
+              "question": "What did you learn about problem-solving or data analysis when the traffic light changed your outcome?"
+            },
+            {
+              "id": "a1-f3",
+              "point": "specific_details",
+              "fix": "Replace the broad list of other school subjects with one specific project or skill from one of them.",
+              "question": "What is one specific experiment or topic from physics or chemistry that helped you prepare for this course?"
+            }
+          ],
+          "flags": [
+            "generic_sentences"
+          ]
+        },
+        {
+          "answer": 2,
+          "answersQuestion": "partly",
+          "missing": [
+            {
+              "id": "a2-m1",
+              "text": "Why this experience is useful for your preparation"
+            }
+          ],
+          "points": [
+            {
+              "id": "a2-p-answers_question",
+              "point": "answers_question",
+              "level": "getting_there",
+              "reason": "You describe an outside activity, but you do not explain why it is useful preparation.",
+              "evidence": {
+                "quote": "I learned a lot about teamwork",
+                "range": {
+                  "answer": 2,
+                  "start": 180,
+                  "end": 210
+                }
+              }
+            },
+            {
+              "id": "a2-p-specific_details",
+              "point": "specific_details",
+              "level": "getting_there",
+              "reason": "Marking flooded crossings on a paper map is a concrete detail, but the outcome remains very brief.",
+              "evidence": {
+                "quote": "marked the flooded crossings on a paper map",
+                "range": {
+                  "answer": 2,
+                  "start": 66,
+                  "end": 109
+                }
+              }
+            },
+            {
+              "id": "a2-p-reflection",
+              "point": "reflection",
+              "level": "needs_work",
+              "reason": "You state that you learned about teamwork, but you do not explain what changed in your thinking.",
+              "evidence": {
+                "quote": "I learned a lot about teamwork",
+                "range": {
+                  "answer": 2,
+                  "start": 180,
+                  "end": 210
+                }
+              }
+            },
+            {
+              "id": "a2-p-structure",
+              "point": "structure",
+              "level": "getting_there",
+              "reason": "The short text follows a chronological order, but it ends abruptly on a general claim.",
+              "evidence": {
+                "quote": "It was a great experience",
+                "range": {
+                  "answer": 2,
+                  "start": 153,
+                  "end": 178
+                }
+              }
+            },
+            {
+              "id": "a2-p-own_voice",
+              "point": "own_voice",
+              "level": "getting_there",
+              "reason": "The story feels personal at first, but the final two sentences sound like generic phrases.",
+              "evidence": {
+                "quote": "It was a great experience",
+                "range": {
+                  "answer": 2,
+                  "start": 153,
+                  "end": 178
+                }
+              }
+            },
+            {
+              "id": "a2-p-clear_language",
+              "point": "clear_language",
+              "level": "strong",
+              "reason": "Your sentences are simple, clear, and easy to understand.",
+              "evidence": {
+                "quote": "We marked the flooded crossings",
+                "range": {
+                  "answer": 2,
+                  "start": 63,
+                  "end": 94
+                }
+              }
+            },
+            {
+              "id": "a2-p-evidence_for_course",
+              "point": "evidence_for_course",
+              "level": "needs_work",
+              "reason": "You do not connect this project to any subject or skills needed for university study.",
+              "evidence": null
+            }
+          ],
+          "topFixes": [
+            {
+              "id": "a2-f1",
+              "point": "reflection",
+              "fix": "Explain what you actually learned about working with others instead of using a broad summary phrase.",
+              "question": "What specific disagreement or challenge did your group solve while mapping the crossings?"
+            },
+            {
+              "id": "a2-f2",
+              "point": "answers_question",
+              "fix": "Show why this mapping activity and sharing the information will be useful for your future studies.",
+              "question": "How did collecting and sharing this storm data help you build skills for your course?"
+            },
+            {
+              "id": "a2-f3",
+              "point": "specific_details",
+              "fix": "Add details about what happened after you shared the map with your class.",
+              "question": "How did your classmates or neighbors use the photograph of the map you shared?"
+            }
+          ],
+          "flags": [
+            "generic_sentences"
+          ]
+        }
+      ],
+      "coach": {
+        "comments": [
+          {
+            "id": "c1",
+            "quote": "I drew a second map with a pencil",
+            "range": {
+              "answer": 0,
+              "start": 110,
+              "end": 143
+            },
+            "text": "This is a clear, specific action that shows how you responded to a practical problem.",
+            "kind": "strength"
+          },
+          {
+            "id": "c2",
+            "quote": "at MIT because it is the best university",
+            "range": {
+              "answer": 0,
+              "start": 213,
+              "end": 253
+            },
+            "text": "A UCAS personal statement goes to multiple UK universities. Do not name a single university or mention US colleges like MIT.",
+            "kind": "problem"
+          },
+          {
+            "id": "c3",
+            "quote": "represent a street network as a graph",
+            "range": {
+              "answer": 1,
+              "start": 28,
+              "end": 65
+            },
+            "text": "Connecting your school maths syllabus directly to a computer science concept is effective.",
+            "kind": "strength"
+          },
+          {
+            "id": "c4",
+            "quote": "It was a great experience",
+            "range": {
+              "answer": 2,
+              "start": 153,
+              "end": 178
+            },
+            "text": "This phrase adds no real information. Explain what practical insight you gained instead.",
+            "kind": "cliche"
+          },
+          {
+            "id": "c5",
+            "quote": "I learned a lot about teamwork",
+            "range": {
+              "answer": 2,
+              "start": 180,
+              "end": 210
+            },
+            "text": "How specifically did your team divide the work or handle disagreements while mapping?",
+            "kind": "question"
+          }
+        ],
+        "language": [
+          {
+            "id": "l1",
+            "wrong": "My results was surprising.",
+            "right": "My results were surprising.",
+            "rule": "Plural subjects require plural verbs.",
+            "range": {
+              "answer": 1,
+              "start": 197,
+              "end": 222
+            }
+          }
+        ],
+        "facts": [],
+        "topics": [],
+        "anyUniversity": []
+      },
+      "sensitive": false
+    }
+  }
+}

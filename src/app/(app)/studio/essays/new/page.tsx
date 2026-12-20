@@ -8,7 +8,8 @@ import { rowName } from "@/components/studio/essay-list";
 import { BackToList, EssayHeader, OwnWorkNote } from "@/components/studio/studio-frame";
 import { StudioStartPrompt } from "@/components/studio/studio-start-prompt";
 import { Workspace } from "@/components/studio/workspace";
-import { studioUi } from "@/content/studio";
+import { studioText, studioUi } from "@/content/studio";
+import { practiceEssay } from "@/services/essay-examples";
 import { ESSAY_KINDS, type EssayKind } from "@/logic/essay-kinds";
 import { findEssayRow, ownEssayRow } from "@/logic/studio-row";
 import { listStudioEssays } from "@/services/essays";
@@ -63,6 +64,17 @@ export default async function NewEssayPage({
   }
 
   const parsedKind = rawKind ? Kind.safeParse(rawKind) : null;
+  if (first(params.practice) === "1" && parsedKind?.success && !rawUniversity) {
+    const { row, draft, university } = practiceEssay(parsedKind.data);
+    return (
+      <div className="space-y-6">
+        <BackToList />
+        <EssayHeader title={rowName(row)} university={university} deadline={null} status={row.status} />
+        <p className="rounded-xl bg-info-soft px-4 py-3 text-sm leading-6 text-ink">{studioText.ai.practiceDraft}</p>
+        <Workspace key={row.key} row={row} universityId={university?.id ?? null} essay={null} latest={null} practiceDraft={draft} />
+      </div>
+    );
+  }
   const kind: EssayKind = parsedKind?.success ? parsedKind.data : "personal_statement";
   const parsedUniversity = rawUniversity ? Uuid.safeParse(rawUniversity) : null;
   const matchedGroup = parsedUniversity?.success
