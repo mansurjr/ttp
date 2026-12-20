@@ -65,6 +65,15 @@ export const advisorText = {
     savedExample: "Saved example",
     savedExampleTip: "The advisor is busy. This answer to \"Which universities can I really afford?\" was saved earlier for a sample profile. It is not a live answer. The cards use today's data.",
     offTopic: "I only help with university admissions, like your matches, real costs, scholarships, tests, and deadlines. Ask me anything about your plan.",
+    // A country with no checked universities (src/ai/coverage.ts): one plain answer, no cards or tasks.
+    notCovered: (names: string, many: boolean) =>
+      `${names} ${many ? "are" : "is"} not in our checked data yet. I do not have confirmed facts about universities there, so I cannot compare their costs, check your match, or make a roadmap for them.`,
+    coveredToday: (names: string) => `Today our checked data covers ${names}.`,
+    notCoveredFollowUps: [
+      "Which checked universities match me?",
+      "Which universities can I really afford?",
+      "What would open more matches for me?",
+    ],
     offTopicFollowUps: [
       "Which universities can I really afford?",
       "What should I improve first?",

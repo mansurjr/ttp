@@ -3,6 +3,7 @@
 import { z } from "zod";
 import { ADVISOR } from "@/ai/config";
 import { aiConfigured, runAdvisor } from "@/ai/service";
+import { coverageAnswer, uncoveredCountries } from "@/ai/coverage";
 import { isClearlyOffTopic } from "@/ai/topic";
 import type { AdvisorEvent } from "@/components/advisor/types";
 import { AI_LIMITS } from "@/config/settings";
@@ -82,6 +83,28 @@ export async function POST(request: Request): Promise<Response> {
   }
   if (!loaded) return single({ type: "error", message: e.noStudent, example: null }, 401);
   const { ctx } = loaded;
+
+  // A country with no checked universities gets one plain answer from code: no cards, tasks or simulations for other
+  // universities, and no tokens or daily question spent (user report, 20 Dec 2026).
+  const covered = new Set(ctx.items.map((item) => item.record.university.country_code));
+  const uncovered = uncoveredCountries(parsed.data.question, covered);
+  if (uncovered) {
+    const t = advisorText.answer;
+    return single(
+      {
+        type: "answer",
+        answer: {
+          message: coverageAnswer(uncovered, covered, t),
+          warnings: [],
+          followUps: [...t.notCoveredFollowUps],
+          tasks: [],
+          cards: [],
+          savedExample: false,
+        },
+      },
+      200,
+    );
+  }
 
   // Spec 6.7: only the demo student gets the hand-written example, and it is always labelled.
   const example = student.isDemo ? savedExampleView(ctx) : null;
