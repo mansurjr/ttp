@@ -5,7 +5,9 @@ import { redirect } from "next/navigation";
 import { Award01Icon, ListViewIcon, Shield01Icon } from "@hugeicons/core-free-icons";
 import { signInWithGoogle } from "@/app/(auth)/actions";
 import { LandingFaq } from "@/components/landing/faq";
+import { Button } from "@/components/ui/button";
 import { CampusSkyline } from "@/components/ui/campus-skyline";
+import { HiddenField } from "@/components/ui/field";
 import { Icon, icons } from "@/components/ui/icons";
 import { AFTER_SIGN_IN } from "@/config/auth";
 import { marketingLanding as m } from "@/content/home";
@@ -462,12 +464,12 @@ export default async function LandingPage() {
                 <Icon icon={icons.next} size={18} />
               </Link>
               <form action={signInWithGoogle}>
-                <input type="hidden" name="next" value={AFTER_SIGN_IN} />
-                <input type="hidden" name="from" value="signin" />
-                <button type="submit" className="lp-btn lp-btn-white">
+                <HiddenField name="next" value={AFTER_SIGN_IN} />
+                <HiddenField name="from" value="signin" />
+                <Button type="submit" variant="unstyled" className="lp-btn lp-btn-white">
                   <GoogleMark />
                   {m.cta.google}
-                </button>
+                </Button>
               </form>
               <Link href="/signin" className="lp-btn lp-btn-ghost-dark lp-mobile-signin">
                 {m.cta.signIn}

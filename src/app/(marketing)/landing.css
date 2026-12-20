@@ -855,3 +855,12 @@ html:has(.lp-shell) {
   .lp-cta .lp-actions .lp-btn { width: 100%; }
   .lp-foot-grid { gap: 32px; }
 }
+
+/* Touch screens: every button and link is at least 44 px tall and wide (owner rule, WCAG 2.5.8). The footer
+   lists lose their gap, so each column grows only a little. */
+@media (max-width: 1180px), (pointer: coarse) {
+  .lp-btn-sm, .lp-pc-btn, .lp-mc-btn, .lp-brand { min-height: 44px; }
+  .lp-nav a { display: inline-flex; align-items: center; min-height: 44px; }
+  .lp-foot ul { gap: 0; }
+  .lp-foot ul a { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; }
+}

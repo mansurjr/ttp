@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Button } from "@/components/ui/button";
 import { Icon, icons } from "@/components/ui/icons";
 
 export interface FaqItem {
@@ -37,8 +38,8 @@ export function LandingFaq({ items }: { items: readonly FaqItem[] }) {
         return (
           <div key={item.id} className="lp-faq-item">
             <h3>
-              <button
-                type="button"
+              <Button
+                variant="unstyled"
                 id={item.id}
                 aria-expanded={open}
                 aria-controls={answerId}
@@ -47,7 +48,7 @@ export function LandingFaq({ items }: { items: readonly FaqItem[] }) {
               >
                 <span>{item.q}</span>
                 <Icon icon={icons.expand} size={18} className="lp-faq-chev" />
-              </button>
+              </Button>
             </h3>
             <div
               id={answerId}

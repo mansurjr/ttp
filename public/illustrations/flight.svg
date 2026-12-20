@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 200" fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <linearGradient id="trail">
+      <stop stop-opacity="0"/>
+      <stop offset="1" stop-opacity=".95"/>
+    </linearGradient>
+  </defs>
+  <path d="M1 75C88 54 149 78 212 123S350 179 374 135C398 91 329 75 325 118S389 164 449 99" stroke="url(#trail)" stroke-width="1.5"/>
+  <g stroke="#000" stroke-width="1.65">
+    <path d="M442 75 510 43 491 102 469 88 457 100 460 82Z" fill="#000" fill-opacity=".08"/>
+    <path d="m460 82 50-39-45 42-8 15Z" fill="#000" fill-opacity=".54"/>
+    <path d="m465 85 26 17 19-59Z" fill="#000" fill-opacity=".22"/>
+  </g>
+</svg>
