@@ -72,15 +72,15 @@ interface Deadline {
 }
 
 /** One timeout for the whole job (spec 6.6: 25 seconds), also stopped when the student leaves. */
-function deadline(outer?: AbortSignal): Deadline {
+function deadline(outer?: AbortSignal, ms: number = AI_LIMITS.timeoutMs): Deadline {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), AI_LIMITS.timeoutMs);
+  const timer = setTimeout(() => controller.abort(), ms);
   const stop = () => controller.abort();
   if (outer?.aborted) controller.abort();
   outer?.addEventListener("abort", stop);
   return {
     signal: controller.signal,
-    endsAt: Date.now() + AI_LIMITS.timeoutMs,
+    endsAt: Date.now() + ms,
     done: () => {
       clearTimeout(timer);
       outer?.removeEventListener("abort", stop);
@@ -500,7 +500,7 @@ export async function runJsonJob<T>(
   client: AiClient | null = defaultClient(),
 ): Promise<JsonJobResult<T>> {
   if (!client) return { ok: false, reason: "not_configured", tokens: 0, model: null };
-  const time = deadline(job.signal);
+  const time = deadline(job.signal, job.timeoutMs);
   const chain = chainFor(client, job.job, modelChain(job.model ?? client.env.advisorModel, client.env.fallbackModels), time);
   const usage = (): Usage => ({ tokens: chain.tokens(), model: chain.answeredBy() });
 

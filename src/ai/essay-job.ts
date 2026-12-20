@@ -19,6 +19,8 @@ export interface JsonJob<T> {
   /** Parses and checks a reply. null = refused (wrong format, a rewrite, a broken rule). */
   accept: (content: string | null) => T | null;
   signal?: AbortSignal;
+  /** Own deadline in ms; without it, AI_LIMITS.timeoutMs. The Studio rubric needs longer than a chat answer. */
+  timeoutMs?: number;
 }
 
 export interface JobUsage {

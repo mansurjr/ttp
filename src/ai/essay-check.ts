@@ -41,6 +41,7 @@ export async function runEssayAi(ctx: EssayAiContext, runner: JsonJobRunner, opt
       reminder: SCORER_REMINDER,
       accept: (content) => checkScorer(parseScorer(content), { points, answers: texts, answer: i }),
       signal: options.signal,
+      timeoutMs: ESSAY_AI.timeoutMs,
     });
   });
 
@@ -59,6 +60,7 @@ export async function runEssayAi(ctx: EssayAiContext, runner: JsonJobRunner, opt
       return raw ? checkCoach(raw, { answers: texts, topics, whyUs }) : null;
     },
     signal: options.signal,
+    timeoutMs: ESSAY_AI.timeoutMs,
   });
 
   const [scored, coached] = await Promise.all([Promise.all(scorers), coach]);
