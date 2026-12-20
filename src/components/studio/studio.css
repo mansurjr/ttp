@@ -1,0 +1,61 @@
+/* The essay editor and its marks (Studio). Colors come from the theme tokens in globals.css, so light and Night
+   mode both work. Every mark differs in its line, not only its color (WCAG 1.4.1). Nothing moves. */
+
+.studio-prose {
+  min-height: 16rem;
+  outline: none;
+  font-size: 1rem;
+  line-height: 1.75;
+  color: var(--ink);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.studio-prose p { margin: 0 0 0.75rem; }
+.studio-prose p:last-child { margin-bottom: 0; }
+.studio-prose ul { list-style: disc; margin: 0 0 0.75rem; padding-left: 1.5rem; }
+.studio-prose li { margin: 0 0 0.25rem; }
+.studio-prose li p { margin: 0; }
+.studio-prose strong { font-weight: 700; }
+.studio-prose em { font-style: italic; }
+
+/* The placeholder of an empty editor (Tiptap Placeholder). */
+.studio-prose p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.studio-mark {
+  cursor: pointer;
+  text-decoration-skip-ink: none;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.22em;
+}
+/* Must fix: a wavy line, like a spell-checker. */
+.studio-mark-fix,
+.studio-mark-language { text-decoration-line: underline; text-decoration-style: wavy; text-decoration-color: var(--bad); }
+/* Look at it yourself: dashed. */
+.studio-mark-check { text-decoration-line: underline; text-decoration-style: dashed; text-decoration-color: var(--warn); }
+/* Facts: dotted. */
+.studio-mark-fact { text-decoration-line: underline; text-decoration-style: dotted; text-decoration-thickness: 3px; text-decoration-color: var(--warn); }
+/* AI comments: a soft tint with a solid line. */
+.studio-mark-comment { background: var(--info-soft); box-shadow: inset 0 -2px 0 var(--info); border-radius: 2px; }
+.studio-mark-strength { background: var(--ok-soft); box-shadow: inset 0 -2px 0 var(--ok); border-radius: 2px; }
+/* Drawn only while its item is open (style numbers, evidence of a level). */
+.studio-mark-quiet { cursor: text; }
+
+/* The item open in the check panel: a clear outline on top of its own look. */
+.studio-mark-open {
+  background: var(--warn-soft);
+  outline: 2px solid var(--blue-ink);
+  outline-offset: 1px;
+  border-radius: 2px;
+}
+
+@media (forced-colors: active) {
+  .studio-mark { text-decoration-line: underline; text-decoration-color: CanvasText; }
+  .studio-mark-quiet { text-decoration-line: none; }
+  .studio-mark-open { outline-color: Highlight; text-decoration-line: underline; }
+}

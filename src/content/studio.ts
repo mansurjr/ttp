@@ -1,9 +1,10 @@
 // Text for the Application Studio, Essay Studio part (spec 2.6, 6.8). Short sentences for a student with IELTS 5.5
 // (spec 3.4). The logic returns codes and numbers; the words are here.
-import type { InstantCheck } from "@/logic/essay-checks";
+import type { InstantCheck, Severity } from "@/logic/essay-checks";
 import type { EssayFocus, EssayKind, LimitUnit } from "@/logic/essay-kinds";
 import type { Level, RubricPointId } from "@/logic/essay-rubric";
 import type { EssayStatus } from "@/logic/studio-list";
+import type { MarkTone, PanelTab } from "@/logic/studio-marks";
 
 const n = (value: number) => value.toLocaleString("en-US");
 const plural = (count: number, one: string, many: string) => `${n(count)} ${count === 1 ? one : many}`;
@@ -153,3 +154,163 @@ export function instantCheckText(check: InstantCheck): string {
       return `${n(check.count)} of ${n(check.sentences)} sentences start with "I".`;
   }
 }
+
+const words = (unit: LimitUnit, count: number) => unitWord(unit, count);
+
+/** Text of the Studio screens: the essay list, the editor, the check panel and the versions (spec 2.6 Part 1). */
+export const studioUi = {
+  metaTitle: "Studio | TopTierPrep AI",
+  title: "Studio",
+  pageName: "the Studio",
+  error: { title: "The Studio could not open", text: "Your saved essays are safe. Try again.", retry: "Try again" },
+  notFound: { title: "We could not find this essay.", back: "All essays" },
+
+  list: {
+    title: "Your essays",
+    empty: "No essays yet. Choose universities in Matches, and the essays they ask for show here.",
+    openMatches: "Open Matches",
+    otherEssays: "Other essays",
+    universityPage: (name: string) => `${name}: university page`,
+    open: "Open",
+    start: "Start",
+    rowName: (kind: string, slot: number, many: boolean) => (many || slot > 1 ? `${kind} ${slot}` : kind),
+    progress: (count: number, limit: number | null, unit: LimitUnit) =>
+      limit == null ? `${words(unit, count)}. Limit: ${studioText.notConfirmed}` : `${n(count)} of ${words(unit, limit)}`,
+    limitOnly: (limit: number | null, unit: LimitUnit | null) => (limit == null || !unit ? `Limit: ${studioText.notConfirmed}` : `Limit: ${words(unit, limit)}`),
+    summaryLabel: "Essays by status",
+    add: { title: "Start another essay", kind: "Kind of essay", university: "University", none: "No university", submit: "Start writing" },
+  },
+
+  editor: {
+    back: "All essays",
+    question: "The question from your application",
+    questionFor: (answer: number) => `Question ${answer} from your application`,
+    questionPlaceholder: "Paste the question here.",
+    officialPage: "Open the official page",
+    newTab: "opens in a new tab",
+    label: "Your essay",
+    labelFor: (answer: number) => `Answer ${answer}`,
+    placeholder: "Start writing here.",
+    note: "Formatting is for drafting only. Most application forms keep plain text.",
+    toolbar: "Formatting",
+    bold: "Bold",
+    italic: "Italic",
+    bullets: "Bullet list",
+    undo: "Undo",
+    redo: "Redo",
+    loading: "Opening the editor…",
+    kind: "Kind of essay",
+    focus: "What the question is about",
+    title: "Name of this essay (optional)",
+    ownLimit: "Limit from your application",
+    ownLimitUnit: "Counted in",
+    units: { words: "Words", characters: "Characters" } satisfies Record<LimitUnit, string>,
+    topics: "This statement must cover",
+    check: "Check my essay",
+    checking: "Checking your essay…",
+    save: "Save version",
+    saving: "Saving…",
+    unsaved: "Changes not saved as a version yet.",
+    saved: (number: number, checked: boolean) => `Version ${n(number)} saved.${checked ? " Its check was saved with it." : ""}`,
+    final: "Mark as final",
+    isFinal: "You marked this essay as final.",
+    remove: "Delete this essay",
+    removeTitle: "Delete this essay?",
+    removeConfirm: "Delete this essay and all its versions? This cannot be undone.",
+    cancel: "Cancel",
+    tooFast: "You are going fast. Wait a minute and try again.",
+    tooLongToSave: "This text is too long to save. Shorten it first.",
+  },
+
+  local: {
+    restored: "We brought back your unsaved changes from this browser.",
+    found: (when: string) => `This browser has unsaved changes from ${when}.`,
+    restore: "Bring them back",
+    discard: "Discard them",
+  },
+
+  counter: {
+    label: "Length",
+    of: (count: number, limit: number, unit: LimitUnit) => `${n(count)} of ${words(unit, limit)}`,
+    over: (over: number, unit: LimitUnit) => `Over the limit. Cut ${words(unit, over)}.`,
+    inside: "Inside the limit.",
+    noLimit: (count: number, unit: LimitUnit) => `${words(unit, count)}. Limit: ${studioText.notConfirmed}.`,
+    answer: (answer: number, count: number, minimum: number) =>
+      `Answer ${answer}: ${plural(count, "character", "characters")}${count < minimum ? `. The minimum is ${n(minimum)}.` : ""}`,
+    nowOver: "You are over the limit.",
+    nowInside: "You are inside the limit again.",
+  },
+
+  marks: {
+    status: (kind: string, text: string) => `${kind}: ${text}`,
+    open: "Open the comment",
+    next: "Next marked words",
+    previous: "Previous marked words",
+    none: "No marked words.",
+    tones: {
+      fix: "Fix", check: "Check this", style: "Style", comment: "Comment", strength: "Strength",
+      language: "Language", fact: "Facts", evidence: "Evidence",
+    } satisfies Record<MarkTone, string>,
+  },
+
+  panel: {
+    title: "Your check",
+    open: "See the check",
+    close: "Close the check",
+    tabs: { overview: "Overview", comments: "Comments", language: "Language", facts: "Facts" } satisfies Record<PanelTab, string>,
+    tabCount: (label: string, count: number) => `${label}, ${plural(count, "item", "items")}`,
+    none: "Press Check my essay to get levels, comments and fixes.",
+    stale: "You changed the text after this check. Press Check my essay again to update it.",
+    quick: "Quick checks",
+    severity: { fix: "Fix", check: "Check", info: "Info", ok: "OK" } satisfies Record<Severity, string>,
+    showInText: "Show in text",
+    answersQuestion: "Does it answer the question?",
+    answers: { yes: "Yes", partly: "Partly", no: "No" },
+    missing: "Not answered yet",
+    points: "Rubric points",
+    evidence: "From your text",
+    fixes: "Top 3 fixes",
+    askYourself: "Ask yourself",
+    rubric: "See the rubric",
+    rubricLow: "Needs work",
+    rubricHigh: "Strong",
+    commentKinds: {
+      question: "Question", problem: "Problem", strength: "Strength", cliche: "Cliché", generic: "Generic sentence", unclear: "Unclear",
+    },
+    anyUniversityTitle: "True for any university",
+    noComments: "No comments on this draft.",
+    wrong: "Wrong",
+    right: "Right",
+    rule: "Rule",
+    accept: "Accept",
+    ignore: "Ignore",
+    accepted: "Accepted.",
+    ignored: "Ignored.",
+    changed: "These words changed after the check. Fix them yourself.",
+    noLanguage: "No spelling or grammar mistakes found.",
+    profile: "Differs from your profile",
+    cannotVerify: "We cannot confirm this",
+    topics: "Required topics",
+    topicStatus: { covered: "Covered", partly: "Partly covered", missing: "Missing" },
+    topicNotChecked: "Not checked",
+    noFacts: "No differences found.",
+    report: "This comment is wrong",
+    reported: "Reported",
+    done: (fixes: number, comments: number, language: number) =>
+      `Check finished: ${plural(fixes, "fix", "fixes")}, ${plural(comments, "comment", "comments")}, ${plural(language, "language mistake", "language mistakes")}.`,
+  },
+
+  versions: {
+    title: "Versions",
+    empty: "No saved versions yet. Press Save version to keep one.",
+    name: (number: number) => `Version ${n(number)}`,
+    notChecked: "Not checked",
+    checked: "Checked",
+    open: "Open",
+    openNamed: (number: number) => `Open version ${n(number)}`,
+    openTitle: (number: number) => `Open version ${n(number)}?`,
+    openConfirm: (number: number) => `Open version ${n(number)}? The unsaved text in the editor will be replaced.`,
+    opened: (number: number) => `Version ${n(number)} is in the editor.`,
+    inEditor: "In the editor",
+  },
+} as const;

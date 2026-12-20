@@ -101,7 +101,7 @@ function sourceLink(sources: Readonly<Record<string, SourceRow>>, id: string | n
   return s ? { url: s.url, title: s.page_title, status: s.status, checkedOn: s.checked_on } : null;
 }
 
-const UCAS_SOURCE: SourceLink = { url: UCAS_RULES.totalSource, title: "UCAS personal statement", status: "verified", checkedOn: UCAS_RULES.checkedOn };
+export const UCAS_SOURCE: SourceLink ={ url: UCAS_RULES.totalSource, title: "UCAS personal statement", status: "verified", checkedOn: UCAS_RULES.checkedOn };
 
 /** The next open application deadline for the student's entry year, like the match card (spec F5). */
 export function nextDeadline(u: Pick<StudioUniversity, "deadlines" | "sources">, entryYear: number, today: string): DeadlineInfo | null {

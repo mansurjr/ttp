@@ -5,7 +5,7 @@
 import "server-only";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
-import type { DeadlineRow, PartRow, SourceRow } from "@/logic/evaluate";
+import { isRequestedMatch, type DeadlineRow, type PartRow, type SourceRow } from "@/logic/evaluate";
 import { ESSAY_FOCUSES, ESSAY_KINDS, type EssayFocus, type EssayKind, type LimitUnit } from "@/logic/essay-kinds";
 import { buildEssayList, listSummary, type EssayListGroup, type EssayStatus, type SavedEssay, type StudioUniversity } from "@/logic/studio-list";
 import type { StudioResult } from "./essays-draft";
@@ -104,7 +104,7 @@ export async function listStudioEssays(): Promise<StudioResult<StudioListView>> 
     const add = (id: string, reason: StudioUniversity["reason"]) => {
       if (!reasons.has(id)) reasons.set(id, reason);
     };
-    for (const { record, card } of items) if (card.list === "match") add(record.university.id, "match");
+    for (const { record, card } of items) if (isRequestedMatch(card)) add(record.university.id, "match");
     for (const row of saved.data ?? []) add(row.university_id, "saved");
     for (const id of paths) add(id, "path");
     for (const e of essays) if (e.universityId) add(e.universityId, "has_essay");
@@ -117,7 +117,7 @@ export async function listStudioEssays(): Promise<StudioResult<StudioListView>> 
     const others = await loadOtherUniversities(db, [...reasons.keys()].filter((id) => !checked.has(id)));
     const universities = [...fromChecked, ...others.map((u) => ({ ...u, reason: reasons.get(u.id) ?? "has_essay" }))];
 
-    const groups = buildEssayList({ universities, essays, entryYear: student.input.entryYear, today: todayIso() });
+    const groups = buildEssayList({ universities, essays, entryYear: student.input.entryYear, today: todayIso(student.timeZone) });
     return { ok: true, data: { groups, summary: listSummary(groups) } };
   } catch (error) {
     console.error("[studio] could not load the essay list:", error instanceof Error ? error.message.slice(0, 200) : "unknown");
