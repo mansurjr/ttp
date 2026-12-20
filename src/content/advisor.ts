@@ -61,7 +61,7 @@ export const advisorText = {
     warnings: "Please note",
     followUps: "You could ask next",
     tasks: "Suggested tasks",
-    messageRemoved: "The advisor's text did not pass our checks. Here are the facts from our data.",
+    messageRemoved: "The advisor's text did not pass our checks. Here are the checked facts.",
     savedExample: "Saved example",
     savedExampleTip: "The advisor is busy. This answer to \"Which universities can I really afford?\" was saved earlier for a sample profile. It is not a live answer. The cards use today's data.",
     offTopic: "I only help with university admissions, like your matches, real costs, scholarships, tests, and deadlines. Ask me anything about your plan.",

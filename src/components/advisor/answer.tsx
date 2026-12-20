@@ -117,7 +117,9 @@ export function AdvisorAnswer({
 
       {answer.cards.length ? (
         <section data-advisor-cards="" aria-label={a.answer.cards} className="space-y-3">
-          <h3 className="text-sm font-semibold text-navy">{a.answer.cards}</h3>
+          {/* Headings for screen readers only: on screen the cards, tasks and questions speak for themselves (user
+              decision, 20 Dec 2026: no label text like "From our data" in answers). */}
+          <h3 className="sr-only">{a.answer.cards}</h3>
           <div className="grid min-w-0 grid-cols-1 gap-4">
             {answer.cards.map((card) => <AdvisorUniversityCard key={card.id} card={card} />)}
           </div>
@@ -126,7 +128,7 @@ export function AdvisorAnswer({
 
       {answer.tasks.length ? (
         <section aria-label={a.answer.tasks} className="space-y-3">
-          <h3 className="text-sm font-semibold text-navy">
+          <h3 className="sr-only">
             {a.answer.tasks} ({fullAnswer.tasks.length})
           </h3>
           <ul className="space-y-2">
@@ -144,7 +146,7 @@ export function AdvisorAnswer({
 
       {showFollowUps && answer.followUps.length ? (
         <section aria-label={a.answer.followUps} className="space-y-2">
-          <h3 className="text-sm font-semibold text-navy">{a.answer.followUps}</h3>
+          <h3 className="sr-only">{a.answer.followUps}</h3>
           <div className="flex flex-wrap gap-2">
             {answer.followUps.map((question, n) => (
               <Button
