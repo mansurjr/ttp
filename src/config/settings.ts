@@ -69,3 +69,6 @@ export const EXPLORER = {
 /** "How it compares" medians cover every university, so they are rebuilt only this often. */
 export const BENCHMARKS_CACHE_HOURS = 6;
 export const STUDIO = { draftMaxWords: 1200, draftMaxChars: 30_000, shortAnswerMaxWords: 100, longSentenceWords: 35, repeatedWordMin: 4, sameSentenceMinWords: 6, iStartShare: 0.3, checkCacheHours: 24 } as const; // Essay Studio (spec 2.6): drafts up to 1,200 words, short answers, style numbers of the code checks, unsaved check memory
+
+/** Public live numbers page: refreshed at most once a minute, sign-ups of the last two weeks. */
+export const LIVE_STATS = { ttlMs: 60_000, days: 14 } as const;
