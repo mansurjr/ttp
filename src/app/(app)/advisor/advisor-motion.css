@@ -102,22 +102,9 @@
   animation: tutor-rise-in 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.tutor-answer-enter {
-  animation: tutor-rise-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
 .tutor-step-enter {
   animation: tutor-step-enter 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
-
-/* Gentle staggered reveal for paragraphs/items inside a freshly delivered answer */
-.tutor-stagger > * {
-  animation: tutor-rise-in 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-.tutor-stagger > *:nth-child(2) { animation-delay: 45ms; }
-.tutor-stagger > *:nth-child(3) { animation-delay: 90ms; }
-.tutor-stagger > *:nth-child(4) { animation-delay: 135ms; }
-.tutor-stagger > *:nth-child(n + 5) { animation-delay: 180ms; }
 
 @media (prefers-reduced-motion: reduce) {
   .tutor-logo-stem,
@@ -125,9 +112,7 @@
   .tutor-thinking-label,
   .tutor-welcome-enter,
   .tutor-msg-enter,
-  .tutor-answer-enter,
-  .tutor-step-enter,
-  .tutor-stagger > * {
+  .tutor-step-enter {
     animation: none !important;
   }
   .tutor-thinking-label {

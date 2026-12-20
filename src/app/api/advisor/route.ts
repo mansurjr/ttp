@@ -163,6 +163,7 @@ export async function POST(request: Request): Promise<Response> {
             type: "answer",
             answer,
             conversationId: saved?.conversationId ?? activeConversationId ?? undefined,
+            messageId: saved?.assistantMessageId,
             title: saved?.title,
           });
         } else {

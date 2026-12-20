@@ -1,6 +1,7 @@
 // Persistent AI advisor chat history using the existing conversations + messages tables (RLS: own rows only).
 // Server-only: every query runs through the authenticated student's session client and checks profile_id.
 import "server-only";
+import { taskProposalKey } from "@/ai/task-dates";
 import type { AdvisorAnswerView, ChatTurnInput, ConversationSummary, SavedMessage } from "@/components/advisor/types";
 import { createClient } from "@/lib/supabase/server";
 
@@ -76,13 +77,26 @@ export async function ownsConversation(profileId: string, conversationId: string
 export async function loadConversationMessages(profileId: string, conversationId: string): Promise<SavedMessage[] | null> {
   if (!(await ownsConversation(profileId, conversationId))) return null;
   const db = await createClient();
-  const { data, error } = await db
-    .from("messages")
-    .select("id, conversation_id, role, content, created_at")
-    .eq("conversation_id", conversationId)
-    .order("created_at", { ascending: true })
-    .returns<MessageRow[]>();
+  const [{ data, error }, { data: savedTasks }] = await Promise.all([
+    db
+      .from("messages")
+      .select("id, conversation_id, role, content, created_at")
+      .eq("conversation_id", conversationId)
+      .order("created_at", { ascending: true })
+      .returns<MessageRow[]>(),
+    db
+      .from("tasks")
+      .select("proposal_key, university_id, title")
+      .eq("profile_id", profileId)
+      .returns<{ proposal_key: string | null; university_id: string | null; title: string }[]>(),
+  ]);
   if (error || !data) return null;
+
+  const existingKeys = new Set<string>();
+  for (const row of savedTasks ?? []) {
+    if (row.proposal_key) existingKeys.add(row.proposal_key);
+    existingKeys.add(taskProposalKey(row.university_id, row.title));
+  }
 
   const messages: SavedMessage[] = [];
   for (const row of data) {
@@ -91,15 +105,64 @@ export async function loadConversationMessages(profileId: string, conversationId
       if (text) messages.push({ id: row.id, role: "user", text });
     } else if (row.content && typeof row.content === "object" && "answer" in row.content) {
       // Validate saved assistant payload shape before exposing it to the UI.
-      const raw = row.content as { answer: unknown; steps?: unknown };
+      const raw = row.content as { answer: unknown; steps?: unknown; taskDecisions?: unknown };
       const answer = raw.answer as AdvisorAnswerView | null;
       if (answer && typeof answer === "object" && Array.isArray(answer.cards) && Array.isArray(answer.warnings) && Array.isArray(answer.followUps) && Array.isArray(answer.tasks)) {
         const steps = Array.isArray(raw.steps) ? raw.steps.filter((s): s is string => typeof s === "string") : [];
-        messages.push({ id: row.id, role: "assistant", answer, steps });
+        const decisions = raw.taskDecisions && typeof raw.taskDecisions === "object"
+          ? (raw.taskDecisions as Record<string, unknown>)
+          : {};
+        const hydratedTasks = answer.tasks.map((task) => {
+          const key = task.proposalKey || taskProposalKey(task.universityId, task.title);
+          const storedDecision = decisions[key];
+          const decision: "open" | "added" | "dismissed" = existingKeys.has(key)
+            ? "added"
+            : storedDecision === "dismissed"
+              ? "dismissed"
+              : storedDecision === "added"
+                ? "added"
+                : "open";
+          return { ...task, proposalKey: key, decision };
+        });
+        messages.push({ id: row.id, role: "assistant", answer: { ...answer, tasks: hydratedTasks }, steps });
       }
     }
   }
   return messages;
+}
+
+/** Saves an Add or No thanks decision on one owned assistant message so reload restores it. */
+export async function recordTaskDecision(input: {
+  profileId: string;
+  conversationId: string;
+  messageId: string;
+  proposalKey: string;
+  decision: "added" | "dismissed";
+}): Promise<boolean> {
+  if (!(await ownsConversation(input.profileId, input.conversationId))) return false;
+  const db = await createClient();
+  const { data: msg } = await db
+    .from("messages")
+    .select("id, content")
+    .eq("id", input.messageId)
+    .eq("conversation_id", input.conversationId)
+    .eq("role", "assistant")
+    .maybeSingle<{ id: string; content: unknown }>();
+  if (!msg || !msg.content || typeof msg.content !== "object") return false;
+  const prev = msg.content as Record<string, unknown>;
+  const prevDecisions = prev.taskDecisions && typeof prev.taskDecisions === "object"
+    ? (prev.taskDecisions as Record<string, unknown>)
+    : {};
+  const nextContent = {
+    ...prev,
+    taskDecisions: { ...prevDecisions, [input.proposalKey]: input.decision },
+  };
+  const { error } = await db
+    .from("messages")
+    .update({ content: nextContent })
+    .eq("id", input.messageId)
+    .eq("conversation_id", input.conversationId);
+  return !error;
 }
 
 /** Recent saved turns for server-side AI recall (never trusts client history once a thread is saved). */
@@ -124,7 +187,7 @@ export async function saveExchange(input: {
   question: string;
   answer: AdvisorAnswerView;
   steps: string[];
-}): Promise<{ conversationId: string; title: string } | null> {
+}): Promise<{ conversationId: string; title: string; assistantMessageId: string } | null> {
   try {
     const db = await createClient();
     let conversationId = input.conversationId;
@@ -137,14 +200,18 @@ export async function saveExchange(input: {
     const userInsert = await db.from("messages").insert({ conversation_id: conversationId, role: "user", content: { text: input.question } });
     if (userInsert.error) return null;
 
-    const assistantInsert = await db.from("messages").insert({
-      conversation_id: conversationId,
-      role: "assistant",
-      content: { answer: input.answer, steps: input.steps },
-    });
-    if (assistantInsert.error) return null;
+    const assistantInsert = await db
+      .from("messages")
+      .insert({
+        conversation_id: conversationId,
+        role: "assistant",
+        content: { answer: input.answer, steps: input.steps },
+      })
+      .select("id")
+      .single<{ id: string }>();
+    if (assistantInsert.error || !assistantInsert.data) return null;
 
-    return { conversationId, title: shortTitle(input.question) };
+    return { conversationId, title: shortTitle(input.question), assistantMessageId: assistantInsert.data.id };
   } catch {
     return null;
   }

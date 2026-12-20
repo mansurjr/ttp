@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { countBack, shortName } from "./task-dates";
+import { countBack, shortName, taskProposalKey } from "./task-dates";
 
 describe("countBack (spec F10: code counts dates back from the real deadline)", () => {
   it("counts days back from the deadline", () => {
@@ -20,5 +20,14 @@ describe("shortName", () => {
   it("uses the short name in brackets", () => {
     expect(shortName("The Hong Kong University of Science and Technology (HKUST)")).toBe("HKUST");
     expect(shortName("NYU Abu Dhabi")).toBe("NYU Abu Dhabi");
+  });
+});
+
+describe("taskProposalKey", () => {
+  it("builds a stable lowercase key so repeated clicks and reloads match the same task", () => {
+    const a = taskProposalKey("11111111-1111-1111-1111-111111111111", "Ask for recommendation letters for MIT");
+    const b = taskProposalKey("11111111-1111-1111-1111-111111111111", "  ask   for recommendation LETTERS for MIT  ");
+    expect(a).toBe(b);
+    expect(taskProposalKey(null, "General task")).toBe("general:general task");
   });
 });

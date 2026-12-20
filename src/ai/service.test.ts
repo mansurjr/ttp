@@ -8,7 +8,7 @@ import { groupRecords, type StudentInput } from "@/logic/evaluate";
 import { buildChecked } from "../../scripts/data/checked";
 import { toAiProfile } from "./profile";
 import { ANSWER_NOW_REMINDER, FACTS_REMINDER, FORMAT_REMINDER, LOOKUP_REMINDER, TOOLS_DONE_REMINDER } from "./prompts";
-import { runAdvisor, writeProfileReport, type AiClient } from "./service";
+import { runAdvisor, runJsonJob, writeProfileReport, type AiClient } from "./service";
 import { buildToolContext } from "./tool-context";
 
 // vi.mock is hoisted above the imports, so the server-only guard is gone before service.ts loads.
@@ -440,5 +440,36 @@ describe("model fallback (spec 6.6)", () => {
     const result = await writeProfileReport({ data: {}, filled: new Set(["sat"]), missing: [], fallback }, client);
     expect(models(bodies)).toEqual(["fast-model", "free/a"]);
     expect(result).toMatchObject({ ok: true, tokens: 100, model: "free/a", report: { summary: "A strong student." } });
+  });
+
+  it("runs Studio JSON jobs through the fallback chain and retries once when accept refuses the first reply", async () => {
+    const { client, bodies } = scripted([
+      httpError(429, "rate limited"),
+      { content: "not valid json" },
+      { content: JSON.stringify({ score: "solid" }) },
+    ], FREE);
+    const result = await runJsonJob(
+      {
+        job: "essay-scorer",
+        model: null,
+        system: "Score the essay.",
+        user: "Draft text.",
+        schema: { name: "test_schema", schema: { type: "object", properties: { score: { type: "string" } }, required: ["score"], additionalProperties: false } },
+        maxCompletionTokens: 500,
+        temperature: 0,
+        reminder: "Return JSON only.",
+        accept: (raw) => {
+          try {
+            const parsed = JSON.parse(raw ?? "") as { score?: string };
+            return typeof parsed.score === "string" ? parsed.score : null;
+          } catch {
+            return null;
+          }
+        },
+      },
+      client,
+    );
+    expect(models(bodies)).toEqual(["advisor-model", "free/a", "free/a"]);
+    expect(result).toEqual({ ok: true, value: "solid", tokens: 200, model: "free/a" });
   });
 });

@@ -11,3 +11,9 @@ export function countBack(deadline: string, days: number, today: string): { due:
 export function shortName(name: string): string {
   return name.match(/\(([^)]+)\)\s*$/)?.[1] ?? name;
 }
+
+/** Deterministic key for idempotent saving and restoring Add / No thanks decisions across reloads. */
+export function taskProposalKey(universityId: string | null, title: string): string {
+  const cleanTitle = title.trim().toLowerCase().replace(/\s+/g, " ");
+  return `${universityId ?? "general"}:${cleanTitle}`.slice(0, 200);
+}

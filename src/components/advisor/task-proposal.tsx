@@ -1,10 +1,12 @@
 "use client";
 // A task the advisor suggested (spec F9 "Ask before changing"). Nothing is saved until the student presses Add;
-// "No thanks" only hides it. The date was counted back from the real deadline by code (spec F10).
+// "No thanks" records the decline on the conversation message so reload restores both decisions.
+// The date was counted back from the real deadline by code (spec F10).
+import Link from "next/link";
 import { useState, useTransition } from "react";
-import { addSuggestedTask } from "@/app/(app)/advisor/actions";
+import { addSuggestedTask, dismissSuggestedTask } from "@/app/(app)/advisor/actions";
+import { Button } from "@/components/ui/button";
 import { Icon, icons } from "@/components/ui/icons";
-import { BUTTON } from "@/components/ui/surface";
 import { Badge } from "@/components/ui/ui";
 import { advisorText as a } from "@/content/advisor";
 import { date } from "@/lib/format";
@@ -12,8 +14,16 @@ import type { AdvisorTaskView } from "./types";
 
 type State = "open" | "added" | "dismissed" | "error";
 
-export function TaskProposal({ task }: { task: AdvisorTaskView }) {
-  const [state, setState] = useState<State>("open");
+export function TaskProposal({
+  task,
+  conversationId,
+  messageId,
+}: {
+  task: AdvisorTaskView;
+  conversationId?: string | null;
+  messageId?: string | null;
+}) {
+  const [state, setState] = useState<State>(task.decision ?? "open");
   const [pending, startTransition] = useTransition();
 
   const add = () =>
@@ -23,9 +33,23 @@ export function TaskProposal({ task }: { task: AdvisorTaskView }) {
         description: task.description,
         universityId: task.universityId,
         dueDate: task.dueDate,
-      }).catch(() => ({ ok: false }));
+        proposalKey: task.proposalKey,
+        conversationId: conversationId ?? null,
+        messageId: messageId ?? null,
+      }).catch(() => ({ ok: false as const }));
       setState(result.ok ? "added" : "error");
     });
+
+  const dismiss = () => {
+    setState("dismissed");
+    if (conversationId && messageId && task.proposalKey) {
+      void dismissSuggestedTask({
+        conversationId,
+        messageId,
+        proposalKey: task.proposalKey,
+      }).catch(() => {});
+    }
+  };
 
   if (state === "dismissed") {
     return (
@@ -53,19 +77,24 @@ export function TaskProposal({ task }: { task: AdvisorTaskView }) {
 
       <div className="flex shrink-0 flex-wrap items-center gap-2">
         {state === "added" ? (
-          <span role="status" className="inline-flex items-center gap-1.5 text-sm font-medium text-ok">
-            <Icon icon={icons.verified} size={16} />
-            {a.task.added}
-          </span>
+          <div role="status" className="flex flex-wrap items-center gap-2.5 text-sm">
+            <span className="inline-flex items-center gap-1.5 font-medium text-ok">
+              <Icon icon={icons.verified} size={16} />
+              {a.task.added}
+            </span>
+            <Link href="/roadmap" className="font-medium text-blue hover:underline">
+              {a.task.viewRoadmap}
+            </Link>
+          </div>
         ) : (
           <>
-            <button type="button" onClick={add} disabled={pending} aria-busy={pending} className={BUTTON.primarySmall}>
+            <Button variant="primarySmall" onClick={add} disabled={pending} aria-busy={pending}>
               <Icon icon={icons.addTask} size={15} />
               {pending ? a.task.adding : a.task.add}
-            </button>
-            <button type="button" onClick={() => setState("dismissed")} disabled={pending} className={`${BUTTON.secondary} px-4 py-2`}>
+            </Button>
+            <Button variant="secondary" onClick={dismiss} disabled={pending} className="px-4 py-2">
               {a.task.noThanks}
-            </button>
+            </Button>
           </>
         )}
         {state === "error" ? <p role="alert" className="w-full text-xs font-medium text-bad">{a.task.error}</p> : null}

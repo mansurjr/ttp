@@ -1,8 +1,11 @@
 // One advisor answer: the checked text, the cards drawn from our data, warnings, tasks to approve and
 // follow-up questions (spec F9, 6.5). AI text is shown as plain text, never as HTML (spec 7.5).
+import { useEffect, useMemo, useState } from "react";
+import { Button } from "@/components/ui/button";
 import { Icon, icons } from "@/components/ui/icons";
 import { Badge } from "@/components/ui/ui";
 import { advisorText as a } from "@/content/advisor";
+import { answerTimeline, WORD_MS } from "./reveal";
 import { TaskProposal } from "./task-proposal";
 import type { AdvisorAnswerView } from "./types";
 import { AdvisorUniversityCard } from "./university-card";
@@ -29,7 +32,7 @@ function blocks(message: string): Block[] {
 
 export function MessageText({ message }: { message: string }) {
   return (
-    <div className="tutor-stagger space-y-3 text-[15px] leading-7 text-ink">
+    <div className="space-y-3 text-[15px] leading-7 text-ink [overflow-wrap:anywhere]">
       {blocks(message).map((block, n) =>
         block.kind === "text" ? (
           <p key={n}>{block.text}</p>
@@ -48,19 +51,43 @@ export function MessageText({ message }: { message: string }) {
   );
 }
 
+// The complete answer stays in chat history, even when the next question interrupts the reveal.
+function useVisibleAnswer(answer: AdvisorAnswerView, reveal: boolean) {
+  const timeline = useMemo(() => reveal ? answerTimeline(answer) : null, [answer, reveal]);
+  const [elapsed, setElapsed] = useState(0);
+  useEffect(() => {
+    if (!timeline?.duration) return;
+    const start = performance.now();
+    const timer = window.setInterval(() => {
+      const ms = performance.now() - start;
+      setElapsed(ms);
+      if (ms >= timeline.duration) window.clearInterval(timer);
+    }, WORD_MS);
+    return () => window.clearInterval(timer);
+  }, [timeline]);
+  return timeline ? timeline.at(elapsed) : answer;
+}
+
 export function AdvisorAnswer({
-  answer,
+  answer: fullAnswer,
+  reveal = false,
   onAsk,
   disabled,
   showFollowUps = true,
+  conversationId = null,
+  messageId = null,
 }: {
   answer: AdvisorAnswerView;
+  reveal?: boolean;
   onAsk: (question: string) => void;
   disabled: boolean;
   showFollowUps?: boolean;
+  conversationId?: string | null;
+  messageId?: string | null;
 }) {
+  const answer = useVisibleAnswer(fullAnswer, reveal);
   return (
-    <div className="tutor-answer-enter space-y-5">
+    <div aria-busy={answer !== fullAnswer} className="space-y-5">
       {/* Spec 6.7: a saved answer is never shown as live, so the reason is written out, not hidden in a tip. */}
       {answer.savedExample ? (
         <div className="flex flex-col items-start gap-2 rounded-xl bg-warn-soft/60 px-4 py-3">
@@ -89,9 +116,9 @@ export function AdvisorAnswer({
       ) : null}
 
       {answer.cards.length ? (
-        <section aria-label={a.answer.cards} className="space-y-3">
+        <section data-advisor-cards="" aria-label={a.answer.cards} className="space-y-3">
           <h3 className="text-sm font-semibold text-navy">{a.answer.cards}</h3>
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid min-w-0 grid-cols-1 gap-4">
             {answer.cards.map((card) => <AdvisorUniversityCard key={card.id} card={card} />)}
           </div>
         </section>
@@ -99,27 +126,36 @@ export function AdvisorAnswer({
 
       {answer.tasks.length ? (
         <section aria-label={a.answer.tasks} className="space-y-3">
-          <h3 className="text-sm font-semibold text-navy">{a.answer.tasks}</h3>
+          <h3 className="text-sm font-semibold text-navy">
+            {a.answer.tasks} ({fullAnswer.tasks.length})
+          </h3>
           <ul className="space-y-2">
-            {answer.tasks.map((task, n) => <TaskProposal key={`${n}-${task.title}`} task={task} />)}
+            {answer.tasks.map((task, n) => (
+              <TaskProposal
+                key={task.proposalKey ?? `${n}-${task.title}`}
+                task={task}
+                conversationId={conversationId}
+                messageId={messageId}
+              />
+            ))}
           </ul>
         </section>
       ) : null}
 
       {showFollowUps && answer.followUps.length ? (
-        <section aria-label={a.answer.followUps} className="tutor-welcome-enter space-y-2">
+        <section aria-label={a.answer.followUps} className="space-y-2">
           <h3 className="text-sm font-semibold text-navy">{a.answer.followUps}</h3>
           <div className="flex flex-wrap gap-2">
             {answer.followUps.map((question, n) => (
-              <button
+              <Button
                 key={`${n}-${question}`}
-                type="button"
+                variant="small"
                 disabled={disabled}
                 onClick={() => onAsk(question)}
-                className="rounded-full border border-line bg-card px-4 py-2 text-left text-sm text-navy hover:border-blue hover:text-blue"
+                className="min-h-10 py-2 text-left font-normal"
               >
                 {question}
-              </button>
+              </Button>
             ))}
           </div>
         </section>

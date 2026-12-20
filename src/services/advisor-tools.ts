@@ -1,14 +1,16 @@
 // Loads everything the advisor tools need for the logged-in student (spec 6.3). Server only.
 // The student comes from the session; the model never sends a student ID, so it cannot read another student.
 import "server-only";
-import type { AdvisorAnswerView, AdvisorCardView, AdvisorTaskView } from "@/components/advisor/types";
+import type { AdvisorAnswerView, AdvisorCardView, AdvisorDeadlineView, AdvisorSourceView, AdvisorTaskView } from "@/components/advisor/types";
 import type { AdvisorAnswer, SuggestedTask } from "@/ai/checks";
-import { toAiProfile, type ActivityRow, type HonorRow, type ProfileRow, type ProfileRows, type TestRow } from "@/ai/profile";
+import { majorName, toAiProfile, type ActivityRow, type HonorRow, type ProfileRow, type ProfileRows, type TestRow } from "@/ai/profile";
 import { SAVED_ADVISOR_EXAMPLE } from "@/ai/saved-example";
+import { taskProposalKey } from "@/ai/task-dates";
 import { buildToolContext, type ToolContext } from "@/ai/tool-context";
 import { AI_LIMITS } from "@/config/settings";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import type { DeadlineRow, SourceRow, UniversityRecord } from "@/logic/evaluate";
 import { loadCheckedRecords, loadRates } from "./catalog";
 import { getStudent, todayIso, type Student } from "./student";
 
@@ -37,37 +39,108 @@ export async function loadAdvisorContext(knownStudent?: Student | null): Promise
   if (!student) return null;
   const [rows, records, { rates }] = await Promise.all([loadProfileRows(student.profileId), loadCheckedRecords(), loadRates()]);
   if (!rows) return null;
-  const ctx = buildToolContext({ profile: toAiProfile(rows), student: student.input, records, rates, today: todayIso() });
+  const ctx = buildToolContext({ profile: toAiProfile(rows), student: student.input, records, rates, today: todayIso(student.timeZone) });
   return { student, ctx };
 }
 
 // ---- What the chat shows: drawn by the app from the database, never written by the AI (spec 6.2) ----
 
+const DAY_MS = 86_400_000;
+const daysBetween = (today: string, target: string) =>
+  Math.round((Date.parse(`${target}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / DAY_MS);
+
+function toDeadlineView(d: DeadlineRow, today: string): AdvisorDeadlineView {
+  return {
+    date: d.date,
+    daysLeft: daysBetween(today, d.date),
+    round: d.round,
+    yearConfirmed: d.year_confirmed,
+    time: d.time ? d.time.slice(0, 5) : null,
+    timezone: d.time ? d.timezone : null,
+  };
+}
+
+function sourceLabel(src: SourceRow, fallback: string): string {
+  if (src.page_title?.trim()) return src.page_title.trim().slice(0, 48);
+  try {
+    return new URL(src.url).hostname.replace(/^www\./, "");
+  } catch {
+    return fallback;
+  }
+}
+
+function collectSources(record: UniversityRecord, deadlineIds: (string | null)[]): AdvisorSourceView[] {
+  const seen = new Set<string>();
+  const out: AdvisorSourceView[] = [];
+  const push = (id: string | null, fallback: string) => {
+    if (!id) return;
+    const src = record.sources[id];
+    if (!src?.url || seen.has(src.url)) return;
+    seen.add(src.url);
+    out.push({
+      label: sourceLabel(src, fallback),
+      url: src.url,
+      academicYear: src.academic_year,
+      checkedOn: src.checked_on,
+      status: src.status,
+    });
+  };
+  for (const id of deadlineIds) push(id, "Deadlines");
+  for (const c of record.costs) push(c.source_id, "Costs");
+  for (const s of record.scholarships) push(s.source_id, "Financial aid");
+  for (const r of record.requirements) push(r.source_id, "Requirements");
+  push(record.university.admit_rate_source_id, "Admissions");
+  return out.slice(0, 4);
+}
+
 export function cardViews(ctx: ToolContext, ids: readonly string[]): AdvisorCardView[] {
   return ids.flatMap((id) => {
     const item = ctx.items.find((i) => i.record.university.id === id);
     if (!item) return [];
-    const { record: { university: u }, card } = item;
+    const { record, card } = item;
+    const u = record.university;
+    const appRow = card.nextDeadline
+      ? record.deadlines.find((d) => d.kind === "application" && d.date === card.nextDeadline!.date && d.round === card.nextDeadline!.round)
+      : null;
+    const openAid = record.deadlines
+      .filter((d) => d.kind === "aid" && d.entry_year === ctx.student.entryYear && d.date >= ctx.today)
+      .sort((a, b) => a.date.localeCompare(b.date));
+    const aidRow = (card.nextDeadline ? openAid.find((d) => d.round === card.nextDeadline!.round) : null) ?? openAid[0] ?? null;
+
     return [{
       id: u.id,
       slug: u.slug,
       name: u.name,
+      logo: u.logo_url?.startsWith("https://") ? u.logo_url : null,
       country: u.country,
       city: u.city,
       list: card.list,
       level: card.level.level,
       lowData: card.level.lowData,
       matchScore: card.match.shown,
+      yearlyCost: card.xray.yearlyCost,
       gapToday: card.xray.gapToday,
+      gapIfFunded: card.xray.gapIfFunded,
       costsComplete: card.xray.costsComplete,
       tuitionWaived: card.xray.tuitionWaived,
-      nextDeadline: card.nextDeadline ? { date: card.nextDeadline.date, daysLeft: card.nextDeadline.daysLeft } : null,
+      nextDeadline: appRow
+        ? toDeadlineView(appRow, ctx.today)
+        : card.nextDeadline
+          ? { date: card.nextDeadline.date, daysLeft: card.nextDeadline.daysLeft, round: card.nextDeadline.round, yearConfirmed: card.nextDeadline.yearConfirmed }
+          : null,
+      aidDeadline: aidRow ? toDeadlineView(aidRow, ctx.today) : null,
+      sources: collectSources(record, [appRow?.source_id ?? card.nextDeadline?.sourceId ?? null, aidRow?.source_id ?? null]),
+      alternativeMajor: card.programMatch.isAlternative
+        ? { requested: majorName(card.programMatch.requestedMajor), shown: card.programMatch.programName }
+        : null,
     }];
   });
 }
 
 export function taskViews(ctx: ToolContext, tasks: readonly SuggestedTask[]): AdvisorTaskView[] {
   return tasks.map((task) => ({
+    proposalKey: taskProposalKey(task.university_id, task.title),
+    decision: "open",
     title: task.title,
     description: task.description,
     universityId: task.university_id,

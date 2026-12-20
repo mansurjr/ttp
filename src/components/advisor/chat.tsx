@@ -4,9 +4,10 @@
 // Preserves persistent Supabase history, server-side recall, URL ?c=<id>, and grounded DB cards/tasks.
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
 import { openConversation, removeConversation } from "@/app/(app)/advisor/actions";
+import { Button } from "@/components/ui/button";
+import { TextareaField } from "@/components/ui/field";
 import { Icon, icons } from "@/components/ui/icons";
 import { Sheet, SheetClose } from "@/components/ui/sheet";
-import { BUTTON } from "@/components/ui/surface";
 import { advisorText as a } from "@/content/advisor";
 import { date } from "@/lib/format";
 import { AdvisorAnswer } from "./answer";
@@ -17,11 +18,13 @@ import type { AdvisorAnswerView, ChatTurnInput, ConversationSummary, SavedMessag
 interface UserTurn { id: number; role: "user"; text: string }
 interface AdvisorTurn {
   id: number;
+  messageId: string | null;
   role: "advisor";
   question: string;
   status: "working" | "done" | "stopped" | "error";
   steps: string[];
   answer: AdvisorAnswerView | null;
+  reveal?: boolean;
   error: string | null;
   example: AdvisorAnswerView | null;
   dismissed: boolean;
@@ -47,6 +50,7 @@ function hydrateMessages(saved: SavedMessage[]): { turns: Turn[]; nextId: number
     } else if (msg.role === "assistant" && msg.answer) {
       turns.push({
         id: id++,
+        messageId: msg.id,
         role: "advisor",
         question: lastQuestion,
         status: "done",
@@ -67,6 +71,15 @@ function syncUrl(conversationId: string | null) {
   window.history.replaceState(null, "", target);
 }
 
+/** Local calendar date label matching groupConversations so timestamps never shift to UTC yesterday. */
+function localCreatedDate(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return date(iso.slice(0, 10));
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return date(`${y}-${m}-${day}`);
+}
 /** Date groups matching dsat_front ConversationList: Today, Yesterday, Previous 7 days, Older. */
 function groupConversations(items: ConversationSummary[]) {
   const now = new Date();
@@ -128,15 +141,15 @@ function ConversationSidebar({
 }) {
   const groups = groupConversations(conversations);
   const newBtn = (
-    <button
-      type="button"
+    <Button
+      variant="unstyled"
       onClick={onNew}
       aria-current={!activeId ? "page" : undefined}
       className="flex h-9 w-full shrink-0 cursor-pointer items-center gap-2 rounded-full bg-surface px-3.5 text-sm font-medium text-navy outline-none hover:bg-line/70"
     >
       <Icon icon={icons.edit} size={15} className="text-muted" />
       {a.newChat}
-    </button>
+    </Button>
   );
 
   return (
@@ -153,8 +166,8 @@ function ConversationSidebar({
                 {group.items.map((item) => {
                   const active = item.id === activeId;
                   const selectBtn = (
-                    <button
-                      type="button"
+                    <Button
+                      variant="unstyled"
                       disabled={loadingId === item.id}
                       onClick={() => onSelect(item.id)}
                       aria-current={active ? "page" : undefined}
@@ -163,8 +176,8 @@ function ConversationSidebar({
                       <span className="block truncate text-[14px] font-medium text-ink">
                         {loadingId === item.id ? a.loadingChat : item.title}
                       </span>
-                      <span className="block truncate text-xs text-muted">{date(item.createdAt.slice(0, 10))}</span>
-                    </button>
+                      <span className="block truncate text-xs text-muted">{localCreatedDate(item.createdAt)}</span>
+                    </Button>
                   );
                   return (
                     <li
@@ -174,8 +187,8 @@ function ConversationSidebar({
                       }`}
                     >
                       {closeOnSelect ? <SheetClose asChild>{selectBtn}</SheetClose> : selectBtn}
-                      <button
-                        type="button"
+                      <Button
+                        variant="unstyled"
                         disabled={deletingId === item.id}
                         onClick={() => onDelete(item.id)}
                         aria-label={`${a.deleteChat}: ${item.title}`}
@@ -183,7 +196,7 @@ function ConversationSidebar({
                         className="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted opacity-70 hover:bg-bad-soft hover:text-bad hover:opacity-100 lg:opacity-0 lg:group-hover:opacity-100 lg:focus-visible:opacity-100"
                       >
                         <Icon icon={icons.trash} size={14} />
-                      </button>
+                      </Button>
                     </li>
                   );
                 })}
@@ -225,24 +238,25 @@ function Composer({
     <form onSubmit={onSubmit}>
       <div className="chat-box rounded-[26px] border border-line bg-card p-2 pl-4 shadow-2xs transition-colors duration-150 focus-within:border-line-strong">
         <div className="flex items-end gap-2">
-          <label htmlFor="advisor-question" className="sr-only">{a.input.label}</label>
-          <textarea
+          <TextareaField
             id="advisor-question"
-            data-no-focus-ring=""
+            label={a.input.label}
+            hideLabel
             value={value}
-            onChange={(event) => onChange(event.target.value.slice(0, maxChars))}
+            onChange={(next) => onChange(next.slice(0, maxChars))}
             onKeyDown={onKeyDown}
             maxLength={maxChars}
             rows={1}
             placeholder={a.input.placeholder}
-            className="max-h-52 min-h-9 flex-1 resize-none bg-transparent py-1.5 text-base leading-6 text-ink outline-none [field-sizing:content] placeholder:text-muted sm:text-[15px]"
+            className="min-w-0 flex-1 gap-0"
+            textareaClassName="max-h-52 min-h-9 w-full resize-none bg-transparent py-1.5 text-base leading-6 text-ink outline-none [field-sizing:content] placeholder:text-muted sm:text-[15px]"
           />
           {remaining < 100 ? (
             <span className="shrink-0 self-center text-xs text-muted tabular-nums">{a.input.counter(remaining)}</span>
           ) : null}
           {busy ? (
-            <button
-              type="button"
+            <Button
+              variant="unstyled"
               onClick={onStop}
               aria-label={a.input.stop}
               className="flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full bg-navy text-page hover:opacity-85"
@@ -250,16 +264,17 @@ function Composer({
               <svg viewBox="0 0 12 12" width="12" height="12" fill="currentColor" aria-hidden="true">
                 <rect width="12" height="12" rx="2.5" />
               </svg>
-            </button>
+            </Button>
           ) : (
-            <button
+            <Button
               type="submit"
+              variant="unstyled"
               disabled={!canSend}
               aria-label={a.input.send}
               className="flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full bg-blue text-white disabled:cursor-default disabled:opacity-45"
             >
               <Icon icon={icons.send} size={18} />
-            </button>
+            </Button>
           )}
         </div>
       </div>
@@ -302,16 +317,16 @@ function Welcome({
 
         <div className="tutor-welcome-enter mt-4 flex flex-wrap justify-center gap-2">
           {a.suggestions.map((question, index) => (
-            <button
+            <Button
               key={question}
-              type="button"
+              variant="unstyled"
               disabled={disabled}
               onClick={() => onPick(question)}
               className="inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-full border border-line bg-card px-3.5 py-1.5 text-left text-[13px] font-medium text-ink shadow-2xs hover:bg-surface hover:text-navy disabled:pointer-events-none disabled:opacity-50"
             >
               <Icon icon={STARTER_ICONS[index % STARTER_ICONS.length]} size={15} className="text-muted" />
               {question}
-            </button>
+            </Button>
           ))}
         </div>
       </section>
@@ -330,10 +345,10 @@ function NoticeCard({ turn, disabled, onRetry, onDismiss, onAsk }: {
     return (
       <div className="space-y-4">
         <AdvisorAnswer answer={turn.example} onAsk={onAsk} disabled={disabled} showFollowUps={false} />
-        <button type="button" onClick={onRetry} disabled={disabled} className={`${BUTTON.secondary} px-4 py-2`}>
+        <Button variant="secondary" onClick={onRetry} disabled={disabled} className="px-4 py-2">
           <Icon icon={icons.refresh} size={15} />
           {a.errors.retry}
-        </button>
+        </Button>
       </div>
     );
   }
@@ -345,17 +360,17 @@ function NoticeCard({ turn, disabled, onRetry, onDismiss, onAsk }: {
         <p className="text-sm font-semibold">{a.errors.busyTitle}</p>
         <p className="text-sm leading-relaxed">{turn.error ?? a.errors.busy}</p>
         <div className="flex flex-wrap gap-2 pt-1">
-          <button type="button" onClick={onRetry} disabled={disabled} className={BUTTON.primarySmall}>
+          <Button variant="primarySmall" onClick={onRetry} disabled={disabled}>
             <Icon icon={icons.refresh} size={15} />
             {a.errors.retry}
-          </button>
-          <button
-            type="button"
+          </Button>
+          <Button
+            variant="unstyled"
             onClick={onDismiss}
-            className="inline-flex items-center justify-center rounded-full px-3.5 py-2 text-sm font-medium text-warn hover:bg-warn/10"
+            className="inline-flex cursor-pointer items-center justify-center rounded-full px-3.5 py-2 text-sm font-medium text-warn hover:bg-warn/10"
           >
             {a.errors.dismiss}
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -390,12 +405,29 @@ export function AdvisorChat({
 
   useEffect(() => () => controller.current?.abort(), []);
 
-  const last = turns[turns.length - 1];
-  const progress = last?.role === "advisor" ? `${last.status}-${last.steps.length}` : String(turns.length);
   useEffect(() => {
     const el = scrollRef.current;
-    if (el && turns.length) el.scrollTo({ top: el.scrollHeight, behavior: "auto" });
-  }, [turns.length, progress]);
+    const thread = el?.firstElementChild;
+    if (!el || !thread) return;
+
+    // Follow the text until the reader scrolls up. Tall cards should land on their first heading.
+    let following = true;
+    const onScroll = () => {
+      following = el.scrollHeight - el.scrollTop - el.clientHeight < 40;
+    };
+    const resize = new ResizeObserver(() => {
+      if (!following) return;
+      const cards = thread.lastElementChild?.querySelector<HTMLElement>("[data-advisor-cards]");
+      el.scrollTop = cards ? Math.max(el.scrollTop, cards.offsetTop - 12) : el.scrollHeight;
+    });
+    el.scrollTop = el.scrollHeight;
+    el.addEventListener("scroll", onScroll);
+    resize.observe(thread);
+    return () => {
+      el.removeEventListener("scroll", onScroll);
+      resize.disconnect();
+    };
+  }, [turns.length, conversationId]);
 
   const patch = (id: number, change: (turn: AdvisorTurn) => Partial<AdvisorTurn>) =>
     setTurns((all) => all.map((t) => (t.id === id && t.role === "advisor" ? { ...t, ...change(t) } : t)));
@@ -417,7 +449,8 @@ export function AdvisorChat({
         if (event.type === "step") patch(id, (t) => ({ steps: [...t.steps, event.text] }));
         else if (event.type === "answer") {
           finished = true;
-          patch(id, () => ({ status: "done", answer: event.answer }));
+          const reveal = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          patch(id, () => ({ status: "done", answer: event.answer, reveal, messageId: event.messageId ?? null }));
           if (event.conversationId) {
             const savedId = event.conversationId;
             setConversationId(savedId);
@@ -504,7 +537,7 @@ export function AdvisorChat({
     setTurns((all) => [
       ...all,
       { id: userId, role: "user", text: question },
-      { id: advisorId, role: "advisor", question, status: "working", steps: [], answer: null, error: null, example: null, dismissed: false },
+      { id: advisorId, messageId: null, role: "advisor", question, status: "working", steps: [], answer: null, error: null, example: null, dismissed: false },
     ]);
     setDraft("");
     void run(advisorId, question, history, conversationId);
@@ -551,7 +584,7 @@ export function AdvisorChat({
       </aside>
 
       {/* Main chat canvas */}
-      <section className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-2xl border border-line bg-card/45">
+      <section className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-2xl border border-line bg-card/85">
         <header className="flex shrink-0 items-center gap-2 px-3 pt-3 pb-1 sm:px-4">
           <div className="lg:hidden">
             <Sheet
@@ -559,14 +592,14 @@ export function AdvisorChat({
               description={a.historyDesc}
               closeLabel={a.closeHistory}
               trigger={
-                <button
-                  type="button"
+                <Button
+                  variant="unstyled"
                   aria-label={a.history}
                   className="inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-line bg-card px-3 text-sm font-medium text-navy hover:border-blue hover:text-blue"
                 >
                   <Icon icon={icons.history} size={15} />
                   {a.history}
-                </button>
+                </Button>
               }
             >
               <ConversationSidebar
@@ -591,14 +624,14 @@ export function AdvisorChat({
           <span className="flex-1" />
 
           {turns.length > 0 ? (
-            <button
-              type="button"
+            <Button
+              variant="unstyled"
               onClick={newChat}
               className="inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-line bg-card px-3.5 text-sm font-medium text-navy hover:border-blue hover:text-blue lg:hidden"
             >
               <Icon icon={icons.edit} size={14} />
               {a.newChat}
-            </button>
+            </Button>
           ) : null}
         </header>
 
@@ -629,17 +662,20 @@ export function AdvisorChat({
                       {turn.status === "done" && turn.answer ? (
                         <AdvisorAnswer
                           answer={turn.answer}
+                          reveal={isLastTurn && turn.reveal}
                           onAsk={ask}
                           disabled={working}
                           showFollowUps={isLastTurn && !working && !userTyping}
+                          conversationId={conversationId}
+                          messageId={turn.messageId}
                         />
                       ) : null}
                       {turn.status === "stopped" ? (
                         <div className="tutor-msg-enter flex flex-wrap items-center gap-3 text-xs text-muted">
                           <span>{a.input.stopped}</span>
-                          <button type="button" onClick={() => retry(turn)} disabled={working} className="font-medium text-blue hover:underline">
+                          <Button variant="link" onClick={() => retry(turn)} disabled={working} className="min-h-0">
                             {a.errors.retry}
-                          </button>
+                          </Button>
                         </div>
                       ) : null}
                       {turn.status === "error" ? (

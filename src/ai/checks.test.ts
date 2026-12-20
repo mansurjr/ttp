@@ -359,4 +359,19 @@ describe("checkProfileReport: fact or opinion (spec 6.4 rule 5, F8)", () => {
     const result = checkProfileReport(report({ strengths: [{ text: "You have SAT 1480.", based_on: "sat", type: "opinion" }] }), ctx);
     expect(result.report.strengths[0].type).toBe("opinion");
   });
+
+  it("drops bogus English retake advice when the student's score meets all published minimums (e.g. TOEFL 5 on 1-6 scale)", () => {
+    const toeflCtx = { filled: new Set(["toefl", "sat"]), missing: [], fallbackSteps: ["a", "b", "c"], englishMeetsAllPublished: true };
+    const result = checkProfileReport(
+      report({
+        improvements: [
+          { text: "Consider retaking TOEFL because 5 is too low to meet university minimums.", based_on: "toefl", type: "opinion" },
+          { text: "Add extracurricular projects linked to your major.", based_on: "sat", type: "opinion" },
+        ],
+      }),
+      toeflCtx,
+    );
+    expect(result.report.improvements).toHaveLength(1);
+    expect(result.report.improvements[0].based_on).toBe("sat");
+  });
 });

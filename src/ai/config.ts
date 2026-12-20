@@ -25,7 +25,7 @@ export const REPORT = {
   maxCompletionTokens: 4000,
   temperature: 0.2,
   /** Part of the profile hash: a new prompt version builds a new report once. */
-  promptVersion: "report-v1",
+  promptVersion: "report-v2",
   /** After a failed build, opening My Profile shows the busy state for this long instead of calling the AI again. */
   retryAfterFailureMs: 3 * 60_000,
 } as const;
@@ -34,9 +34,9 @@ export const REPORT = {
 export const FALLBACK = {
   /**
    * One model call may take at most this long while another model is left to try, so one slow model cannot use
-   * the whole 25 seconds (AI_LIMITS.timeoutMs). The last model in the chain gets the time that is left.
+   * the whole 45 seconds (AI_LIMITS.timeoutMs), while giving large Studio JSON rubrics time to finish cleanly.
    */
-  attemptTimeoutMs: 16_000,
+  attemptTimeoutMs: 28_000,
   /**
    * Free fallback models think at length by default (measured: about 20 seconds for one answer), so they are asked
    * for low effort to answer inside the 25 seconds. The configured model keeps its own setting.

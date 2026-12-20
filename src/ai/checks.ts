@@ -247,12 +247,26 @@ const JUDGMENT =
 
 const labelled = (item: ReportItem): ReportItem => (item.type === "fact" && JUDGMENT.test(item.text) ? { ...item, type: "opinion" } : item);
 
+const ENGLISH_RETAKE_CLAIM = /\b(?:retak\w*|below\s+(?:the\s+)?minimum|not\s+meet|doesn['’]t\s+meet|does\s+not\s+meet|too\s+low|low\s+score|raise\s+your\s+(?:toefl|ielts)|improve\s+your\s+(?:toefl|ielts))\b/i;
+
 export function checkProfileReport(
   report: ProfileReport,
-  ctx: { filled: ReadonlySet<string>; missing: readonly string[]; fallbackSteps: readonly string[] },
+  ctx: {
+    filled: ReadonlySet<string>;
+    missing: readonly string[];
+    fallbackSteps: readonly string[];
+    /** True when the student's English test meets all published minimums at checked universities (no English blocker). */
+    englishMeetsAllPublished?: boolean;
+  },
 ): { report: ProfileReport; textHasFacts: boolean } {
   // Spec 6.5: a point must be based on a field the student really filled in. Missing data is not a weakness.
   const keep = (items: readonly ReportItem[]) => items.filter((item) => ctx.filled.has(item.based_on) && !hasWrittenFacts(item.text)).map(labelled);
+  const improvements = keep(report.improvements).filter((item) => {
+    if (!ctx.englishMeetsAllPublished) return true;
+    if (item.based_on !== "toefl" && item.based_on !== "ielts") return true;
+    // Never urge retaking an English test that already meets every published minimum (e.g. TOEFL 5.0 on the 1-6 scale).
+    return !ENGLISH_RETAKE_CLAIM.test(item.text);
+  });
   const steps = clean(report.next_steps);
   for (const step of ctx.fallbackSteps) {
     if (steps.length >= REPORT_NEXT_STEPS) break;
@@ -263,7 +277,7 @@ export function checkProfileReport(
     report: {
       summary: report.summary.trim(),
       strengths: keep(report.strengths),
-      improvements: keep(report.improvements),
+      improvements,
       money_note: report.money_note.trim(),
       // Code knows which fields are empty, so the AI cannot invent or hide missing information (spec F8).
       missing_information: [...ctx.missing],

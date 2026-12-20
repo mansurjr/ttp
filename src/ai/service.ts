@@ -8,11 +8,13 @@ import "server-only";
 import OpenAI from "openai";
 import type { ChatCompletion, ChatCompletionCreateParamsNonStreaming, ChatCompletionMessageParam } from "openai/resources/chat/completions";
 import { AI_LIMITS } from "@/config/settings";
+import { isRequestedMatch } from "@/logic/evaluate";
 import {
   announcesLookup, checkAdvisorAnswer, checkProfileReport, parseAdvisorAnswer, parseProfileReport, proseAnswer, withSafeSentences,
   type AdvisorAnswer, type ProfileReport, type TaskProposal,
 } from "./checks";
 import { ADVISOR, FALLBACK, REPORT, readAiEnv, type AiEnv } from "./config";
+import { jsonJobTurns, type JsonJob, type JsonJobResult } from "./essay-job";
 import { coolDownMs, modelChain, nextModel, restedLast, type AttemptFailure } from "./fallback";
 import {
   ADVISOR_SYSTEM_PROMPT, ANSWER_NOW_REMINDER, FACTS_REMINDER, FORMAT_REMINDER, LOOKUP_REMINDER, questionWithHistory,
@@ -223,8 +225,11 @@ const FOCUS_TOOLS: ReadonlySet<string> = new Set(["get_university", "check_fundi
 
 function buildStudentSnapshot(ctx: ToolContext) {
   const p = ctx.profile;
-  const counts = { match: 0, not_yet: 0, not_fit: 0, not_chosen: 0 };
-  for (const { card } of ctx.items) counts[card.list] += 1;
+  const counts = { match: 0, alternative_major: 0, not_yet: 0, not_fit: 0, not_chosen: 0 };
+  for (const { card } of ctx.items) {
+    if (card.programMatch.isAlternative && card.list !== "not_fit") counts.alternative_major += 1;
+    else counts[card.list] += 1;
+  }
   return {
     citizenship: p.citizenship,
     residence_country: p.residence_country,
@@ -254,6 +259,9 @@ function buildStudentSnapshot(ctx: ToolContext) {
       name: record.university.name,
       country: record.university.country,
       list: card.list,
+      requested_major_match: isRequestedMatch(card),
+      alternative_major_only: card.programMatch.isAlternative,
+      program_shown: card.programMatch.programName,
       level: card.level.level,
       match_score: card.match.shown,
     })),
@@ -426,6 +434,7 @@ export async function writeProfileReport(
     data: unknown;
     filled: ReadonlySet<string>;
     missing: readonly string[];
+    englishMeetsAllPublished?: boolean;
     fallback: { summary: string; moneyNote: string; steps: readonly string[] };
   },
   client: AiClient | null = defaultClient(),
@@ -463,7 +472,12 @@ export async function writeProfileReport(
         messages.push(...replyAgain(content, REPORT_FORMAT_REMINDER));
         continue;
       }
-      const checked = checkProfileReport(parsed, { filled: input.filled, missing: input.missing, fallbackSteps: input.fallback.steps });
+      const checked = checkProfileReport(parsed, {
+        filled: input.filled,
+        missing: input.missing,
+        fallbackSteps: input.fallback.steps,
+        englishMeetsAllPublished: input.englishMeetsAllPublished,
+      });
       if (checked.textHasFacts && !first) {
         first = checked.report;
         messages.push(...replyAgain(content, REPORT_FACTS_REMINDER));
@@ -474,6 +488,36 @@ export async function writeProfileReport(
   } catch (error) {
     logError("report", error);
     return first ? ready(first) : { ok: false, reason: "busy", ...usage() };
+  } finally {
+    time.done();
+  }
+}
+
+// ---- Studio JSON jobs (spec 6.6, 6.9): Essay Scorer, Essay Coach, and Application Check "one story" ----
+
+export async function runJsonJob<T>(
+  job: JsonJob<T>,
+  client: AiClient | null = defaultClient(),
+): Promise<JsonJobResult<T>> {
+  if (!client) return { ok: false, reason: "not_configured", tokens: 0, model: null };
+  const time = deadline(job.signal);
+  const chain = chainFor(client, job.job, modelChain(job.model ?? client.env.advisorModel, client.env.fallbackModels), time);
+  const usage = (): Usage => ({ tokens: chain.tokens(), model: chain.answeredBy() });
+
+  try {
+    const result = await jsonJobTurns(job, async (turns) => {
+      const response = await chain.create(() => ({
+        messages: turns.map((turn) => ({ role: turn.role, content: turn.content })),
+        response_format: { type: "json_schema", json_schema: { name: job.schema.name, strict: true, schema: job.schema.schema } },
+        max_completion_tokens: job.maxCompletionTokens,
+        temperature: job.temperature,
+      }));
+      return (response.choices as ChatCompletion["choices"] | undefined)?.[0]?.message?.content ?? null;
+    });
+    return result.ok ? { ok: true, value: result.value, ...usage() } : { ok: false, reason: "format", ...usage() };
+  } catch (error) {
+    logError(job.job, error);
+    return { ok: false, reason: "busy", ...usage() };
   } finally {
     time.done();
   }
